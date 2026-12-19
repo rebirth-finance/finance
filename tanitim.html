@@ -1,0 +1,61 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rebirth Finance · RF-0042 iki cihazlı iç tanıtım</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef1f6;color:#17223c;font:15px Arial,sans-serif}
+main{max-width:1320px;margin:0 auto;padding:34px 40px 28px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+h1{margin:6px 0 0;font-size:30px;letter-spacing:-1.2px}
+.tags{display:flex;gap:8px;flex-wrap:wrap}.tags span{background:#dfe3fb;color:#3727b8;border-radius:20px;padding:6px 12px;font-size:12px;font-weight:bold}
+.tags span.warn{background:#fff0c9;color:#6d4504}
+nav{display:flex;background:#e0e5ee;padding:4px;border-radius:13px}
+nav button{border:none;background:none;font:600 14px Arial;color:#525d72;padding:11px 18px;border-radius:10px;cursor:pointer}
+nav button[aria-pressed=true]{background:white;color:#4232d8;box-shadow:0 2px 6px #17223c14}
+.stage{position:relative;height:690px;margin-top:26px}
+figure{margin:0;position:absolute}
+figcaption{font-size:13px;color:#59657d;margin-top:12px;line-height:1.45}figcaption b{color:#17223c}
+.laptop{left:0;top:0;width:900px}
+.laptop .screen{background:#1a2033;padding:14px 14px 18px;border-radius:18px 18px 0 0}
+.laptop img{display:block;width:100%;border-radius:4px}
+.laptop .base{height:18px;background:linear-gradient(#cfd5e0,#aab2c2);border-radius:0 0 22px 22px;margin:0 -34px}
+.phone{left:960px;top:6px;width:300px}
+.phone .screen{background:#1a2033;padding:12px;border-radius:44px}
+.phone img{display:block;width:100%;border-radius:32px}
+ol{list-style:none;margin:0;padding:0;display:flex;gap:14px}
+ol li{flex:1;background:white;border-radius:16px;padding:16px 18px;font-size:14px;line-height:1.5;color:#59657d;border:2px solid transparent}
+ol li b{display:block;color:#17223c;font-size:15px;margin-bottom:2px}
+ol li[aria-current=step]{border-color:#4232d8}
+footer{margin-top:16px;font-size:12px;color:#59657d;line-height:1.5}
+</style>
+<main>
+<header>
+ <div><div class="tags"><span>Prototip</span><span>Yalnız dahili inceleme</span><span class="warn">Sentetik veri · Para hareketi yok</span></div>
+ <h1>Aynı işlem, iki cihaz: RF-0042</h1></div>
+ <nav aria-label="Adım"><button data-step="pending">1 · Bekliyor</button><button data-step="completed">2 · Ödendi</button></nav>
+</header>
+<div class="stage">
+ <figure class="laptop"><div class="screen"><img id="desktop" alt=""></div><div class="base"></div><figcaption id="desktop-caption"></figcaption></figure>
+ <figure class="phone"><div class="screen"><img id="mobile" alt=""></div><figcaption id="mobile-caption"></figcaption></figure>
+</div>
+<ol>
+ <li data-step="pending"><b>Adım 1 · Ödeme sürüyor</b>Kullanıcı telefonda QR ile ₺1.250,00 öder. Masaüstündeki cüzdan aynı işlemi gösterir. İki ekranda da Bekliyor yazar, başarı işareti yoktur.</li>
+ <li data-step="completed"><b>Adım 2 · Ödeme tamamlandı</b>İşlem tamamlanınca iki ekran da Ödendi gösterir. INV-001 gereği başarı işareti yalnız bu durumda görünür.</li>
+</ol>
+<footer>Her ekran prototipin aynı örnek kaydından (RF-0042, 19 Ara 2026 · 14.32) ayrı ayrı alınmış temiz görüntüdür. Cihaz çerçevesi sunum biçimidir, olgunluğu değiştirmez. Prototipte cihazlar arası canlı veri aktarımı yoktur. Kaynak görüntüler ve doğrulama için visuals/index.json ile tests/check.py dosyalarına bak.</footer>
+</main>
+<script>
+const steps={
+ pending:{desktop:['VIS-009','visuals/desktop/transfer/wallet/pending.png','Masaüstü · Cüzdan hareketi · ◷ Bekliyor'],mobile:['VIS-002','visuals/mobile/transfer/qr/pending.png','Mobil · QR ödeme sonucu · ◷ Bekliyor']},
+ completed:{desktop:['VIS-011','visuals/desktop/transfer/wallet/completed.png','Masaüstü · Cüzdan hareketi · ✓ Ödendi'],mobile:['VIS-004','visuals/mobile/transfer/qr/completed.png','Mobil · QR ödeme sonucu · ✓ Ödendi']}
+};
+let step=new URLSearchParams(location.search).get('adim');
+if(!Object.hasOwn(steps,step))step='pending';
+function render(){
+ for(const device of ['desktop','mobile']){
+  const [id,file,alt]=steps[step][device],img=document.getElementById(device);
+  img.src=file;img.alt=alt;img.dataset.asset=id;
+  document.getElementById(device+'-caption').innerHTML='<b>'+alt.split(' · ')[0]+'</b> · '+alt.split(' · ').slice(1).join(' · ');
+ }
+ document.querySelectorAll('[data-step]').forEach(e=>e.setAttribute(e.tagName==='LI'?'aria-current':'aria-pressed',e.dataset.step===step?(e.tagName==='LI'?'step':'true'):'false'));
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{step=b.dataset.step;render()});
+render();
+</script></html>

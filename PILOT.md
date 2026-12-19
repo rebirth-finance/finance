@@ -10,4 +10,16 @@ D01 · Pilot varsayımı. INV-001 gereği yalnız completed sonucu Ödendi gör�
 
 Chromium 149, masaüstü 1366 × 840 ve mobil 390 × 844. İki görünümde dörder durum, toplam 16 kontrol geçti. Her cihazda QR eksikliği, boş kapsam ve bekleme sırasında yanlış başarı mesajı yakalandı. 16 PNG dahili prototip görüntüsüdür.
 
-P01 · GitHub için kullanıcının tarayıcıda oturum açması gerekti. P04 · Birleşik ekran kuralı sınandı, paralel ajan deneyi açık. P06 · Arşiv hazır, bağımsız oturumda ikinci kullanım açık. Diğer hedefler ölçülmedi. Sonraki iş, geçmişi görmeyen bir oturumda bu kayıttan cüzdan ile QR durumlarını bulup aynı örnek işlem için iki cihazlı bir iç tanıtım hazırlamak. Görsel değişirse testleri tekrar çalıştır.
+P01 · GitHub için kullanıcının tarayıcıda oturum açması gerekti. P04 · Birleşik ekran kuralı sınandı, paralel ajan deneyi açık. P06 · Arşiv hazır, bağımsız oturumda ikinci kullanım açık. Diğer hedefler ölçülmedi.
+
+## T01.2 · 19 Aralık 2026 · İki cihazlı iç tanıtım
+
+Geçmişi görmeyen yeni bir oturum yalnız AGENTS.md, README.md, PILOT.md ve docs/03–04 ile işi buldu. Önce T01.1 kontrolleri yeniden çalıştırıldı ve geçti. P06 · Arşivin bağımsız oturumda ikinci kullanımı bu kayıtla gerçekleşti. GitHub erişimi için kullanıcının Claude GitHub uygulamasına rebirth-finance organizasyonunu eklemesi gerekti.
+
+Çıktı [tanitim.html](tanitim.html). Sahne RF-0042-two-device. Kullanıcı telefonda QR ile öder, masaüstünde aynı işlemi cüzdanda görür. Adım 1'de iki ekran Bekliyor, adım 2'de iki ekran Ödendi gösterir. `?adim=pending` veya `?adim=completed` ile adım seçilir. Kompozisyon yalnız asıl ekran görüntülerinden kurulur, yeni arayüz çizmez. Etiketler prototip, yalnız dahili inceleme ve sentetik veri. Cihazlar arası canlı aktarım olmadığı sayfada yazılıdır.
+
+Görseller artık kalıcı kimlik taşır. VIS-001–016 asıllar, VIS-017 ve VIS-018 iki cihazlı kompozisyonlardır. Kompozisyon kayıtları `sources` alanında asılların kimliğini tutar. Dosyalar visuals/multi-device/transfer/RF-0042 altında.
+
+Doğrulama Chrome for Testing 158, tanıtım görünümü 1400 × 900. 16 durum ve 6 negatif kontrole ek olarak tanıtımda 2 adım ve 4 negatif kontrol geçti. Her adımda kaynağın cihazı, yüzeyi, durumu ve örnek kaydı, görselin yüklenmesi, etiketler ve yerleşim çakışması denetlenir. Yanlış durumdaki görsel, yanlış kimlik, eksik prototip etiketi ve eksik canlı aktarım notu hata üretir. İlk görüntüde mobil açıklama adım kartlarına biniyordu. Bu düzeltildi ve çakışma kontrolü eklendi. Tarayıcı sürümü değiştiği için 16 asıl görüntü de yenilendi.
+
+Açık işler. P04 · Paralel ajan deneyi hâlâ açık. Tanıtım dahili kullanım içindir, harici yayın için marka ve kullanım izni gerekir. Tablet yerleşimi doğrulanmadı, bu yüzden tablet görseli üretilmedi. Sonraki iş için ürün sahibinin bir hedef seçmesi gerekir. Seçenekler paralel ajan deneyi (P04) veya docs/_template ile taşınabilirlik deneyi. Görsel değişirse testleri tekrar çalıştır.

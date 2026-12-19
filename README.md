@@ -10,6 +10,12 @@
 
 Tarayıcı testleri için Python, Playwright ve Chromium gerekir. Kök dizinde `python tests/check.py` çalıştır. Test ekran görüntülerini ve dizini yeniler. Önceki sürümün görsellerini güncel sayma.
 
+## İki cihazlı iç tanıtım
+
+[tanitim.html](tanitim.html) aynı RF-0042 işlemini masaüstü cüzdanda ve mobil QR ödemede, önce bekliyor sonra ödendi olarak gösterir. Yalnız dahili inceleme içindir.
+
+![İki cihazda ödendi](visuals/multi-device/transfer/RF-0042/2-completed.png)
+
 ## Örnek görüntüler
 
 | Cüzdan · Masaüstü | QR ödeme · Mobil |

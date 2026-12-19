@@ -2,6 +2,16 @@
 
 19 Aralık 2026 · Tasarım denemesi · Dahili kullanım
 
+## P04 · A dalı · 19 Aralık 2026
+
+PR #1 düzeltmeleri cbb5294 üzerinde Chromium 149 ile bağımsız doğrulandı. Beş genişlikte geçişler, uyarı, negatif kontroller ve önceki 18 kimliğin dosya ve kaynak eşleşmeleri geçti.
+
+A dalı p04/aktarim, B dalı p04/ozet. Ortak başlangıç cbb5294. Sözleşme B dalındaki P04.md kaydında. A sürümü b3a73c3 için `python tests/p04.py` 390 ve 1366 px'te 16/16 geçti. `python tests/check.py` geçti. Normal görünüm değişmez. Pilot bağlantısı yalnız `index.html?p04=1` ile görünür. Hedef ozet.html B dalında hazırlanacak. Tek başına A dalı uçtan uca çalışmaz.
+
+İki dalın birleşik kopyasında `python tests/check.py`, `python tests/ozet.py` ve `python tests/p04.py --combined` çalıştır. Farklı bir durum gösteren özetin birleşik testi düşürdüğünü izole kopyada doğrula. Sonuç ve kullanılan iki sürümü kaydet. Henüz birleşik kabul yok.
+
+## T01 · Başlangıç
+
 Amaç, kullanıcının aynı işlem hakkında çelişkili bilgi görmesini önlemek. Ürün mimarisi veya marka onayı verilmedi. Tek yetenek transfer durumunu görüntüleme. Cüzdan ve QR ödeme iki tüketici. Her ikisi mobil ve masaüstü web yerleşimlerini destekler. Aynı tarayıcı sayfasında ortak durum kullanılır. Cihazlar arası canlı veri aktarımı yoktur.
 
 D01 · Pilot varsayımı. INV-001 gereği yalnız completed sonucu Ödendi görünür. pending için Bekliyor, failed için Başarısız, diğer girdiler için Durum doğrulanamadı gösterilir. Kaynak ve kabul tablosu [04 bölüm 2](docs/04_tek_promptla_x_yapma.md). Uygulama index.html içindeki render işlevinde. Testler bağımsız beklentiler kullanır.

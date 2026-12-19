@@ -4,6 +4,7 @@
   "usage": "internal_review",
   "maturity": "prototype",
   "platform": "web",
+  "id_registry": "visuals/ids.json",
   "assets": [
     {
       "id": "VIS-001",

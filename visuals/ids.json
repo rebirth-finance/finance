@@ -1,0 +1,20 @@
+{
+  "RF-0042/mobile/web/wallet/pending": "VIS-001",
+  "RF-0042/mobile/web/qr/pending": "VIS-002",
+  "RF-0042/mobile/web/wallet/completed": "VIS-003",
+  "RF-0042/mobile/web/qr/completed": "VIS-004",
+  "RF-0042/mobile/web/wallet/failed": "VIS-005",
+  "RF-0042/mobile/web/qr/failed": "VIS-006",
+  "RF-0042/mobile/web/wallet/other": "VIS-007",
+  "RF-0042/mobile/web/qr/other": "VIS-008",
+  "RF-0042/desktop/web/wallet/pending": "VIS-009",
+  "RF-0042/desktop/web/qr/pending": "VIS-010",
+  "RF-0042/desktop/web/wallet/completed": "VIS-011",
+  "RF-0042/desktop/web/qr/completed": "VIS-012",
+  "RF-0042/desktop/web/wallet/failed": "VIS-013",
+  "RF-0042/desktop/web/qr/failed": "VIS-014",
+  "RF-0042/desktop/web/wallet/other": "VIS-015",
+  "RF-0042/desktop/web/qr/other": "VIS-016",
+  "RF-0042/multi-device/RF-0042-two-device/1-pending": "VIS-017",
+  "RF-0042/multi-device/RF-0042-two-device/2-completed": "VIS-018"
+}

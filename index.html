@@ -1,0 +1,37 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rebirth Finance · İşlem detayı</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#17223c;font:15px Arial,sans-serif}header,nav,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:20px 6%;background:white;border-bottom:1px solid #e3e7ef}strong{font-size:21px;letter-spacing:-1px}strong span{font-weight:400;color:#606a84}i{display:inline-block;background:#493aed;width:25px;height:21px;border-radius:15px 15px 2px 15px;transform:rotate(-24deg);margin-right:8px}small,dt,p,footer{color:#59657d;font-size:14px;line-height:1.5}main{max-width:940px;margin:5vh auto;padding:0 22px}h1{font-size:32px;letter-spacing:-1.3px;margin:0}nav{padding:4px;background:#e4e8ef;border-radius:13px;gap:0}button{border:none;background:none;color:#525d72;font:600 14px Arial;padding:11px 18px;border-radius:10px;cursor:pointer}button[aria-pressed=true]{background:white;color:#4232d8;box-shadow:0 2px 6px #17223c14}article{display:grid;grid-template-columns:42% auto;margin:26px 0;background:white;border-radius:26px;overflow:hidden;box-shadow:0 10px 42px #27305a09}section{padding:38px}#hero{position:relative;overflow:hidden;background:linear-gradient(140deg,#201959,#4336c7 68%,#7762fd);color:white}#hero svg{position:absolute;bottom:0;left:0;width:100%;opacity:.55}#hero small{color:#dedaff}h2{font-size:40px;letter-spacing:-2px;margin:15px 0 22px}output{display:inline-block;border-radius:30px;background:#ffecbd;color:#764905;padding:9px 15px;font-weight:bold;font-size:14px}output[data-state=completed]{background:#bdfde0;color:#06543a}output[data-state=failed]{background:#ffdde0;color:#882637}output[data-state=unknown]{background:white;color:#393859}h3{margin:0;font-size:20px}p{min-height:43px;margin:10px 0}dl{margin:18px 0 0}dl div{display:flex;justify-content:space-between;border-top:1px solid #edf0f6;padding:15px 0}dd{margin:0;font-weight:600;font-size:14px}aside{background:#e9edf4;border-radius:18px;padding:20px}aside button{padding:10px 13px}footer{margin:18px 0;font-size:12px}
+@media(max-width:760px){main{margin:24px auto;padding:0 16px}article{display:block;margin:16px 0}section{padding:22px}#hero svg{left:40%;width:75%}#hero>*:not(svg){position:relative;z-index:1}h1{font-size:25px}h2{font-size:34px;margin:8px 0 14px}.row{display:block}nav{margin-top:14px}nav button{flex:1}aside{padding:14px}aside div{display:grid;grid-template-columns:1fr 1fr;margin-top:8px}aside button{padding:10px 4px}dl div{padding:10px 0}p{min-height:0}strong{font-size:18px}header{padding:16px}small{font-size:13px}}
+</style>
+<header><strong><i></i>rebirth <span>finance</span></strong><small>Demo · 01</small></header>
+<main><div class="row"><h1>İşlem detayı</h1><nav aria-label="Görünüm"><button data-view="wallet">Cüzdan</button><button data-view="qr">QR ödeme</button></nav></div>
+<article><section id="hero"><svg viewBox="0 0 400 200" aria-hidden="true"></svg><small id="origin"></small><h2>₺1.250,00</h2><output></output></section>
+<section><h3 id="heading"></h3><p></p><dl><div><dt>Alıcı</dt><dd>Ada Atölye</dd></div><div><dt>Kaynak</dt><dd>Ana cüzdan</dd></div><div><dt>İşlem no</dt><dd>RF-0042</dd></div><div><dt>İşlem zamanı</dt><dd>19 Ara 2026 · 14.32</dd></div></dl></section></article>
+<aside class="row"><b>Durumu simüle et</b><div><button data-code="pending">Bekleme</button><button data-code="completed">Başarı</button><button data-code="failed">Hata</button><button data-code="other">Bilinmeyen</button></div></aside>
+<footer>Örnek verilerle çalışan prototip. Para hareketi gerçekleşmez.</footer></main>
+<script>
+const $=s=>document.querySelector(s);
+for(let i=0;i<32;i++) $('svg').innerHTML+='<path d="M-10 '+(70+i*5)+' Q145 '+(310-i*6)+' 260 '+(80+i*4)+' T430 '+(35+i*3)+'" stroke="#c3beff" fill="none"/>';
+const states={
+ pending:['◷ Bekliyor','İşlem sürüyor. Ödeme henüz tamamlanmadı.'],
+ completed:['✓ Ödendi','Ödeme tamamlandı.'],
+ failed:['× Başarısız','Ödeme tamamlanamadı.'],
+ unknown:['? Durum doğrulanamadı','Yeniden denemeden önce işlem durumunu kontrol edin.']
+};
+let view='wallet',code='pending';
+function render(){
+ const state=Object.hasOwn(states,code)?code:'unknown';
+ const qr=view==='qr';
+ $('#origin').textContent=qr?'QR ödeme · Satıcı':'Cüzdan · Giden ödeme';
+ $('#heading').textContent=qr?'QR ödeme sonucu':'Cüzdan hareketi';
+ $('output').dataset.state=state;
+ $('output').textContent=states[state][0];
+ $('p').textContent=states[state][1];
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view||b.dataset.code===code)));
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+ if(b.dataset.view)view=b.dataset.view;else code=b.dataset.code;
+ render();
+});
+render();
+</script></html>

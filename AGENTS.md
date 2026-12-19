@@ -1,0 +1,1 @@
+Önce README.md ve PILOT.md dosyalarını oku. İlgili davranışı değiştirirken tests/check.py ile iki ekranı da doğrula. Prototipte yalnız sentetik veri kullan. Sonucu ve açık işleri PILOT.md içinde güncelle.

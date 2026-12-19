@@ -8,6 +8,7 @@
 <article><section id="hero"><svg viewBox="0 0 400 200" aria-hidden="true"></svg><small id="origin"></small><h2>₺1.250,00</h2><output></output></section>
 <section><h3 id="heading"></h3><p></p><dl><div><dt>Alıcı</dt><dd>Ada Atölye</dd></div><div><dt>Kaynak</dt><dd>Ana cüzdan</dd></div><div><dt>İşlem no</dt><dd>RF-0042</dd></div><div><dt>İşlem zamanı</dt><dd>19 Ara 2026 · 14.32</dd></div></dl></section></article>
 <aside class="row"><b>Durumu simüle et</b><div><button data-code="pending">Bekleme</button><button data-code="completed">Başarı</button><button data-code="failed">Hata</button><button data-code="other">Bilinmeyen</button></div></aside>
+<a id="summary" hidden style="margin-top:16px;padding:14px 20px;background:#4232d8;color:white;text-decoration:none;border-radius:12px;font-weight:bold;text-align:center">İşlem özetini aç →</a>
 <footer>Örnek verilerle çalışan prototip. Para hareketi gerçekleşmez.</footer></main>
 <script>
 const $=s=>document.querySelector(s);
@@ -22,6 +23,13 @@ let view='wallet',code='pending';
 function render(){
  const state=Object.hasOwn(states,code)?code:'unknown';
  const qr=view==='qr';
+ // Yalnız P04 pilotunda sentetik örnek durumunu aktar.
+ if(new URLSearchParams(location.search).get('p04')==='1'){
+  const link=$('#summary');
+  link.href='ozet.html?'+new URLSearchParams({id:'RF-0042',state,view});
+  link.hidden=false;
+  link.style.display='block';
+ }
  $('#origin').textContent=qr?'QR ödeme · Satıcı':'Cüzdan · Giden ödeme';
  $('#heading').textContent=qr?'QR ödeme sonucu':'Cüzdan hareketi';
  $('output').dataset.state=state;

@@ -1,33 +1,30 @@
-# Rebirth Finance · Pilot 01
+# Ürünler · Çalışma alanı
 
-[Prototipi aç](index.html). İndirdiğin klasörde index.html dosyasını tarayıcıda açman yeterli. İşlem durumunu değiştir, sonra Cüzdan ve QR ödeme arasında geç. Sayfa yenilenince örnek sıfırlanır. Tüm veriler kurgusaldır. Sunucu, ödeme veya gerçek QR kodu yoktur.
+**Aktif hedef** · Ürün sahibinin ve yeni bir ajanın aradıkları ürünü, kararları, görselleri ve açık işleri aynı yerden bulabilmesi. Rebirth Finance bu düzeni sınamak için kullanılan örnek proje.
 
-## P04 · İşlem özeti
+[Ürün dizini](products/) · [Çalışma standardı](docs/03_calisma_ortami_mimarisi.md) · [İlk hedefler](docs/01_problem_nedir.md) · [Yeni proje şablonu](docs/_template/) · [Keşif deneyi](P05.md)
 
-Yerel index.html adresinin sonuna `?p04=1` ekle. Cüzdan veya QR ödeme seç, durumu değiştir ve “İşlem özetini aç” bağlantısını izle. Bu yalnızca sentetik verili bir prototiptir. Durum URL üzerinden değiştirilebilir ve ödeme kanıtı olarak kullanılamaz.
+## Rebirth Finance
 
-[Birleşik sonuçlar](PILOT.md) · [Özet görselleri](visuals/summary.json) · [Deney görevi](P04.md)
+Aşağıdaki bağlantılar aynı örnek işlemin farklı kullanım yerlerine açılır. Her satırın kapsamı pilotla sınırlıdır.
 
-Test sırası: `python tests/check.py`, `python tests/ozet.py`, `python tests/p04.py --combined`.
+| Ürün alanı | Burada ne bulurum? | Görseller |
+|---|---|---|
+| [Cüzdan](products/wallet/) | Giden ödemenin durumunu izleme | [Masaüstü](visuals/desktop/transfer/wallet/) · [Mobil](visuals/mobile/transfer/wallet/) |
+| [QR ödeme](products/qr-payment/) | Aynı işlemin satıcı ödemesi görünümü | [Masaüstü](visuals/desktop/transfer/qr/) · [Mobil](visuals/mobile/transfer/qr/) |
+| [İşlem özeti](products/transaction-summary/) | İki görünümden ulaşılan ortak ekran | [Masaüstü](visuals/desktop/summary/) · [Mobil](visuals/mobile/summary/) |
 
-## Yeni oturum
+**Ortak davranış** · [Transfer durumunu gösterme](capabilities/transfer-status/)  
+**Henüz kapsamı kesinleşmeyen fikirler** · [Ürün adayları](products/candidates.md)
 
-- [Çalışma standardı](docs/03_calisma_ortami_mimarisi.md) ve [başlangıç hedefleri](docs/01_problem_nedir.md)
-- [Karar, kapsam ve devir](PILOT.md)
-- [Görseller](visuals/index.json) ve [doğrulama](tests/check.py)
+## Bir iş yapmak istiyorum
 
-Tarayıcı testleri için Python, Playwright ve Chromium gerekir. Kök dizinde `python tests/check.py` çalıştır. Test ekran görüntülerini ve dizini yeniler. Önceki sürümün görsellerini güncel sayma.
-
-## İki cihazlı iç tanıtım
-
-[tanitim.html](tanitim.html) aynı RF-0042 işlemini masaüstü cüzdanda ve mobil QR ödemede, önce bekliyor sonra ödendi olarak gösterir. Yalnız dahili inceleme içindir.
-
-![İki cihazda ödendi](visuals/multi-device/transfer/RF-0042/2-completed.png)
-
-## Örnek görüntüler
-
-| Cüzdan · Masaüstü | QR ödeme · Mobil |
+| İhtiyaç | Başlangıç noktası |
 |---|---|
-| ![Cüzdanda bekliyor](visuals/desktop/transfer/wallet/pending.png) | ![QR ödemede bekliyor](visuals/mobile/transfer/qr/pending.png) |
+| Ürünler arasında bir kuralı değiştirmek | [Etkilenen ekranlar, sözleşme ve testler](capabilities/transfer-status/) |
+| Tanıtım için uygun sahneyi bulmak | [İki cihaz birlikte](visuals/multi-device/transfer/RF-0042/) · [Asıl kayıtlar](visuals/index.json) · [Özet kayıtları](visuals/summary.json) |
+| Deneyleri çalıştırmak ve sonuçları görmek | [Çalıştırma](DEMO.md) · [Geçmiş ve kanıtlar](PILOT.md) |
+| Yeni bir ürün eklemek | [Ürün kayıt yöntemi](products/) |
+| Sonraki oturumda işi devralmak | [Güncel hedef ve açık kontrol](P05.md) |
 
-Test ortamını hazırlamak için `python -m pip install playwright` ve `python -m playwright install chromium` kullanılabilir. Yerel Chromium varsa CHROMIUM_PATH ile seçilebilir.
+Görüntüler yalnız dahili prototip incelemesi içindir. Bu depoda canlı finans hizmeti yoktur.

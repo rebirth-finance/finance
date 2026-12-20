@@ -5,7 +5,7 @@ python3 examples/randevu/server.py [--port 8765] [--host 127.0.0.1] [--data /tmp
 Masaüstü ve telefon aynı sunucuya bağlanınca çakışma denetimi tek yerde yapılır (INV-APT-001).
 Veri dosyası varsayılan olarak depo dışında, geçici dizinde tutulur. Sentetik örnek verisiyle başlar.
 """
-import argparse, json, os, tempfile, threading
+import argparse, hashlib, json, os, re, tempfile, threading
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 import schedule
@@ -18,8 +18,30 @@ SEED = [
 ]
 
 
+REQUEST_ID = re.compile(r'[A-Za-z0-9-]{8,64}')
+
+
+def request_key(payload):
+    """İstemcinin ürettiği istek kimliğini ayırır. Kimlik yoksa tekrar koruması yoktur."""
+    if not isinstance(payload, dict) or 'request_id' not in payload:
+        return None, payload
+    rid = payload['request_id']
+    if not isinstance(rid, str) or not REQUEST_ID.fullmatch(rid):
+        raise schedule.Rejected('input', 'Geçersiz istek kimliği.')
+    rest = {k: v for k, v in payload.items() if k != 'request_id'}
+    return rid, rest
+
+
+def fingerprint(kind, target, payload):
+    return hashlib.sha256(json.dumps([kind, target, payload], sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
 class Store:
-    """Tek kilit altında oku-denetle-yaz. Başarısız işlem dosyayı değiştirmez."""
+    """Tek kilit altında oku-denetle-yaz. Başarısız işlem dosyayı değiştirmez.
+
+    Uygulanan her yazma, istemcinin istek kimliğiyle kaydedilir. Aynı kimlikle gelen tekrar ikinci kez yazmaz,
+    ilk sonucu döndürür. Böylece yanıtı kaybolan istek güvenle doğrulanır veya yeniden gönderilir.
+    """
     def __init__(self, path):
         self.path, self.lock = Path(path), threading.Lock()
         if not self.path.exists():
@@ -37,14 +59,45 @@ class Store:
         with self.lock:
             return self._read()['appointments']
 
-    def create(self, payload):
+    def _replay(self, data, rid, kind, target, payload):
+        """Bu kimlik daha önce uygulandıysa (True, randevu) döner; farklı içerikle tekrar kullanıldıysa reddeder."""
+        done = data.get('requests', {}).get(rid) if rid else None
+        if not done:
+            return False, None
+        if done['fingerprint'] != fingerprint(kind, target, payload):
+            raise schedule.Rejected('request_reused', 'Bu istek kimliği başka bir işlem için kullanılmış.')
+        return True, next(a for a in data['appointments'] if a['id'] == done['appointment'])
+
+    def _remember(self, data, rid, kind, target, payload, appt):
+        if rid:
+            data.setdefault('requests', {})[rid] = dict(kind=kind, appointment=appt['id'], fingerprint=fingerprint(kind, target, payload))
+
+    def create(self, body):
         with self.lock:
+            rid, payload = request_key(body)
             data = self._read()
+            replayed, appt = self._replay(data, rid, 'create', None, payload)
+            if replayed:
+                return appt, True
             new_id = f"A-{data['next']:03d}"
             appointments, appt = schedule.create(data['appointments'], payload, new_id)
             assert schedule.consistent(appointments)
-            self._write(dict(next=data['next'] + 1, appointments=appointments))
-            return appt
+            data.update(next=data['next'] + 1, appointments=appointments)
+            self._remember(data, rid, 'create', None, payload, appt)
+            self._write(data)
+            return appt, False
+
+    def request(self, rid):
+        """Salt okunur: istek uygulandıysa randevunun güncel hâlini döner, uygulanmadıysa None."""
+        if not REQUEST_ID.fullmatch(rid or ''):
+            raise schedule.Rejected('input', 'Geçersiz istek kimliği.')
+        with self.lock:
+            data = self._read()
+            done = data.get('requests', {}).get(rid)
+            if not done:
+                return None
+            appt = next((a for a in data['appointments'] if a['id'] == done['appointment']), None)
+            return dict(status='applied', kind=done['kind'], appointment=appt)
 
     def reset(self):
         with self.lock:
@@ -77,6 +130,12 @@ def handler(store):
         def do_GET(self):
             if self.path in ('/', '/index.html'):
                 return self.send(200, (HERE / 'index.html').read_bytes(), 'text/html; charset=utf-8')
+            if self.path.startswith('/api/requests/'):
+                try:
+                    found = store.request(self.path[len('/api/requests/'):])
+                except schedule.Rejected as e:
+                    return self.send(422, dict(code=e.code, message=e.message))
+                return self.send(200, found) if found else self.send(404, dict(status='unknown', message='Bu istek sunucuda uygulanmamış.'))
             if self.path == '/api/state':
                 return self.send(200, dict(
                     staff=schedule.STAFF, services={k: dict(name=n, minutes=m) for k, (n, m) in schedule.SERVICES.items()},
@@ -87,7 +146,8 @@ def handler(store):
         def do_POST(self):
             try:
                 if self.path == '/api/appointments':
-                    return self.send(201, dict(appointment=store.create(self.body())))
+                    appt, replayed = store.create(self.body())
+                    return self.send(200 if replayed else 201, dict(appointment=appt, replayed=replayed))
                 if self.path == '/api/reset':
                     store.reset()
                     return self.send(200, dict(ok=True))

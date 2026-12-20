@@ -15,7 +15,7 @@ Henüz kayıt yok.
 
 | Proje ve alan | Kaynak |
 | --- | --- |
-| [Kuaför Nil · Randevu](../../products/randevu/README.md) / [Randevu oluşturma](../../products/randevu/areas/booking.md) · [Çakışma denetimi · Ekransız](../../products/randevu/areas/conflict.md) | [Kapsam, kararlar D01–D05, çalıştırma ve doğrulama](../../examples/randevu/README.md) |
+| [Kuaför Nil · Randevu](../../products/randevu/README.md) / [Randevu oluşturma](../../products/randevu/areas/booking.md) · [Çakışma denetimi · Ekransız](../../products/randevu/areas/conflict.md) | [Kapsam, kararlar D01–D05 ve D08, çalıştırma ve doğrulama](../../examples/randevu/README.md) |
 | [Kuaför Nil · Randevu](../../products/randevu/README.md) / [Randevu oluşturma](../../products/randevu/areas/booking.md) | [Randevu ekranı · masaüstü ve telefon](../../examples/randevu/index.html) |
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [Cüzdan](../../products/rebirth-finance/areas/wallet.md) | [Cüzdan · Kapsam ve sahneler](../../examples/rebirth-finance/products/wallet/README.md) |
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [QR ödeme](../../products/rebirth-finance/areas/qr.md) | [QR ödeme · Kapsam ve sahneler](../../examples/rebirth-finance/products/qr-payment/README.md) |
@@ -27,4 +27,4 @@ Henüz kayıt yok.
 | [Biçimler · Sergi rehberi](../../products/sergi/README.md) / [Eser rehberi](../../products/sergi/areas/guide.md) | [Tek eser seçimi](../../examples/sergi/index.html) |
 
 
-Görünüm sürümü · 6f1b94250f24
+Görünüm sürümü · b9442ce459f2

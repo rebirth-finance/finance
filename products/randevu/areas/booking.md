@@ -9,18 +9,18 @@ Prototip · Küçük bir işletmenin personel randevularını masaüstü ve tele
 
 | Disiplin | İlgili kaynaklar |
 | --- | --- |
-| [Ürünler ve kapsam](../../../disciplines/product/README.md) | [Kapsam, kararlar D01–D05, çalıştırma ve doğrulama](../../../examples/randevu/README.md) |
+| [Ürünler ve kapsam](../../../disciplines/product/README.md) | [Kapsam, kararlar D01–D05 ve D08, çalıştırma ve doğrulama](../../../examples/randevu/README.md) |
 | [Ar-Ge](../../../disciplines/research/README.md) | Kayıt yok |
-| [Tasarım](../../../disciplines/design/README.md) | [Kapsam, kararlar D01–D05, çalıştırma ve doğrulama](../../../examples/randevu/README.md) · [Randevu ekranı · masaüstü ve telefon](../../../examples/randevu/index.html) |
-| [Mühendislik](../../../disciplines/engineering/README.md) | [Kapsam, kararlar D01–D05, çalıştırma ve doğrulama](../../../examples/randevu/README.md) · [Randevu ekranı · masaüstü ve telefon](../../../examples/randevu/index.html) · [Yerel sunucu ve tek kilitli kayıt](../../../examples/randevu/server.py) |
+| [Tasarım](../../../disciplines/design/README.md) | [Kapsam, kararlar D01–D05 ve D08, çalıştırma ve doğrulama](../../../examples/randevu/README.md) · [Randevu ekranı · masaüstü ve telefon](../../../examples/randevu/index.html) |
+| [Mühendislik](../../../disciplines/engineering/README.md) | [Kapsam, kararlar D01–D05 ve D08, çalıştırma ve doğrulama](../../../examples/randevu/README.md) · [Randevu ekranı · masaüstü ve telefon](../../../examples/randevu/index.html) · [Yerel sunucu ve tek kilitli kayıt](../../../examples/randevu/server.py) |
 | [Görsel kütüphane](../../../disciplines/visuals/README.md) | [Masaüstü (2)](../../../disciplines/visuals/desktop.md) · [Mobil (2)](../../../disciplines/visuals/mobile.md) |
 | [Pazarlama](../../../disciplines/marketing/README.md) | Kayıt yok |
-| [Kararlar](../../../disciplines/decisions/README.md) | [Kapsam, kararlar D01–D05, çalıştırma ve doğrulama](../../../examples/randevu/README.md) |
-| [İş kuralları](../../../disciplines/business-rules/README.md) | [RULE-APT-001 · Aynı personelde çakışan randevu yok](../business-rules/RULE-APT-001.md) |
+| [Kararlar](../../../disciplines/decisions/README.md) | [Kapsam, kararlar D01–D05 ve D08, çalıştırma ve doğrulama](../../../examples/randevu/README.md) |
+| [İş kuralları](../../../disciplines/business-rules/README.md) | [RULE-APT-001 · Aynı personelde çakışan randevu yok](../business-rules/RULE-APT-001.md) · [RULE-APT-003 · Yazma sonucu ve liste yenilemesi ayrı bildirilir](../business-rules/RULE-APT-003.md) |
 | [System Invariants · Sistem değişmezleri](../../../disciplines/invariants/README.md) | [INV-APT-001 · Kayıtlı programda çakışma olmaz](../invariants/INV-APT-001.md) |
-| [Yol haritası](../../../disciplines/roadmap/README.md) | [Kapsam, kararlar D01–D05, çalıştırma ve doğrulama](../../../examples/randevu/README.md) |
-| [Güncel durum](../../../disciplines/status/README.md) | [Kapsam, kararlar D01–D05, çalıştırma ve doğrulama](../../../examples/randevu/README.md) |
-| [Kalite ve denetim](../../../disciplines/quality/README.md) | [Kural, sunucu, eşzamanlılık ve iki cihaz testi](../../../examples/randevu/tests/test_randevu.py) · [RULE-APT-001 · Aynı personelde çakışan randevu yok](../business-rules/RULE-APT-001.md) · [INV-APT-001 · Kayıtlı programda çakışma olmaz](../invariants/INV-APT-001.md) |
+| [Yol haritası](../../../disciplines/roadmap/README.md) | [Kapsam, kararlar D01–D05 ve D08, çalıştırma ve doğrulama](../../../examples/randevu/README.md) |
+| [Güncel durum](../../../disciplines/status/README.md) | [Kapsam, kararlar D01–D05 ve D08, çalıştırma ve doğrulama](../../../examples/randevu/README.md) |
+| [Kalite ve denetim](../../../disciplines/quality/README.md) | [Kural, sunucu, eşzamanlılık, belirsiz yazma ve iki cihaz testi](../../../examples/randevu/tests/test_randevu.py) · [RULE-APT-001 · Aynı personelde çakışan randevu yok](../business-rules/RULE-APT-001.md) · [RULE-APT-003 · Yazma sonucu ve liste yenilemesi ayrı bildirilir](../business-rules/RULE-APT-003.md) · [INV-APT-001 · Kayıtlı programda çakışma olmaz](../invariants/INV-APT-001.md) |
 
 ### Masaüstü
 
@@ -36,4 +36,4 @@ Prototip · Küçük bir işletmenin personel randevularını masaüstü ve tele
 | [APT-01 · Telefonda randevu oluşturuldu · Deniz Aydın 11.00–11.30](../../../examples/randevu/visuals/mobile/created.png) | internal_review | — |
 | [APT-04 · Telefonda çakışma reddi · Mert Demir 10.00](../../../examples/randevu/visuals/mobile/conflict.png) | internal_review | — |
 
-Görünüm sürümü · 42b4be20b994
+Görünüm sürümü · 51e5f5d3d340

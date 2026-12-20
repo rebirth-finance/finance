@@ -17,6 +17,11 @@ button:disabled{opacity:.6;cursor:wait}
 #message{margin-top:14px;border-radius:12px;padding:12px 14px;font-size:14px}
 #message[data-kind=ok]{background:#def5e5;color:#17552c}#message[data-kind=error]{background:#fde2e0;color:#80231b}
 #message:empty{display:none}
+#message[data-kind=unknown]{background:#fff1c7;color:#5e4304}
+.followup{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.followup:empty{display:none}
+.followup button{width:auto;margin:0;padding:8px 12px;font-size:14px;background:#fff;color:#5e4304;border:1px solid #d8b75a}
+#sync{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff1c7;color:#5e4304;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:10px}
+#sync[hidden]{display:none}#sync button{width:auto;margin:0;padding:6px 12px;font-size:14px;background:#fff;color:#5e4304;border:1px solid #d8b75a}
 .dayhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}.dayhead span{color:#6d645b;font-size:14px}
 .staff{border-top:1px solid #eee6dc;padding:14px 0 6px}.staff h3{font-size:15px;margin:0 0 8px}
 ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -37,8 +42,9 @@ footer{max-width:1120px;margin:8px auto 28px;padding:0 clamp(16px,4vw,40px);colo
  <div><label for="time">Saat</label><select id="time" name="time" required></select></div></div>
  <button id="submit" type="submit">Randevu oluştur</button>
  <div id="message" role="status" aria-live="polite"></div>
+ <div class="followup" id="followup"></div>
 </form>
-<section class="day" aria-labelledby="dayTitle"><div class="dayhead"><h2 id="dayTitle">Günün programı</h2><span id="dayLabel"></span></div><div id="schedule"></div></section>
+<section class="day" aria-labelledby="dayTitle"><div class="dayhead"><h2 id="dayTitle">Günün programı</h2><span id="dayLabel"></span></div><div id="sync" role="status" hidden><span id="syncText">Liste yenilenemedi. Gösterilen program eksik olabilir.</span><button type="button" id="syncRetry">Listeyi yenile</button></div><div id="schedule"></div></section>
 </main>
 <footer>Örnek işletme ve kişiler sentetiktir. Randevular yerel örnek sunucusunda tutulur; aynı personel için çakışma denetimini sunucu yapar.</footer>
 <script>
@@ -47,16 +53,47 @@ let state=null,highlight={};
 const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 const dot=t=>t.replace(':','.');
 function end(a){const [h,m]=a.time.split(':').map(Number);return hm(h*60+m+state.services[a.service].minutes)}
+// İstek kimliği: telefon yerel ağ adresinden açıldığında randomUUID olmayabilir, getRandomValues her bağlamda var.
+function requestId(){return [...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('')}
+
+// Okuma: yalnız programı yeniler. Hata yazma sonucunu değiştirmez, ayrı bildirilir.
 async function load(){
- const r=await fetch('/api/state',{cache:'no-store'});state=await r.json();
- if(!$('staff').options.length){
-  for(const [k,v] of Object.entries(state.staff))$('staff').add(new Option(v,k));
-  for(const [k,v] of Object.entries(state.services))$('service').add(new Option(v.name+' · '+v.minutes+' dk',k));
-  for(let m=state.hours.open;m<state.hours.close;m+=state.hours.step)$('time').add(new Option(dot(hm(m)),hm(m)));
+ const r=await fetch('/api/state',{cache:'no-store'});
+ if(!r.ok)throw new Error('state '+r.status);
+ const fresh=await r.json();
+ if(!state){
+  for(const [k,v] of Object.entries(fresh.staff))$('staff').add(new Option(v,k));
+  for(const [k,v] of Object.entries(fresh.services))$('service').add(new Option(v.name+' · '+v.minutes+' dk',k));
+  for(let m=fresh.hours.open;m<fresh.hours.close;m+=fresh.hours.step)$('time').add(new Option(dot(hm(m)),hm(m)));
  }
- render();
+ state=fresh;
 }
+async function refresh(){
+ try{await load();$('sync').hidden=true;render();return true}
+ catch(e){$('sync').hidden=false;if(state)render();return false}
+}
+// Yazma: sonucu üçe ayırır. ok = sunucu uyguladı, rejected = sunucu kesin reddetti, unknown = sonuç bilinmiyor.
+async function write(url,payload){
+ let r;
+ try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})}
+ catch(e){return {kind:'unknown'}}
+ let body=null;try{body=await r.json()}catch(e){}
+ if(r.ok&&body&&body.appointment)return {kind:'ok',body};
+ if(r.status>=400&&r.status<500&&body&&body.message)return {kind:'rejected',body};
+ return {kind:'unknown'};
+}
+// Doğrulama salt okunurdur; aynı isteği yeniden göndermez.
+async function verify(rid){
+ try{
+  const r=await fetch('/api/requests/'+rid,{cache:'no-store'});
+  if(r.status===200)return {kind:'applied',body:await r.json()};
+  if(r.status===404)return {kind:'absent'};
+ }catch(e){}
+ return {kind:'unknown'};
+}
+function upsert(a){if(!state)return;const i=state.appointments.findIndex(x=>x.id===a.id);if(i<0)state.appointments.push(a);else state.appointments[i]=a}
 function render(){
+ if(!state)return;
  const date=$('date').value;
  $('dayLabel').textContent=date?new Date(date+'T12:00').toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
  const box=$('schedule');box.replaceChildren();
@@ -74,22 +111,50 @@ function render(){
   box.append(sec);
  }
 }
-function say(kind,text){$('message').dataset.kind=kind;$('message').textContent=text}
+function say(kind,text,actions=[]){
+ $('message').dataset.kind=kind;$('message').textContent=text;
+ $('followup').replaceChildren(...actions.map(([id,label,fn])=>{const b=Object.assign(document.createElement('button'),{type:'button',id,textContent:label});b.onclick=fn;return b}));
+}
+function created(a){return a.customer+' · '+state.staff[a.staff]+' · '+dot(a.time)+'–'+dot(end(a))}
+
+// Bekleyen oluşturma isteği: yanıtı kaybolursa aynı kimlikle doğrulanır, gerekirse aynı kimlikle yeniden gönderilir.
+let pending=null;
+async function settle(result){
+ if(result.kind==='ok'){
+  const a=result.body.appointment;upsert(a);highlight={[a.id]:'new'};
+  say('ok',(result.verified?'Randevu kaydedildi (yanıt kaybolmuştu, kayıt sunucudan doğrulandı): ':result.body.replayed?'Bu istek zaten kaydedilmişti, yeni kayıt oluşmadı: ':'Randevu oluşturuldu: ')+created(a));
+  $('customer').value='';pending=null;
+ }else if(result.kind==='rejected'){
+  highlight=result.body.conflict?{[result.body.conflict]:'conflict'}:{};say('error',result.body.message);pending=null;
+ }else if(result.kind==='absent'){
+  say('error','Randevu kaydedilmedi: sunucuda bu isteğe ait kayıt yok. Aynı isteği yeniden gönderebilirsin; çift kayıt oluşmaz.',[['resend','Aynı isteği yeniden gönder',()=>submit(pending)]]);
+ }else{
+  say('unknown','Sonuç doğrulanamadı: istek sunucuya ulaşmış olabilir. Yeniden göndermeden önce durumu kontrol et.',[['check','Durumu kontrol et',()=>check(pending)]]);
+ }
+ render();
+ await refresh();
+}
+async function check(req){
+ $('followup').querySelectorAll('button').forEach(b=>b.disabled=true);
+ const v=await verify(req.rid);
+ await settle(v.kind==='applied'?{kind:'ok',verified:true,body:{appointment:v.body.appointment}}:v);
+}
+async function submit(req){
+ pending=req;$('submit').disabled=true;$('followup').querySelectorAll('button').forEach(b=>b.disabled=true);
+ try{
+  let result=await write('/api/appointments',Object.assign({request_id:req.rid},req.data));
+  if(result.kind==='unknown'){say('unknown','Yanıt alınamadı. Kayıt sunucudan kontrol ediliyor…');const v=await verify(req.rid);result=v.kind==='applied'?{kind:'ok',verified:true,body:{appointment:v.body.appointment}}:v}
+  await settle(result);
+ }finally{$('submit').disabled=false}
+}
 $('date').addEventListener('change',()=>{highlight={};render()});
-$('create').addEventListener('submit',async e=>{
+$('syncRetry').addEventListener('click',()=>refresh());
+$('create').addEventListener('submit',e=>{
  e.preventDefault();
  const data=Object.fromEntries(new FormData(e.target));
  if(!data.customer.trim()){say('error','Müşteri adı gerekli.');$('customer').focus();return}
- $('submit').disabled=true;
- try{
-  const r=await fetch('/api/appointments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
-  const body=await r.json();
-  await load();
-  if(r.ok){highlight={[body.appointment.id]:'new'};say('ok','Randevu oluşturuldu: '+body.appointment.customer+' · '+state.staff[body.appointment.staff]+' · '+dot(body.appointment.time)+'–'+dot(end(body.appointment)));$('customer').value=''}
-  else{highlight=body.conflict?{[body.conflict]:'conflict'}:{};say('error',body.message)}
-  render();
- }catch(err){say('error','Sunucuya ulaşılamadı. Randevu kaydedilmedi.')}
- finally{$('submit').disabled=false}
+ // Sonucu belirsiz istek aynı bilgilerle yeniden gönderilirse aynı kimlik kullanılır: çift kayıt oluşmaz.
+ submit(pending&&JSON.stringify(pending.data)===JSON.stringify(data)?pending:{rid:requestId(),data});
 });
-load().catch(()=>say('error','Sunucuya ulaşılamadı. Sayfayı server.py ile açın.'));
+load().then(render).catch(()=>say('error','Sunucuya ulaşılamadı. Sayfayı server.py ile açın.'));
 </script></html>

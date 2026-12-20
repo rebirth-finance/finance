@@ -9,7 +9,7 @@
   },
   "records": [
     {
-      "title": "Kapsam, kararlar D01–D05, çalıştırma ve doğrulama",
+      "title": "Kapsam, kararlar D01–D05 ve D08, çalıştırma ve doğrulama",
       "path": "examples/randevu/README.md",
       "disciplines": [
         "product",
@@ -56,7 +56,7 @@
       ]
     },
     {
-      "title": "Kural, sunucu, eşzamanlılık ve iki cihaz testi",
+      "title": "Kural, sunucu, eşzamanlılık, belirsiz yazma ve iki cihaz testi",
       "path": "examples/randevu/tests/test_randevu.py",
       "disciplines": [
         "quality"
@@ -77,6 +77,21 @@
         "conflict"
       ],
       "rule_id": "RULE-APT-001",
+      "tests": [
+        "examples/randevu/tests/test_randevu.py"
+      ]
+    },
+    {
+      "title": "Yazma sonucu ve liste yenilemesi ayrı bildirilir",
+      "path": "products/randevu/business-rules/RULE-APT-003.md",
+      "disciplines": [
+        "business-rules",
+        "quality"
+      ],
+      "areas": [
+        "booking"
+      ],
+      "rule_id": "RULE-APT-003",
       "tests": [
         "examples/randevu/tests/test_randevu.py"
       ]
@@ -112,9 +127,10 @@
       "sources": [],
       "inputs": [
         "examples/randevu/index.html",
-        "examples/randevu/server.py",
         "examples/randevu/schedule.py",
+        "examples/randevu/server.py",
         "products/randevu/business-rules/RULE-APT-001.md",
+        "products/randevu/business-rules/RULE-APT-003.md",
         "products/randevu/invariants/INV-APT-001.md"
       ]
     },
@@ -134,9 +150,10 @@
       "sources": [],
       "inputs": [
         "examples/randevu/index.html",
-        "examples/randevu/server.py",
         "examples/randevu/schedule.py",
+        "examples/randevu/server.py",
         "products/randevu/business-rules/RULE-APT-001.md",
+        "products/randevu/business-rules/RULE-APT-003.md",
         "products/randevu/invariants/INV-APT-001.md"
       ]
     },
@@ -156,9 +173,10 @@
       "sources": [],
       "inputs": [
         "examples/randevu/index.html",
-        "examples/randevu/server.py",
         "examples/randevu/schedule.py",
+        "examples/randevu/server.py",
         "products/randevu/business-rules/RULE-APT-001.md",
+        "products/randevu/business-rules/RULE-APT-003.md",
         "products/randevu/invariants/INV-APT-001.md"
       ]
     },
@@ -178,11 +196,19 @@
       "sources": [],
       "inputs": [
         "examples/randevu/index.html",
-        "examples/randevu/server.py",
         "examples/randevu/schedule.py",
+        "examples/randevu/server.py",
         "products/randevu/business-rules/RULE-APT-001.md",
+        "products/randevu/business-rules/RULE-APT-003.md",
         "products/randevu/invariants/INV-APT-001.md"
       ]
     }
-  ]
+  ],
+  "code_root": "examples/randevu",
+  "devices": {
+    "booking": [
+      "desktop",
+      "mobile"
+    ]
+  }
 }

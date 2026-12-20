@@ -18,6 +18,7 @@ Hepsi geri alınabilir, ürün sahibi değiştirebilir.
 - D03 · 20 Aralık 2026 · **Sabit çalışma saatleri ve süreler.** 09.00–18.00, çeyrek saat adımı, her gün açık. Hizmet süreleri RULE-APT-001 içinde. Mola ve izin yok.
 - D04 · 20 Aralık 2026 · **Saat dilimi yok.** Tarih ve saat işletmenin yerel takvim değeri olarak tutulur (`YYYY-AA-GG`, `SS:DD`). Geçmiş tarih engellenmez, çünkü örnek sabit 11 Ocak 2027 verisiyle sınanır.
 - D05 · 20 Aralık 2026 · **Veri depo dışında.** Varsayılan veri dosyası geçici dizindedir ve sentetik üç randevuyla başlar. Testler her çalıştırmada yeni bir geçici dosya kullanır.
+- D08 · 20 Aralık 2026 · v1.2 · **İstek kimliği ve belirsiz sonuç** ([RULE-APT-003](../../products/randevu/business-rules/RULE-APT-003.md)). Yazma sonucu ile sonraki liste yenilemesi ayrı değerlendirilir. Yanıt kaybolursa istemci kesin ret göstermez, kaydı istek kimliğiyle salt okunur doğrular ve aynı işlemi kendiliğinden tekrar göndermez. Sunucu aynı kimliği ikinci kez uygulamaz. İstek kimliği `getRandomValues` ile üretilir, çünkü telefon yerel ağ adresinden açıldığında `randomUUID` bulunmayabilir. Bekleyen isteğin kimliği yalnız sayfa açıkken tutulur; sayfa yenilenirse kullanıcı programı kontrol etmelidir. (D06–D07 numaraları T02'de.)
 
 ## Çalıştırma
 
@@ -34,9 +35,17 @@ Kökten `python3 examples/randevu/tests/test_randevu.py` çalıştır. Gereken o
 
 - **Kural:** sınırlar ve 12 geçersiz girdi. Ayrıca 5 bozuk kural sürümünün (bitişiği çakışma sayan, personeli, günü veya süreyi yok sayan, denetimsiz) yakalandığı doğrulanır.
 - **Sunucu:** çakışma 409, geçersiz girdi 422. Ret sonrası veri dosyası bayt bayt aynı kalır. Aynı boş aralığa gelen 12 eşzamanlı istekte yalnız biri kabul edilir.
+- **Belirsiz yazma (v1.2):** 390 ve 1366 px'te ayrı ayrı sınanır.
+  - Yazma başarılı, liste yenilemesi kesik.
+  - Sunucu yazdıktan sonra yanıt kayıp.
+  - Yanıt kayıp ve doğrulama kesik; aynı bilgilerle yeniden gönderim.
+  - İstek sunucuya ulaşmamış.
+  - Kesin çakışma ve kesik yenileme.
+  - Her birinde ekran mesajı, kalıcı kayıt ve POST sayısı birlikte doğrulanır.
+  - Sunucuda aynı kimliğin ikinci kez uygulanmadığı da sınanır (10 eşzamanlı tekrar).
 - **Tarayıcı:** 390 ve 1366 px iki ayrı bağlam aynı sunucuyu kullanır. Telefonda oluşturulan randevuyla çakışan masaüstü isteği reddedilir ve tersi de sınanır. Bitişik saat ve farklı personel kabul edilir. Yerleşim kontrol edilir ve 3 arayüz negatif kontrolü vardır.
 
-Aday görüntüler için `--capture /tmp/yeni-dizin` kullan. Dizin depo dışında ve yeni olmalı. `tools/visuals.py` bu ürünü desteklemiyor.
+Aday görüntüler için ürün kökünden `python3 tests/test_randevu.py --capture /tmp/yeni-dizin` kullan veya kökten `python3 tools/visuals.py randevu /tmp/yeni-aday` çalıştır. Dizin depo dışında ve yeni olmalı.
 
 ## Görseller
 

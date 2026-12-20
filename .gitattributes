@@ -1,0 +1,7 @@
+/README.md linguist-generated=true
+/products/README.md linguist-generated=true
+/products/*/README.md linguist-generated=true
+/products/*/areas/*.md linguist-generated=true
+/disciplines/README.md linguist-generated=true
+/disciplines/*/README.md linguist-generated=true
+/disciplines/visuals/*.md linguist-generated=true

@@ -6,7 +6,8 @@ import sys
 import tempfile
 sys.dont_write_bytecode=True
 from task import pin, record, summary
-from visuals import compare
+from visuals import compare, capture
+from isolated_review import command
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -30,6 +31,11 @@ def run():
     s=summary(data)
     assert s['first_seconds']==3 and s['wait_seconds']==1 and s['escaped'] is None
     assert s['corrections']==s['guidance']==s['handoffs']==1
+    trial=dict(model='test',commit=pin(line),events=[])
+    for i,event in enumerate('start fix fix first fix'.split()):
+        record(trial,event,'test',f'2026-12-20T00:00:0{i}+00:00')
+    assert summary(trial)['iterations_before_first']==2
+    assert summary(trial)['corrections_after_first']==1
     reject(record,data,'first','duplicate','2026-12-20T00:00:07+00:00')
     reject(record,data,'resume','invalid','2026-12-20T00:00:07+00:00')
     record(data,'accept','test','2026-12-20T00:00:07+00:00')
@@ -53,6 +59,33 @@ def run():
         print('Ters tüketici sorgusu ve ayrık alanlar geçti.')
     from PIL import Image
     with tempfile.TemporaryDirectory() as tmp:
+        base=Path(tmp)
+        packet=base/'packet'
+        packet.mkdir()
+        image='sha256:'+'a'*64
+        reject(command,packet,image,[])
+        (packet/'TASK.md').write_text(line)
+        args=command(packet,image,[])
+        assert '--network=none' in args and '--pull=never' in args and '--read-only' in args
+        assert args.count('--mount')==1 and args[args.index('--mount')+1].endswith(',dst=/input,readonly')
+        (packet/'.git').mkdir()
+        reject(command,packet,image,[])
+        print('Çevrimdışı çalıştırma komutu ve paket reddi geçti.')
+        product=base/'new-product'
+        (product/'tests').mkdir(parents=True)
+        (product/'tests/test_new_product.py').write_text(
+            'from pathlib import Path\nimport sys\nassert sys.argv[1]=="--capture"\n'
+            'd=Path(sys.argv[2]);d.mkdir();(d/"mobile-demo.png").write_bytes(b"test")\n')
+        import visuals
+        previous=visuals.ROOT
+        try:
+            visuals.ROOT=base
+            data={'records':[dict(asset='IMG-1',path='new-product/mobile/demo.png',device='mobile')]}
+            capture(product,product,data,'new-product',base)
+            assert (product/'mobile/demo.png').read_bytes()==b'test'
+        finally:
+            visuals.ROOT=previous
+        print('Ürün adı sabitlenmeden yeni görüntü üretimi geçti.')
         f=Path(tmp)/'a.png'
         g=Path(tmp)/'b.png'
         im=Image.new('RGB',(20,20),'black')

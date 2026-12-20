@@ -78,3 +78,31 @@ def verify_media(folder, assets, stale, accept):
     if proposed:
         book.write_text(json.dumps(dict(reviews, **proposed), indent=2, sort_keys=True)+'\n')
     return problems
+
+
+def delivery_requirements(data, pid):
+    """Check evidence links, not whether a test ran. Drafts may have none."""
+    stage = data['stage'].strip().lower()
+    if stage in {'taslak', 'fikir', 'plan', 'konsept', 'draft', 'idea'}:
+        return
+    records = data['records']
+    rules = [r for r in records if 'rule_id' in r]
+    if not rules or any(not r.get('tests') for r in rules):
+        raise ValueError(f'{pid} · Çalışan teslimde kural ve bağlı test gerekli')
+    devices = data.get('devices')
+    inferred = {a for r in records if 'design' in r['disciplines']
+                and Path(r['path']).suffix in {'.html','.jsx','.tsx','.vue','.svelte'}
+                for a in r['areas']}
+    if devices is None:
+        devices = {a: [] for a in inferred}
+    elif not isinstance(devices,dict) or not inferred.issubset(devices):
+        raise ValueError(f'{pid} · Görünür alan eksik')
+    if not isinstance(devices, dict) or not devices.keys() <= data['areas'].keys():
+        raise ValueError(f'{pid} · Geçersiz cihaz kapsamı')
+    if not devices and not str(data.get('headless_reason') or '').strip():
+        raise ValueError(f'{pid} · Ekran alanlarını devices ile belirt veya headless_reason yaz')
+    for area,required in devices.items():
+        actual = {r['device'] for r in records if 'asset' in r and area in r['areas']
+                  and r['device'] not in {'multi-device','none'}}
+        if not isinstance(required,list) or not actual or set(required)-actual:
+            raise ValueError(f'{pid}/{area} · Desteklenen cihaz için asıl görsel eksik')

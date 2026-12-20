@@ -33,15 +33,15 @@ def packet(body, dest):
         path = Path(raw.decode())
         if mode not in ('100644','100755') or kind!='blob' or '..' in path.parts or path.is_absolute():
             raise SystemExit('Desteklenmeyen kayıt: '+str(path))
-        if path.parts[0] not in {'tools','examples','products','docs','disciplines','workspace','README.md','AGENTS.md'}:
+        if path.parts[0] not in {'tools','examples','apps','products','docs','disciplines','workspace','README.md','AGENTS.md'}:
             continue
         if path.parts[0]=='workspace' and path.name not in {'GUIDE.md','RECORDS.md','AUDIT.md','STATUS.md'}:
             continue
-        if path.name=='PILOT.md':
+        if path.name=='PILOT.md' and path.parts[0]=='examples':
             # Retain product decisions without the log of previous agents' results.
             text=git('cat-file','blob',oid).decode()
             data=('# Decisions\n\n'+'\n'.join(s for s in text.splitlines() if re.match(r'^D[0-9]+ ',s))+'\n').encode()
-        elif path.name in {'AUDIT.md','STATUS.md','P05.md'}:
+        elif path.as_posix() in {'workspace/AUDIT.md','workspace/STATUS.md','examples/rebirth-finance/P05.md'}:
             data=b'# Independent review\n\nSee TASK.md.\n'
         else:
             data=git('cat-file','blob',oid)
@@ -76,8 +76,11 @@ def summary(data):
     times=[datetime.fromisoformat(e['at']) for e in events]
     waited=sum((times[i]-times[i-1]).total_seconds() for i,k in enumerate(kinds) if k=='resume')
     elapsed=(times[kinds.index('first')]-times[0]).total_seconds() if 'first' in kinds else None
+    first=kinds.index('first') if 'first' in kinds else len(kinds)
     return dict(model=data['model'],commit=data['commit'],first_seconds=elapsed,
                 wait_seconds=waited,waiting=kinds[-1]=='wait',
+                iterations_before_first=kinds[:first].count('fix'),
+                corrections_after_first=kinds[first:].count('fix'),
                 corrections=kinds.count('fix'),handoffs=kinds.count('relay'),
                 guidance=kinds.count('guide'),escaped=kinds.count('escaped') if 'escaped' in kinds else None,
                 accepted='accept' in kinds,events=events)

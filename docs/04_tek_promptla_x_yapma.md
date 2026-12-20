@@ -1,6 +1,22 @@
 # 04 · Tek promptla X yapma
 
-**Çalışma sürümü v1.1 · Referans v1.0 · 19 Aralık 2026**
+**Çalışma sürümü v1.2 · Referans v1.0 · 20 Aralık 2026**
+
+## Yazma içeren görevde kabul örneği
+
+> Aynı kişiye aynı saat için iki rezervasyon verilmesini engelle.
+
+Ajan iki bağımsız istemciyi aynı kaynağa bağlayıp eşzamanlı istekleri sınar. Başlangıç kaydını alır, kullanıcıya gösterilen sonuç ile kalıcı kaydı karşılaştırır.
+
+| Deney | Beklenen gözlem |
+|---|---|
+| İki cihaz aynı yeri ayırır | Yalnız biri kabul edilir. Bitişik aralıklar ve farklı kaynaklar ayrıca sınanır. |
+| Ekrandaki veri eskimiştir | Önceki değişiklik sessizce ezilmez. |
+| Yazma kabul edilir, sonraki okuma kesilir | Başarı bilgisi korunur. Liste yenilenemediği ayrıca açıklanır. |
+| Sunucu yazdıktan sonra yazma yanıtı kaybolur | Kesin ret gösterilmez. Kayıt doğrulanır, yinelenen yazma oluşmaz. |
+| Yetkili kaynak isteği reddeder | Önceki kayıt korunur ve kullanıcı nedeni görür. |
+
+Bu denemeleri ilgili olduğu kadar kullan. Yanıt kaybını yazma başlamadan bağlantıyı keserek sınamak yeterli değildir.
 
 Ürün sahibi sonucu söyler. Ajan o sonuca ulaşmak için gereken kaynakları, sırayı ve doğrulamayı seçer. Aşağıdaki örnekler birbirinden bağımsızdır. Kullanıcının bu belgeyi her defasında mesaja eklemesi gerekmez.
 

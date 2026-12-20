@@ -18,12 +18,20 @@
 Ajan depoyu yerelde açar. Python 3.10+ yeterlidir. Aşağıdaki çağrı örnektir.
 
 ```sh
-python3 tools/workspace.py new sergi "Sergi rehberi"
+python3 tools/workspace.py new kent-arsivi "Kent arşivi"
 python3 tools/workspace.py build
 python3 tools/workspace.py check
 ```
 
 İlk komut mevcut bir projeyi ezmez. Üretilen taslağı [başlangıç sorularıyla](../docs/_template/) doldur. Ürünü kaydetmek için kod veya ekran bekleme. Ürün kaydını, ilişkileri ve kaynakları aynı değişiklikte tut. Üretilmiş dizinlerin yeni sürümünü de ekle.
+
+### Kökler ve teslim kanıtı
+
+- Yeni gerçek ürün için kod ve testler `apps/<kimlik>/`, örnek için `examples/<kimlik>/` altındadır. Örnek oluştururken new komutuna --example ekle. Ortak bilgi ve bağlantılar `products/<kimlik>/` altında kalır. Mevcut ürünün farklı bir kökü varsa katalogda code_root ile depo içindeki dizini belirt. Bağımsız pakete yalnız paylaşılan klasörler ve apps ile examples dahil edilir.
+- new, üretilmiş ürün kartı ile tek bir START.md oluşturur. Buradaki kural ve test taslağını gerçek kayıtlara dönüştür. Taslağı bitmiş iş veya çalışan test sayma. Katalogdaki başlangıç bağlantısını güncelle. Kod ve çekim betiği gerektiğinde eklenir.
+- Taslak, Fikir, Plan, Konsept, Draft ve Idea aşamalarında eksik davranış kanıtı kabul edilir. Diğer aşamalarda en az bir kural veya değişmez ve her biri için test kaynağı gerekir. Testin geçtiğini görevde komut ve sonuçla kanıtla.
+- Ekranlı üründe desteklenen alan ve cihazları `"devices":{"booking":["desktop","mobile"]}` biçiminde kaydet. Her çift için asıl, incelenmiş görüntü gerekir. Eski kataloglarda tasarıma bağlı HTML, JSX, TSX, Vue ve Svelte dosyalarının her alanında en az bir asıl aranır. Tamamen ekransız ürün için headless_reason ile gerekçe yaz.
+- Kural dahil her kayıt için `["*"]` bugünkü ve sonraki tüm alanları kapsar. Yalnız bu gerçekten isteniyorsa kullan. Dar kapsamlı kayıtta alanları say. Değişmemiş sayfalar yeniden yazılmaz. Birden fazla disiplinde değişen başlıklar yine ilgili sayfalara yansır. Üretilen dosyaları GitHub farkında daraltmak için .gitattributes kullanılır.
 
 ## Tek kayıt, birden çok görünüm
 
@@ -95,9 +103,15 @@ JSON sonucunda edges kayıtlı ilişkileri, inputs kaynakları, consumers kullan
 
 ## Görsel üretimi ve farklar
 
+Referans makinede Python 3.10+, venv, npm ve Node 22.17+ veya 24+ ile `bash tools/setup_render.sh` çalıştır. Betiğin verdiği source komutunu aynı kabukta uygula. Paket kurulumunda ağ gerekir. `python3 tools/visuals.py --profile` tarayıcı ve yazı tipi uyuşmasını doğrular. Profil uyuşmazsa referans görseli yenileme.
+
+Yeni ürünlerde varsayılan betik `tests/test_<kimlik>.py` olur. Kimlikteki tireler alt çizgiye çevrilir. Ürün kökünden `--capture DIŞ_DİZİN` ile çalışınca bu yeni dizine cihaz ve dosya adından oluşan PNG yazmalıdır. Örneğin mobile/created.png için mobile-created.png. Her asla özel capture_name de tanımlanabilir. İlk kayıttan önce üretilen adayları çıktıdaki candidate/visuals altında bulursun. Betik, depo dışında oluşturulan kopyada çalışır. Yalnız incelediğin ürünün testini çalıştır.
+
+Özel yol için katalogda `"capture":{"scripts":["tests/ekran.py"],"mode":"directory"}` kullan. Eski bir betik yalnız --capture ile kopyanın içine yazıyorsa inplace seç. Bu kipte kopyanın PNG dosyaları önceden kaldırılır. Yalnız tüm PNG'leri yeniden üreten örneklere uygula.
+
 Örneklerde varsayılan testler kaynağı, PNG veya JSON dosyalarını yenilemez. `--capture` yalnız aday üretimi içindir. Tarayıcı testi için Python 3.10+, Playwright 1.62.0 ve Chromium kullan. Görsel karşılaştırması ve araç deneyleri için Pillow 13.0.0 da gerekir. Üretim profili [render-profile.json](../tools/render-profile.json) içinde sabittir. Referans ortam Linux x86_64, @sparticuz/chromium 149.0.0 paketinin 149.0.7827.0 tarayıcısı, cihaz ölçeği 1. CHROMIUM_PATH tarayıcı yürütülebilir dosyasına işaret eder. Profilin font_probe değeri Türkçe karakterlerin ve simgelerin normal ve kalın yazıdaki çizimini ölçer. Sürüm eşleşse bile yazı tipi farklıysa inceleme gerekir.
 
-1. Kökten `python3 tools/visuals.py PROJE /tmp/yeni-aday` çalıştır. Desteklenen örnekler rebirth-finance ve sergi. Çıktı dizini yeni ve depo dışında olmalı. Her ürün için ayrı dizin kullan.
+1. Kökten `python3 tools/visuals.py PROJE /tmp/yeni-aday` çalıştır. Ürün kataloğu ve ürünün kendi yakalama testi kullanılır. Çıktı dizini yeni ve depo dışında olmalı. Her ürün için ayrı dizin kullan.
 2. Profil uyuşmazsa normal üretim durur. `--diagnose` ile karşılaştırma yapılabilir, fakat çıkış hatalı kalır. Farkı gizlemek için profili değiştirme. Onaylı profil değişikliğinde her iki örneği yeni profilde yeniden üret ve test et.
 3. report.json içindeki identical bayt eşitliğini, encoding_only eşit pikselleri gösterir. Eksik, boyutu değişmiş, pikseli farklı veya kayıt verisi farklı çıktılar inceleme gerektirir. diff altında beyaz pikseller farkları gösterir. candidate kopyasında sonucu görsel olarak incele.
 4. Doğrulanan asılları ve gerekli kayıtları seçerek taşı. review işlemi ayrı kalır. Tekrar üretimde aynı görünümü ve değişmemiş kimlikleri doğrula. Geçmişi göremeyen oturuma ölçüm öncesi sonuçları verme.
@@ -117,3 +131,12 @@ python3 tools/task.py report /tmp/oturum.json
 ```
 
 Olay gerçekleştiğinde first yerine wait, resume, fix, guide (teknik yönlendirme), relay (elle mesaj taşıma), accept veya escaped (kabul sonrası hata) kullan. Açıklama zorunludur. Araç UTC saati, ilk sonuca kadar geçen süreyi, kapanmış beklemeleri ve olay sayılarını hesaplar. İlk saat ajanın işe başladığı andır. Talebin gönderim saati farklıysa ayrıca kaydet. Sonucu aynı GitHub görevine geçir. Gözlem yoksa hata sayısı bilinmiyor olarak kalır. İki modelin farklı test kapsamlarını hız kıyasına dönüştürme.
+
+
+## Bağımsız inceleme ortamı
+
+[Ölçüm tanımı](../docs/05_vibe_coding_3_kural.md) uyarınca ilk sonuçtan önceki fix kayıtlarını da tut. iterations_before_first ve corrections_after_first ayrı raporlanır.
+
+Yerel Docker bulunan bir koordinatör makinede paket dizinini incele. Yalnız görev malzemesi olmalı. Bağımlılıkları önceden kurulmuş, kaynak veya kimlik bilgisi taşımayan güvenilir bir yerel imajın tam kimliğini kullan. `python3 tools/isolated_review.py /tmp/inceleme sha256:TAM_IMAJ_KIMLIGI` ile çalıştır. Betik imaj çekmez. Yalnız paketi salt okunur bağlar, geçici bir kopyada çalışır ve dış ağı kapatır. Git geçmişi, erişim anahtarı ve Docker soketi bağlama. Çıkmadan önce sonucu ve ölçümü standart çıktıya al.
+
+Ayrı oturumun çalıştırabildiği tek araç bu ortam olmalı. Modelin ana makineye, GitHub bağlayıcısına veya önceki yanıtlara ayrıca erişimi varsa kör deney sayma. Docker çalışmıyorsa komut durur. Başka bir makinede çevrimdışı ve yalnız paketin bulunduğu bir ortam da kullanılabilir. Model ve erişim koşullarını görevde raporla.

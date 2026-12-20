@@ -1,0 +1,297 @@
+{
+  "product": "Rebirth Finance",
+  "revision": "P04-B",
+  "usage": "internal_review",
+  "maturity": "prototype",
+  "platform": "web",
+  "contract": "ozet.html?id=RF-0042&state=<durum>&view=wallet|qr",
+  "note": "Kaynaklar visuals/ids.json içindeki VIS kimlikleridir; bu dosya onları değiştirmez.",
+  "ids": {
+    "RF-0042/mobile/web/summary/wallet/pending": "SUM-001",
+    "RF-0042/mobile/web/summary/wallet/completed": "SUM-002",
+    "RF-0042/mobile/web/summary/wallet/failed": "SUM-003",
+    "RF-0042/mobile/web/summary/wallet/other": "SUM-004",
+    "RF-0042/mobile/web/summary/qr/pending": "SUM-005",
+    "RF-0042/mobile/web/summary/qr/completed": "SUM-006",
+    "RF-0042/mobile/web/summary/qr/failed": "SUM-007",
+    "RF-0042/mobile/web/summary/qr/other": "SUM-008",
+    "RF-0042/mobile/web/summary/invalid/other-id": "SUM-009",
+    "RF-0042/desktop/web/summary/wallet/pending": "SUM-010",
+    "RF-0042/desktop/web/summary/wallet/completed": "SUM-011",
+    "RF-0042/desktop/web/summary/wallet/failed": "SUM-012",
+    "RF-0042/desktop/web/summary/wallet/other": "SUM-013",
+    "RF-0042/desktop/web/summary/qr/pending": "SUM-014",
+    "RF-0042/desktop/web/summary/qr/completed": "SUM-015",
+    "RF-0042/desktop/web/summary/qr/failed": "SUM-016",
+    "RF-0042/desktop/web/summary/qr/other": "SUM-017",
+    "RF-0042/desktop/web/summary/invalid/other-id": "SUM-018"
+  },
+  "assets": [
+    {
+      "id": "SUM-001",
+      "device": "mobile",
+      "platform": "web",
+      "surface": "summary",
+      "view": "wallet",
+      "state": "pending",
+      "sample_record": "RF-0042",
+      "query": "?id=RF-0042&state=pending&view=wallet",
+      "sources": [
+        "VIS-001"
+      ],
+      "file": "visuals/mobile/summary/wallet/pending.png",
+      "alt": "İşlem özeti · Cüzdan · Bekliyor"
+    },
+    {
+      "id": "SUM-002",
+      "device": "mobile",
+      "platform": "web",
+      "surface": "summary",
+      "view": "wallet",
+      "state": "completed",
+      "sample_record": "RF-0042",
+      "query": "?id=RF-0042&state=completed&view=wallet",
+      "sources": [
+        "VIS-003"
+      ],
+      "file": "visuals/mobile/summary/wallet/completed.png",
+      "alt": "İşlem özeti · Cüzdan · Ödendi"
+    },
+    {
+      "id": "SUM-003",
+      "device": "mobile",
+      "platform": "web",
+      "surface": "summary",
+      "view": "wallet",
+      "state": "failed",
+      "sample_record": "RF-0042",
+      "query": "?id=RF-0042&state=failed&view=wallet",
+      "sources": [
+        "VIS-005"
+      ],
+      "file": "visuals/mobile/summary/wallet/failed.png",
+      "alt": "İşlem özeti · Cüzdan · Başarısız"
+    },
+    {
+      "id": "SUM-004",
+      "device": "mobile",
+      "platform": "web",
+      "surface": "summary",
+      "view": "wallet",
+      "state": "other",
+      "sample_record": "RF-0042",
+      "query": "?id=RF-0042&state=refunded&view=wallet",
+      "sources": [
+        "VIS-007"
+      ],
+      "file": "visuals/mobile/summary/wallet/other.png",
+      "alt": "İşlem özeti · Cüzdan · Durum doğrulanamadı"
+    },
+    {
+      "id": "SUM-005",
+      "device": "mobile",
+      "platform": "web",
+      "surface": "summary",
+      "view": "qr",
+      "state": "pending",
+      "sample_record": "RF-0042",
+      "query": "?id=RF-0042&state=pending&view=qr",
+      "sources": [
+        "VIS-002"
+      ],
+      "file": "visuals/mobile/summary/qr/pending.png",
+      "alt": "İşlem özeti · QR ödeme · Bekliyor"
+    },
+    {
+      "id": "SUM-006",
+      "device": "mobile",
+      "platform": "web",
+      "surface": "summary",
+      "view": "qr",
+      "state": "completed",
+      "sample_record": "RF-0042",
+      "query": "?id=RF-0042&state=completed&view=qr",
+      "sources": [
+        "VIS-004"
+      ],
+      "file": "visuals/mobile/summary/qr/completed.png",
+      "alt": "İşlem özeti · QR ödeme · Ödendi"
+    },
+    {
+      "id": "SUM-007",
+      "device": "mobile",
+      "platform": "web",
+      "surface": "summary",
+      "view": "qr",
+      "state": "failed",
+      "sample_record": "RF-0042",
+      "query": "?id=RF-0042&state=failed&view=qr",
+      "sources": [
+        "VIS-006"
+      ],
+      "file": "visuals/mobile/summary/qr/failed.png",
+      "alt": "İşlem özeti · QR ödeme · Başarısız"
+    },
+    {
+      "id": "SUM-008",
+      "device": "mobile",
+      "platform": "web",
+      "surface": "summary",
+      "view": "qr",
+      "state": "other",
+      "sample_record": "RF-0042",
+      "query": "?id=RF-0042&state=refunded&view=qr",
+      "sources": [
+        "VIS-008"
+      ],
+      "file": "visuals/mobile/summary/qr/other.png",
+      "alt": "İşlem özeti · QR ödeme · Durum doğrulanamadı"
+    },
+    {
+      "id": "SUM-009",
+      "device": "mobile",
+      "platform": "web",
+      "surface": "summary",
+      "view": null,
+      "state": "invalid",
+      "sample_record": "RF-0042",
+      "query": "?id=RF-0043&state=completed&view=qr",
+      "sources": [],
+      "file": "visuals/mobile/summary/invalid/other-id.png",
+      "alt": "İşlem özeti · Bağlantı doğrulanamadı · Durum doğrulanamadı"
+    },
+    {
+      "id": "SUM-010",
+      "device": "desktop",
+      "platform": "web",
+      "surface": "summary",
+      "view": "wallet",
+      "state": "pending",
+      "sample_record": "RF-0042",
+      "query": "?id=RF-0042&state=pending&view=wallet",
+      "sources": [
+        "VIS-009"
+      ],
+      "file": "visuals/desktop/summary/wallet/pending.png",
+      "alt": "İşlem özeti · Cüzdan · Bekliyor"
+    },
+    {
+      "id": "SUM-011",
+      "device": "desktop",
+      "platform": "web",
+      "surface": "summary",
+      "view": "wallet",
+      "state": "completed",
+      "sample_record": "RF-0042",
+      "query": "?id=RF-0042&state=completed&view=wallet",
+      "sources": [
+        "VIS-011"
+      ],
+      "file": "visuals/desktop/summary/wallet/completed.png",
+      "alt": "İşlem özeti · Cüzdan · Ödendi"
+    },
+    {
+      "id": "SUM-012",
+      "device": "desktop",
+      "platform": "web",
+      "surface": "summary",
+      "view": "wallet",
+      "state": "failed",
+      "sample_record": "RF-0042",
+      "query": "?id=RF-0042&state=failed&view=wallet",
+      "sources": [
+        "VIS-013"
+      ],
+      "file": "visuals/desktop/summary/wallet/failed.png",
+      "alt": "İşlem özeti · Cüzdan · Başarısız"
+    },
+    {
+      "id": "SUM-013",
+      "device": "desktop",
+      "platform": "web",
+      "surface": "summary",
+      "view": "wallet",
+      "state": "other",
+      "sample_record": "RF-0042",
+      "query": "?id=RF-0042&state=refunded&view=wallet",
+      "sources": [
+        "VIS-015"
+      ],
+      "file": "visuals/desktop/summary/wallet/other.png",
+      "alt": "İşlem özeti · Cüzdan · Durum doğrulanamadı"
+    },
+    {
+      "id": "SUM-014",
+      "device": "desktop",
+      "platform": "web",
+      "surface": "summary",
+      "view": "qr",
+      "state": "pending",
+      "sample_record": "RF-0042",
+      "query": "?id=RF-0042&state=pending&view=qr",
+      "sources": [
+        "VIS-010"
+      ],
+      "file": "visuals/desktop/summary/qr/pending.png",
+      "alt": "İşlem özeti · QR ödeme · Bekliyor"
+    },
+    {
+      "id": "SUM-015",
+      "device": "desktop",
+      "platform": "web",
+      "surface": "summary",
+      "view": "qr",
+      "state": "completed",
+      "sample_record": "RF-0042",
+      "query": "?id=RF-0042&state=completed&view=qr",
+      "sources": [
+        "VIS-012"
+      ],
+      "file": "visuals/desktop/summary/qr/completed.png",
+      "alt": "İşlem özeti · QR ödeme · Ödendi"
+    },
+    {
+      "id": "SUM-016",
+      "device": "desktop",
+      "platform": "web",
+      "surface": "summary",
+      "view": "qr",
+      "state": "failed",
+      "sample_record": "RF-0042",
+      "query": "?id=RF-0042&state=failed&view=qr",
+      "sources": [
+        "VIS-014"
+      ],
+      "file": "visuals/desktop/summary/qr/failed.png",
+      "alt": "İşlem özeti · QR ödeme · Başarısız"
+    },
+    {
+      "id": "SUM-017",
+      "device": "desktop",
+      "platform": "web",
+      "surface": "summary",
+      "view": "qr",
+      "state": "other",
+      "sample_record": "RF-0042",
+      "query": "?id=RF-0042&state=refunded&view=qr",
+      "sources": [
+        "VIS-016"
+      ],
+      "file": "visuals/desktop/summary/qr/other.png",
+      "alt": "İşlem özeti · QR ödeme · Durum doğrulanamadı"
+    },
+    {
+      "id": "SUM-018",
+      "device": "desktop",
+      "platform": "web",
+      "surface": "summary",
+      "view": null,
+      "state": "invalid",
+      "sample_record": "RF-0042",
+      "query": "?id=RF-0043&state=completed&view=qr",
+      "sources": [],
+      "file": "visuals/desktop/summary/invalid/other-id.png",
+      "alt": "İşlem özeti · Bağlantı doğrulanamadı · Durum doğrulanamadı"
+    }
+  ]
+}

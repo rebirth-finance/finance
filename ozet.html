@@ -1,0 +1,71 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rebirth Finance · İşlem özeti · Prototip</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#17223c;font:15px Arial,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 6%;background:white;border-bottom:1px solid #e3e7ef}
+strong{font-size:21px;letter-spacing:-1px}strong span{font-weight:400;color:#606a84}
+header i{display:inline-block;background:#493aed;width:25px;height:21px;border-radius:15px 15px 2px 15px;transform:rotate(-24deg);margin-right:8px}
+main{max-width:620px;margin:5vh auto;padding:0 22px}
+.tags{display:flex;gap:8px;flex-wrap:wrap}.tags span{background:#fff0c9;color:#6d4504;border-radius:20px;padding:6px 12px;font-size:12px;font-weight:bold}
+h1{font-size:30px;letter-spacing:-1.2px;margin:14px 0 18px}
+article{background:white;border-radius:24px;padding:30px;box-shadow:0 10px 42px #27305a09}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top>span:first-child{color:#59657d;font-size:14px}.top b#record{color:#17223c}
+#status{display:inline-flex;align-items:center;gap:6px;border-radius:30px;padding:8px 14px;font-weight:bold;font-size:14px;background:white;color:#393859;border:1px solid #d6dbe6}
+#status[data-state=pending]{background:#ffecbd;color:#764905;border-color:transparent}
+#status[data-state=completed]{background:#bdfde0;color:#06543a;border-color:transparent}
+#status[data-state=failed]{background:#ffdde0;color:#882637;border-color:transparent}
+#mark{font-weight:bold;color:#06543a}
+#amount{font-size:38px;letter-spacing:-1.8px;margin:18px 0 6px}
+dl{margin:18px 0 0}dl div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #edf0f6;padding:14px 0}dt{color:#59657d;font-size:14px}dd{margin:0;font-weight:600;font-size:14px;text-align:right}
+#problem{background:#f6f7fb;border:1px dashed #b9c0d0;border-radius:14px;padding:14px 16px;margin-top:18px;font-size:14px;line-height:1.5}
+.note{color:#59657d;font-size:13px;line-height:1.5;margin:16px 4px}
+@media(max-width:760px){header{padding:16px}strong{font-size:18px}main{margin:22px auto;padding:0 16px}h1{font-size:25px}article{padding:22px}#amount{font-size:32px}}
+</style>
+<header><strong><i></i>rebirth <span>finance</span></strong><span class="tags"><span id="prototype">Prototip</span></span></header>
+<main>
+<div class="tags"><span id="synthetic">Sentetik veri</span><span id="no-money">Para hareketi yok</span></div>
+<h1>İşlem özeti</h1>
+<article id="summary" data-valid="false">
+ <div class="top"><span><span id="source"></span> · İşlem no <b id="record">RF-0042</b></span><span><b id="status" role="status"></b> <span id="mark" hidden aria-label="Başarı işareti">✓</span></span></div>
+ <div id="details" hidden>
+  <div id="amount">₺1.250,00</div>
+  <dl><div><dt>Alıcı</dt><dd id="recipient">Ada Atölye</dd></div><div><dt>İşlem zamanı</dt><dd id="time">19 Ara 2026 · 14.32</dd></div></dl>
+ </div>
+ <div id="problem" hidden></div>
+</article>
+<p class="note">Bu sayfa yalnız sentetik RF-0042 örneğini gösterir. Durum bağlantıdaki değerden okunur ve ödeme kanıtı değildir. Prototipte gerçek işlem sorgulanmaz.</p>
+</main>
+<script>
+// Sözleşme: ozet.html?id=RF-0042&state=<durum>&view=wallet|qr — üç alan tekil ve zorunlu.
+const RECORD='RF-0042';
+const SOURCES={wallet:'Cüzdan',qr:'QR ödeme'};
+const STATUS={pending:'Bekliyor',completed:'Ödendi',failed:'Başarısız'};
+const $=s=>document.getElementById(s);
+function parse(search){
+ const q=new URLSearchParams(search),values={},problems=[];
+ for(const key of ['id','state','view']){
+  const all=q.getAll(key);
+  if(all.length===0)problems.push(key+' alanı eksik');
+  else if(all.length>1)problems.push(key+' alanı birden fazla');
+  else if(all[0]==='')problems.push(key+' alanı boş');
+  else values[key]=all[0];
+ }
+ if(values.id!==undefined&&values.id!==RECORD)problems.push('kimlik bu örnekte yok');
+ if(values.view!==undefined&&!Object.hasOwn(SOURCES,values.view))problems.push('view değeri geçersiz');
+ return {values,problems};
+}
+function render(){
+ const {values,problems}=parse(location.search),valid=problems.length===0;
+ const state=valid&&Object.hasOwn(STATUS,values.state)?values.state:'unknown';
+ $('summary').dataset.valid=String(valid);
+ $('record').textContent=RECORD;
+ $('source').textContent=valid?SOURCES[values.view]:'Kaynak doğrulanamadı';
+ $('status').dataset.state=state;
+ $('status').textContent=state==='unknown'?'Durum doğrulanamadı':STATUS[state];
+ $('mark').hidden=!(valid&&state==='completed');
+ $('details').hidden=!valid;
+ $('problem').hidden=valid;
+ $('problem').textContent=valid?'':'Bağlantı doğrulanamadı: '+problems.join(', ')+'. Bu sayfa yalnız id=RF-0042, view=wallet veya qr ve tek bir state alanıyla açılır.';
+}
+render();
+</script></html>

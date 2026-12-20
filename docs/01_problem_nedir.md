@@ -1,6 +1,8 @@
 # 01 · Hangi problemi çözüyoruz?
 
-**Çalışma sürümü v1.2 · Referans v1.0 · 20 Aralık 2026**
+**Çalışma sürümü v1.3 · Referans v1.0 · 20 Aralık 2026**
+
+**20 Aralık 2026 · [v1.3 değişiklik kaydı](https://github.com/rebirth-finance/finance/issues/8).** P03, P04 ve P07 kapsamında güncel kaydın önceki işlemin sonucu sayılabildiğini, eski veriyle hatanın geri döndüğünü gördük. P06 ve P07 kapsamında bir önceki başarı mesajı yanlış kareyi doğrulayabildi. [Kabul deneyleri](04_tek_promptla_x_yapma.md) bu üç riski kapsar. İlk dokuz hedef değişmedi.
 
 **20 Aralık 2026 · v1.2 değişiklik kaydı.** P01 ve P04 için aynı kaynağa yazan cihazları, eski veriyi ve sonucu belirsiz yazmayı görevden çıkarma sorumluluğu eklendi. P05–P07 için taslak ile çalışan teslimin kanıtları ayrıldı. P08 ve P09 için inceleme ortamı ve ölçüm tanımı netleştirildi. İlk dokuz kabul koşulu ve [v1.0](v1.0/01_problem_nedir.md) korunur.
 

@@ -1,6 +1,6 @@
 # 05 · Vibe coding hızını koruyan üç kural
 
-**Çalışma sürümü v1.2 · Referans v1.0 · 20 Aralık 2026 · Sonuç formu boş**
+**Çalışma sürümü v1.3 · Referans v1.0 · 20 Aralık 2026 · Sonuç formu boş**
 
 ## Düzeltme sayımının ortak tanımı
 
@@ -32,9 +32,9 @@ Basit fikir üretiminde hızlı ilerle. Ortak davranış değiştiğinde tüketi
 
 1. Kullanıcı açısından ne değişti, istenen sonuç elde edildi mi?
 2. Geçerli bir karar alındı mı, gerekçesi ve kapsamı kaydedildi mi?
-3. Ortak davranış, sözleşme veya tüketici etkilendi mi?
-4. Sonuç hangi sürümde, hangi kanıtla doğrulandı? Eksik kalan ne?
-5. Başka bir oturum işi sürdürebilir, ilgili görseli veya örnek durumu yeniden kullanabilir mi?
+3. Ortak davranış, sözleşme veya tüketici etkilendi mi? Kural, testin ölçtüğü alan ve açıklama aynı şeyi mi söylüyor?
+4. Sonuç hangi sürümde, hangi kanıtla doğrulandı? Önceki veride ilk sonuç ve güncel durum ayrılıyor mu? Eksik kalan ne?
+5. Başka bir oturum işi sürdürebilir, ilgili görseli veya örnek durumu yeniden kullanabilir mi? Görüntü doğru işlemi ve beklenen son hâli gösteriyor mu?
 
 Mevcut görev kaydında tek satır yeterlidir. **Örnek** — P06 · Mobil sahne yenilendi · Kaynak ve kullanım izni bağlantısı · Eski görüntü arşivlendi · Masaüstü henüz doğrulanmadı.
 

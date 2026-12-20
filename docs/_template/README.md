@@ -17,6 +17,8 @@ Bu sayfayı ajan mevcut kaynaklarla doldurur. Hazır bilgiyi tekrar yazmak yerin
 
 Açık tercihi kaydet ve devam et. Fikirleri onaylanmış karar gibi işleme. Paylaşılan davranışları bütün ilgili kullanım yerlerinde sına. Desteklenen cihazlara ait temiz görüntüleri ayır, ilişkili sahneleri bağla. Kullanım izinlerini kontrol et. Sonucu, kanıtı ve kalan belirsizliği görev kaydına ekle.
 
+Kalıcı veri değiştiğinde önceki sürümden bir örnek aç. İlk işlemin sonucunu güncel durumdan ayır, eksik geçmişi belirt. Kural ve testin aynı iddiayı doğruladığını kontrol et. Görselde önceki işlemin mesajı kalmışken yeni sahnenin kabul edilmediğini sına.
+
 ## Taşınabilirlik deneyi
 
 Yeni bir oturumda yalnız bu sayfayı ve örnek projenin kendi kaynaklarını ver. Örneğin bir sergi rehberinde bir eseri telefonda kaydet, masaüstünde aynı seçkiyi bul ve iki sahneyi iç sunumda kullan. Bu işlevler örnek projenin kapsamında olmalı.

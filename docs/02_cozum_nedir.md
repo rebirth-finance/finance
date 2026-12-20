@@ -1,6 +1,6 @@
 # 02 · Çözüm ve sınırları
 
-**Çalışma sürümü v1.2 · Referans v1.0 · 20 Aralık 2026**
+**Çalışma sürümü v1.3 · Referans v1.0 · 20 Aralık 2026**
 
 ## Ajanın keşfetmesi gereken koşullar
 
@@ -9,6 +9,12 @@
 İlgili olanları mevcut ürün kararlarına bağla. Uygulanabilir teknik çözümü seç ve gerekçesini kaydet. Örneğin aynı personelin iki kez ayrılmasını engellemek için bütün cihazların aynı yetkili kayıt üzerinden çakışma denetimi yapması gerekir. Bunun için ürün sahibinden altyapı seçmesini isteme. Ticari sonuç değişiyorsa veya yetkin yetmiyorsa o kararı açık bırak.
 
 **Bir işlemin sonucunun doğrulanamaması, işlemin başarısız olduğu anlamına gelmez.** Yazma yanıtını sonraki liste yenilemesinden ayrı değerlendir. Kesin başarıyı koru, kesin reddin gerekçesini göster. Yanıt kaybolduğunda belirsizliği açıkla, kayıt durumunu doğrula ve aynı işlemi körlemesine tekrarlama.
+
+**İşlemin o anki sonucu ve kaydın bugünkü durumu ayrı olgulardır.** Sonraki bir değişiklik ilk işlemin sonucunu değiştirmez. Sonucun bilinen kısmını göster. Örneğin işlemin uygulandığı kanıtlıysa bunu belirt, geçmiş ayrıntı eksikse açıkça söyle. Güncel değeri geçmişe taşıma.
+
+**Önceki sürümün verisi de kapsam içindedir.** Kalıcı biçim veya okuma davranışı değişiyorsa önceki desteklenen sürümün ürettiği örneği yeni sürümde aç. Desteklenmeyen geçişi açıkça bildir, veriyi sessizce silme. İlk sürümde veya kalıcı verisi olmayan işte bu deney gerekmez.
+
+**Görsel, anlattığı olayı kanıtlamalıdır.** Ajan doğru işlem, içerik ve ekran durumunun birlikte görüldüğünü doğrular. Doğrulanamayan kareyi aday olarak tutar ve bağlı sunumlara güncel kaynak diye taşımaz.
 
 Her ürün, yeni bir ajanın çalışmaya başlayabileceği kadar açık kaynaklar ve yaptığı işi sınayabileceği örnekler taşır. Projenin içine giren ajan, önceki sohbetleri aramadan kullanıcıya ne sunulduğunu, hangi kararların geçerli olduğunu ve sıradaki işi bulur.
 

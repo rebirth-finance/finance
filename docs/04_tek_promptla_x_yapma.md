@@ -1,6 +1,6 @@
 # 04 · Tek promptla X yapma
 
-**Çalışma sürümü v1.2 · Referans v1.0 · 20 Aralık 2026**
+**Çalışma sürümü v1.3 · Referans v1.0 · 20 Aralık 2026**
 
 ## Yazma içeren görevde kabul örneği
 
@@ -15,12 +15,18 @@ Ajan iki bağımsız istemciyi aynı kaynağa bağlayıp eşzamanlı istekleri s
 | Yazma kabul edilir, sonraki okuma kesilir | Başarı bilgisi korunur. Liste yenilenemediği ayrıca açıklanır. |
 | Sunucu yazdıktan sonra yazma yanıtı kaybolur | Kesin ret gösterilmez. Kayıt doğrulanır, yinelenen yazma oluşmaz. |
 | Yetkili kaynak isteği reddeder | Önceki kayıt korunur ve kullanıcı nedeni görür. |
+| Doğrulama yazmadan önce ulaşır | Sonuç henüz yoksa belirsizlik korunur. Geciken kabul ve ret ayrı denenir. Salt okuma yeni yazma başlatmaz. |
+| A işlemi 12.00 değerini yazar, B aynı kaydı 16.00 yapar | A için sorgu ve aynı kimlikle tekrar 12.00 sonucunu gösterir. Güncel liste 16.00 kalır. Tekrar ek değişiklik yapmaz. |
+| A önceki sürümde yazılır, B yeni sürümde uygulanır | Eski örneği sıfırlamadan aç. Geçmiş ayrıntı saklanmışsa koru. Yoksa 16.00 değerini A’ya atfetme. Bilinen uygulama durumu ve eksik ayrıntı ayrı gösterilir. |
+| İlk ret kayda geçer ve engel sonradan kalkar | Aynı kimliğin geciken kopyası reddi korur. İş kaydı değişmez. İzin verilen kayıt ekini ve tekrarın etkisiz kaldığını doğrula. |
 
 Bu denemeleri ilgili olduğu kadar kullan. Yanıt kaybını yazma başlamadan bağlantıyı keserek sınamak yeterli değildir.
 
 Ürün sahibi sonucu söyler. Ajan o sonuca ulaşmak için gereken kaynakları, sırayı ve doğrulamayı seçer. Aşağıdaki örnekler birbirinden bağımsızdır. Kullanıcının bu belgeyi her defasında mesaja eklemesi gerekmez.
 
 ## 1 · Katalog ve web sitesi
+
+**Yanlış kare deneyi.** Aynı ekranda A başarıyla tamamlansın. B gönderildiğinde yanıtı bilinçli geciktir ve A bildirimini görünür bırak. Bu sırada B için çekim koşulu sağlanmamalı. B tamamlandığında bildirimi, ilgili satırın ayırt edici değerlerini ve formun beklenen son hâlini birlikte doğrula. Ardından kareyi al. B yerine A satırını gösteren örneği reddet. Desteklenen cihazlarda tekrarla. Sabit bekleme süresi veya genel bir başarı işareti bu ayrımı kanıtlamaz.
 
 > Ürünümüzü bir işletme sahibinin iş günü üzerinden anlatan bir katalog ve ana sayfa taslağı hazırla.
 

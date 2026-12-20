@@ -101,7 +101,13 @@ Kökten `python3 tools/workspace.py impact PROJE KİMLİK` çalıştır. Son par
 
 JSON sonucunda edges kayıtlı ilişkileri, inputs kaynakları, consumers kullanan dosyaları, related_rules ilgili alanın kurallarını ve tests bağlı testleri gösterir. assets içindeki usage ve review değerlerini kontrol et. search_hints kodda aranan metin ve kimliklerin satırlarıdır. Arama eşleşmesi yalnız ipucudur. Ortak dosyayı değiştireceksen dosya yolu ile de sorgula. Bir görüntünün değişmesi aynı sayfada kullanılan her görüntüyü otomatik olarak eskitmez.
 
+## Davranış değiştiğinde
+
+[İlgili deneyi](../docs/04_tek_promptla_x_yapma.md) seç. Önceki sürümden gelen sentetik kaydı sakla, yeni sürümde aynı kayıt üzerinde ikinci bir değişiklik yap. İlk işlemin sorgusunu, tekrarını ve güncel görünümü karşılaştır. Eksik geçmişi de dene. Kural ve belgelerin söylediğiyle testin karşılaştırdığı alanların eşleştiğini denetle. Görevde sürüm çiftini, beklenen ve gözlenen sonucu, hatalı örneği ve açık sınırı belirt. Ayrı form gerekmez.
+
 ## Görsel üretimi ve farklar
+
+Çekim koşulunu ürünün kendi testinde tanımla. Bildirim, sahneye özgü değerler ve ilgili ekran bölümü aynı olayı göstermeli. Ardışık işlemlerde ikinci yanıtı geciktirerek eski bildirimin çekimi başlatamadığını sına. Adayı gözle incele. Profil veya piksel eşleşmesi tek başına içerik doğruluğunu göstermez. Uyuşmazlıkta bağlı katalog ve web kullanımlarını incelemeye al.
 
 Referans makinede Python 3.10+, venv, npm ve Node 22.17+ veya 24+ ile `bash tools/setup_render.sh` çalıştır. Betiğin verdiği source komutunu aynı kabukta uygula. Paket kurulumunda ağ gerekir. `python3 tools/visuals.py --profile` tarayıcı ve yazı tipi uyuşmasını doğrular. Profil uyuşmazsa referans görseli yenileme.
 

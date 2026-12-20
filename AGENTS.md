@@ -15,3 +15,5 @@ Kılavuz workspace/GUIDE.md. Anlamlı karar değişikliğini gerekçesiyle kayde
 
 9. Değişiklikten önce açıkça yazılmamış ortak veri, eşzamanlı yazma, eski ekran, tekrar ve bağlantı kesintisi koşullarını değerlendir. Yazma sonucunu liste yenilemesinden ayır. Belirsiz sonucu kesin ret gibi gösterme. İlgili olumsuz durumda kullanıcı bildirimini ve kalıcı kaydı birlikte doğrula. Teknik çözüm yetkin içindeyse uygula. Ayrıntılar docs/02 ve docs/04 içinde.
 10. İlk doğrulamadan önceki düzeltme turlarını da fix olarak kaydet. Yeni proje için workspace/GUIDE.md içindeki kod kökü, cihaz ve teslim kurallarını kullan.
+
+11. İlgili görevlerde [v1.3 deneylerini](docs/04_tek_promptla_x_yapma.md) uygula. İşlem sonucunu güncel durumdan ayır. Sürüm geçişinde eski veriyi aç, eksik geçmişi uydurma. Önceki bildirim yeni görseli doğrulamasın. Kuralı, testin ölçtüğü alanları ve açıklamaları birlikte denetle. Kanıtı aynı görevde bırak.

@@ -1,12 +1,22 @@
 # 03 · Çalışma ortamı mimarisi
 
-**Çalışma sürümü v1.2 · Referans v1.0 · 20 Aralık 2026**
+**Çalışma sürümü v1.3 · Referans v1.0 · 20 Aralık 2026**
 
 ## Ortak davranışın sınırı
 
 [Örtük gereksinimleri](02_cozum_nedir.md) görevdeki gerçek tüketicilere uygula. Değişmez aynı kaynağa yazan bütün istemcileri kapsar. Kararın verildiği katmanda eşzamanlılık ve tekrarlı isteği, ekranda ise kullanıcının gördüğü sonucu sına. Kalıcı kaydın değişip değişmediğini bağımsız oku. Yetkili kayıt, istemcideki eski kopya ve ekrandaki bildirim farklı olabilir. [Kod, kanıt ve kurulum yolları](../workspace/GUIDE.md) çalışma alanında tanımlıdır.
 
 Yeni bir oturumun ilk sorusu “Bu işin doğru kaynağı nerede?” olmalı. Başlangıç belgesi bu soruyu cevaplar. Ajanın bütün geçmişi yüklemesi gerekmez.
+
+## İşlem geçmişi ve güncel kayıt
+
+| Soru | Yetkili kanıt | Çelişkiyi yakalayan kontrol |
+|---|---|---|
+| İlk işlemde ne oldu? | O işlemle ilişkilendirilmiş kalıcı sonuç veya doğrulanabilir geçmiş | Sonraki değişiklikten sonra sorgu ve aynı isteğin tekrarı ilk sonucu korur. İkinci kez yazılmaz. |
+| Şimdi ne geçerli? | Güncel kaydın yetkili okuması | Geçmişi göstermek güncel listeyi geriye almaz. Okuma başarısızsa son bilinen durum işaretlenir. |
+| Ekran hangi olayı gösteriyor? | Beklenen örnek işlem, görünür bildirim ve ilgili satır ya da ayrıntı | Önceki başarı bildirimi yeni olay için kanıt olamaz. |
+
+Kural değişince aynı kapsam ve sürümde kuralı, sözleşmeyi, uygulamayı, testin gerçekten karşılaştırdığı alanları, test çıktısını ve kullanıcıya dönük anlatımı karşılaştır. Örneğin bir ret işlem günlüğüne yazılabilir. Bu durumda korunan iş kaydını ve sayacı ayrı doğrula, izin verilen günlük ekini ayrıca sına. Tüm dosyanın değişmediğini ancak bunu ölçtüğün koşulda söyle. Fark sürüyorsa etkilenen kanıtı ve tüketicilerini açık bırak.
 
 ## Başlangıç noktası
 

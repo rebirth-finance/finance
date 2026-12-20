@@ -27,4 +27,9 @@ Henüz kayıt yok.
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [Cüzdan](../../products/rebirth-finance/areas/wallet.md) · [QR ödeme](../../products/rebirth-finance/areas/qr.md) · [İşlem özeti](../../products/rebirth-finance/areas/summary.md) | [RULE-TRANSFER-001 · İşlem durumunun gösterimi](../../products/rebirth-finance/business-rules/RULE-TRANSFER-001.md) |
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [İşlem özeti](../../products/rebirth-finance/areas/summary.md) | [RULE-SUMMARY-001 · Özet bağlantısının yorumlanması](../../products/rebirth-finance/business-rules/RULE-SUMMARY-001.md) |
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [Cüzdan](../../products/rebirth-finance/areas/wallet.md) · [QR ödeme](../../products/rebirth-finance/areas/qr.md) · [İşlem özeti](../../products/rebirth-finance/areas/summary.md) | [INV-001 · Tamamlanmayan işlem ödenmiş gösterilemez](../../products/rebirth-finance/invariants/INV-001.md) |
+| [Biçimler · Sergi rehberi](../../products/sergi/README.md) / [Eser rehberi](../../products/sergi/areas/guide.md) · [Seçki sınırı · Ekransız](../../products/sergi/areas/capacity.md) | [Tarih, kapsam ve görünüm testi](../../examples/sergi/tests/test_guide.py) |
+| [Biçimler · Sergi rehberi](../../products/sergi/README.md) / [Eser rehberi](../../products/sergi/areas/guide.md) · [Seçki sınırı · Ekransız](../../products/sergi/areas/capacity.md) | [INV-SEC-001 · Ziyaretçi kapsamı korunur](../../products/sergi/invariants/INV-SEC-001.md) |
+| [Biçimler · Sergi rehberi](../../products/sergi/README.md) / [Eser rehberi](../../products/sergi/areas/guide.md) · [Seçki sınırı · Ekransız](../../products/sergi/areas/capacity.md) | [RULE-SEC-001 · Seçki sayacının üst sınırı](../../products/sergi/business-rules/RULE-SEC-001.md) |
 
+
+Görünüm sürümü · f9d979bcf7a0

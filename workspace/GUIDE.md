@@ -33,7 +33,7 @@ Her projenin products/kimlik/catalog.json dosyası bir bağlantı dizinidir. Bir
 - **areas** · Kalıcı kısa kimlik → görünen ad. Ekransız yetenekleri de ekle.
 - **records** · Her kayıtta title, path, areas ve disciplines vardır. Yollar depo kökünden başlar. Liste içindeki * tüm alanları kapsar. Bir belge birden fazla disiplinde görünebilir. Desteklenen disiplin kimlikleri [dizinde](../disciplines/) bulunur.
 - **Görseller** · Görsel için device, asset, sources ve usage ekle. Cihaz desktop, mobile, tablet, multi-device veya none olabilir. İçerik türünü ve sürümü asıl kaynakta tut. Kaynaklar değişirse bağlı kompozisyonları yeniden denetle. İzinler ve yükleme yolları kontrol edilmeden yayımlama.
-- **Arşivler** · Bir medya dizini zaten JSON üretiyorsa manifests ile bağla. path dizin dosyasını, root medya yollarının tabanını, map ise yüzeylerin alanlarla ilişkisini belirtir. [Çalışan örnek](../products/rebirth-finance/catalog.json).
+- **Arşivler** · Bir medya dizini zaten JSON üretiyorsa manifests ile bağla. path dizin dosyasını, root medya yollarının tabanını, map ise yüzeylerin alanlarla ilişkisini belirtir.
 - **Boş sonuç** · “Kayıt yok” yalnızca dizinde kanıt bulunmadığını gösterir. Tasarım kararı, müşteri araştırması veya yayın yetkisi uydurma.
 
 Örnek kayıt
@@ -49,7 +49,7 @@ Her projenin products/kimlik/catalog.json dosyası bir bağlantı dizinidir. Bir
 
 ## Kontrol sınırı
 
-Build ve check komutları depo içindeki dosya ilişkilerini, bağlantıları ve dizin güncelliğini kontrol eder. Dış bağlantının erişim hakkını, bir kararın hukuki yeterliliğini veya bir ekranın gerçekten güncel olup olmadığını kanıtlamaz. Ürün davranışını ilgili projenin kendi testleriyle doğrula. Örnekte [test komutları](../examples/rebirth-finance/DEMO.md) örnek klasöründen çalıştırılır.
+Build ve check komutları depo içindeki dosya ilişkilerini, bağlantıları ve dizin güncelliğini kontrol eder. Dış bağlantının erişim hakkını, bir kararın hukuki yeterliliğini veya bir ekranın gerçekten güncel olup olmadığını kanıtlamaz. Ürün davranışını ilgili projenin kendi testleriyle doğrula. Örneklerin kendi doğrulama talimatlarını izle.
 
 ## Teslim
 
@@ -65,4 +65,25 @@ Kökten `python3 tools/test_workspace.py` komutu çalışma alanını geçici bi
 
 catalog.json içindeki records listesinde bir kayıt için bu iki anahtardan birini seç. Proje içinde benzersiz rule_id değerini iş kuralında RULE-, değişmezde INV- ile başlat. Ek olarak quality gibi diğer disiplinlere bağlayabilirsin. areas için yalnız geçerli alanları seç. Tüm proje için geçerliyse ["*"] kullan. tests listesi depo kökünden test dosyalarına gider. Boş bırakılan liste dizinde “Test kaydı yok” olarak görünür. Dosyanın bulunması testin geçtiğini kanıtlamaz.
 
-[Örnek iş kuralı](../products/rebirth-finance/business-rules/RULE-TRANSFER-001.md) · [Örnek değişmez](../products/rebirth-finance/invariants/INV-001.md)
+## Kanıtın yenilenmesi
+
+- İlk beş belge [v1.0](../docs/v1.0/01_problem_nedir.md) altında sabit kalır. Görünüm sürümü sayfa gövdesinin içerik kimliğidir. Sonuç kaydında ayrıca Git commit’ini belirt.
+- Proje içindeki business-rules ve invariants dizinlerindeki her Markdown kaynağını ilgili disipline kaydet. README dizinleri hariçtir. Test için gerçek ve dolu test kaynağı ver. Desteklenen uzantılar tools/evidence.py içindedir. Komutu, sürümü ve sonucu ayrıca doğrula.
+- Görselin inputs listesine kaynak dosyalarını ekle. Medya dizinlerinde inputs yüzey adına göre eşlenir. sources diğer görsel kimlikleridir. Katalog ve benzeri tüketicinin uses alanına kullandığı kimlikleri koy. İzinleri doğrula. public açık yayın yetkisi gerektirir.
+- Bir görsel eskidiğinde catalog.json kökündeki stale listesine kimliğini yaz. Üretim komutları bu listeyi silmez. build sorunlu görüntüleri ve ilgili katalogları işaretler, hata koduyla çıkar. check dosyaları yenilemeden durur. Bağımsız kaynaklar korunur.
+- Görüntü testlerini önce geçici kopyada çalıştır. Doğru sürüm, cihaz, metin, durum, hak ve görüntüleri karşılaştır. Yeni asılları ve bağlı çıktıları gerçekten yeniledikten sonra ilgili stale işaretini kaldır. İlk kayıt veya değişiklik için örneğin `python3 tools/workspace.py review proje GOR-01 GOR-02` çalıştır. İlgili kaynak ve türevleri birlikte belirt. Yalnız bu komut proje içindeki reviews.json kaydını yeniler. Her değişikliği körlemesine kabul etme. Dosya parmak izi içeriğin doğruluğunu tek başına kanıtlamaz.
+- Son olarak `python3 tools/workspace.py check`, `python3 tools/test_workspace.py`, `python3 tools/test_evidence.py` ve etkilenen ürün testlerini çalıştır. Eksik kanıt ve inceleme bekleyen içerikle teslimi kabul etme.
+
+## Yeni depoya taşıma
+
+Ortak başlangıç için AGENTS.md, .gitignore, docs, workspace ve tools dizinlerini veya dosyalarını al. Eski görev ve tarihçeyi yeni iş olarak kullanma. Kökten `python3 tools/workspace.py build` çalıştır ve yeni projeyi oluştur. Örnek klasörleri gerekmiyor. Durum kaydında yeni görev adresini belirt.
+
+## Ölçüm ve devir
+
+Yürüyen iş için tek bir GitHub görevi veya PR kullan. Yeni hedef geldiğinde saati ve commit'i başta kaydet. İlk kullanılabilir sonuç zamanını son kabulden ayır. Bekleme ve düzeltmeleri olay anında yaz. Karşılaştırma için aynı kapsam, risk ve kabul eşiğini kullan.
+
+| Görev / commit / model | Alındı | İlk kullanılabilir | Bekleme | Teknik yönlendirme / elle aktarım | Düzeltme | Kabul sonrası hata / gözlem süresi | Son kanıt ve açık iş |
+|---|---|---|---|---|---|---|---|
+| … | … | … | … | … | … | … | … |
+
+Aynı görevde iki ajan çalışırsa ortak kaynağı birleştir, üretilen dizinleri yeniden oluştur ve Git’te yalnız çözülen yolları işaretle. Birleşik sürümde testleri tekrarla. Özet veya sohbete taşıma görevini ürün sahibine verme.

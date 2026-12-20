@@ -1,0 +1,147 @@
+{
+  "name": "Biçimler · Sergi rehberi",
+  "purpose": "Örnek ziyaretçinin tek eseri seçmesi. Dahili, sentetik veri.",
+  "stage": "Prototip",
+  "example": true,
+  "areas": {
+    "guide": "Eser rehberi",
+    "capacity": "Seçki sınırı · Ekransız"
+  },
+  "records": [
+    {
+      "title": "S01 ve S02 · Kapsam, tasarım seçenekleri ve devir",
+      "path": "examples/sergi/README.md",
+      "disciplines": [
+        "product",
+        "research",
+        "design",
+        "decisions",
+        "roadmap",
+        "status"
+      ],
+      "areas": [
+        "guide",
+        "capacity"
+      ]
+    },
+    {
+      "title": "Tek eser seçimi",
+      "path": "examples/sergi/index.html",
+      "disciplines": [
+        "design",
+        "engineering"
+      ],
+      "areas": [
+        "guide"
+      ]
+    },
+    {
+      "title": "Grup ve gün hesabı",
+      "path": "examples/sergi/policy.js",
+      "disciplines": [
+        "engineering"
+      ],
+      "areas": [
+        "capacity"
+      ]
+    },
+    {
+      "title": "İç katalog · Örnek ziyaret",
+      "path": "examples/sergi/catalog.html",
+      "disciplines": [
+        "marketing"
+      ],
+      "areas": [
+        "guide",
+        "capacity"
+      ],
+      "uses": [
+        "ART-01",
+        "ART-02"
+      ]
+    },
+    {
+      "title": "Tarih, kapsam ve görünüm testi",
+      "path": "examples/sergi/tests/test_guide.py",
+      "disciplines": [
+        "quality"
+      ],
+      "areas": [
+        "guide",
+        "capacity"
+      ]
+    },
+    {
+      "title": "Ziyaretçi kapsamı korunur",
+      "path": "products/sergi/invariants/INV-SEC-001.md",
+      "disciplines": [
+        "invariants",
+        "quality"
+      ],
+      "areas": [
+        "guide",
+        "capacity"
+      ],
+      "rule_id": "INV-SEC-001",
+      "tests": [
+        "examples/sergi/tests/test_guide.py"
+      ]
+    },
+    {
+      "title": "Seçki sayacının üst sınırı",
+      "path": "products/sergi/business-rules/RULE-SEC-001.md",
+      "disciplines": [
+        "business-rules",
+        "quality"
+      ],
+      "areas": [
+        "guide",
+        "capacity"
+      ],
+      "rule_id": "RULE-SEC-001",
+      "tests": [
+        "examples/sergi/tests/test_guide.py"
+      ]
+    },
+    {
+      "title": "İki dalga · Okul grubu · 1 Ocak 2027 · 1 / 5",
+      "path": "examples/sergi/mobile.png",
+      "disciplines": [
+        "visuals"
+      ],
+      "areas": [
+        "guide"
+      ],
+      "asset": "ART-01",
+      "device": "mobile",
+      "usage": "internal_review",
+      "sources": [],
+      "inputs": [
+        "examples/sergi/index.html",
+        "examples/sergi/policy.js",
+        "products/sergi/invariants/INV-SEC-001.md",
+        "products/sergi/business-rules/RULE-SEC-001.md"
+      ]
+    },
+    {
+      "title": "İki dalga · Okul grubu · 1 Ocak 2027 · 1 / 5",
+      "path": "examples/sergi/desktop.png",
+      "disciplines": [
+        "visuals"
+      ],
+      "areas": [
+        "guide"
+      ],
+      "asset": "ART-02",
+      "device": "desktop",
+      "usage": "internal_review",
+      "sources": [],
+      "inputs": [
+        "examples/sergi/index.html",
+        "examples/sergi/policy.js",
+        "products/sergi/invariants/INV-SEC-001.md",
+        "products/sergi/business-rules/RULE-SEC-001.md"
+      ]
+    }
+  ]
+}

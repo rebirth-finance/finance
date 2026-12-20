@@ -21,4 +21,8 @@ Henüz kayıt yok.
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [Cüzdan](../../products/rebirth-finance/areas/wallet.md) · [QR ödeme](../../products/rebirth-finance/areas/qr.md) | [Ortak işlem ekranı](../../examples/rebirth-finance/index.html) |
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [İşlem özeti](../../products/rebirth-finance/areas/summary.md) | [Özet ekranı](../../examples/rebirth-finance/ozet.html) |
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [Cüzdan](../../products/rebirth-finance/areas/wallet.md) · [QR ödeme](../../products/rebirth-finance/areas/qr.md) | [Dahili sunum · Harici kullanım izni yok](../../examples/rebirth-finance/tanitim.html) |
+| [Biçimler · Sergi rehberi](../../products/sergi/README.md) / [Eser rehberi](../../products/sergi/areas/guide.md) · [Seçki sınırı · Ekransız](../../products/sergi/areas/capacity.md) | [S01 ve S02 · Kapsam, tasarım seçenekleri ve devir](../../examples/sergi/README.md) |
+| [Biçimler · Sergi rehberi](../../products/sergi/README.md) / [Eser rehberi](../../products/sergi/areas/guide.md) | [Tek eser seçimi](../../examples/sergi/index.html) |
 
+
+Görünüm sürümü · 5a4242656ae9

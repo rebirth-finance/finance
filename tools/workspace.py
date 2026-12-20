@@ -2,6 +2,11 @@
 from pathlib import Path
 from urllib.parse import quote, unquote
 import json, re, sys, os
+from hashlib import sha256
+from evidence import verify_media, check_rules
+problems = []
+review = {}
+
 
 ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
@@ -39,6 +44,8 @@ def table(*cols):
     return [row(*cols), row(*(['---']*len(cols)))]
 def lines(page, header, body):
     nav = [link(page,t,p) for t,p in [('Başlangıç','README.md'),('Ürünler','products/README.md'),('Disiplinler','disciplines/README.md'),('Durum','workspace/STATUS.md'),('Kılavuz','workspace/GUIDE.md')] if p!=page]
+    version=sha256('\n'.join(body).encode()).hexdigest()[:12]
+    body=body+['',f'Görünüm sürümü · {version}']
     pages[page] = '\n'.join([marker,'# '+header,'',' · '.join(nav),'',*body,''])
 def project(pid): return f'products/{pid}/README.md'
 def area(pid,a): return f'products/{pid}/areas/{a}.md'
@@ -51,10 +58,18 @@ def read_catalog(file):
     records=data['records']
     for manifest in data.get('manifests',[]):
         source=read(manifest['path'])
+        registry=source.get('ids',{})
+        if 'id_registry' in source:
+            registry=read(Path(manifest['root'])/source['id_registry'])
+        keys={v:k for k,v in registry.items()}
         for item in source['assets']:
+            meta={k:v for k,v in item.items() if k!='status'}
+            meta.update(revision=source['revision'],identity=keys.get(item['id']),maturity=source['maturity'])
             records.append(dict(title=item['alt'], path=str(Path(manifest['root'])/item['file']),
                 areas=manifest['map'][item['surface']], disciplines=['visuals'],
-                asset=item['id'], device=item['device'], usage=source['usage'],
+                asset=item['id'], device=item['device'], usage=item.get('usage',source['usage']),
+                status=item.get('status','current'), metadata=meta,
+                inputs=manifest.get('inputs',{}).get(item['surface'],[]),
                 sources=item.get('sources',[])))
     rule_ids=set()
     ids={}
@@ -76,7 +91,7 @@ def read_catalog(file):
             for test in tests:
                 require(not Path(test).is_absolute() and Path(test).resolve().is_relative_to(ROOT) and Path(test).is_file(), test)
         if 'asset' in r:
-            require(path.is_file(),r)
+            require(path.is_file() and isinstance(r.get('sources'),list),r)
             require(r['asset'] not in ids and r['device'] in DEV and r['usage'] and 'visuals' in r['disciplines'],r)
             ids[r['asset']]=r
     for manifest in data.get('manifests',[]):
@@ -88,10 +103,22 @@ def read_catalog(file):
             require(len(registry)==len(source['assets']) and set(registry.values())=={x['id'] for x in source['assets']},'Kimlik dizini uyuşmuyor')
     for k,r in ids.items():
         require(set(r['sources'])<=ids.keys() and k not in r['sources'],k)
+    check_rules(file.parent,records)
+    problems.extend(verify_media(file.parent,ids,data.get('stale',[]),review.get(pid,[])))
+    for r in records:
+        for key in r.get('uses',[]):
+            require(key in ids, key)
+            if ids[key].get('blocked'):
+                r['blocked']=True
+                problems.append(r['path']+' ← '+key)
     data['ids']=ids
     return pid,data
+def use(r):
+    return '**İNCELE · Kullanıma kapalı**' if r.get('blocked') else r['usage']
 def ref(page,r):
     key=r.get('asset') or r.get('rule_id')
+    if r.get('blocked') and 'asset' not in r:
+        return '**İNCELE · '+r['title']+'**'
     return link(page,(key+' · ' if key else '')+r['title'],r['path'])
 def list_table(page,items):
     if not items: return ['Henüz kayıt yok.']
@@ -111,6 +138,7 @@ def build():
               '## Ürün bazında','']
         for example,heading in [(False,'Projeler'),(True,'Örnek arşivi')]:
             group=[(k,v) for k,v in projects.items() if bool(v.get('example'))==example]
+            if example and not group: continue
             body += ['### '+heading,'']
             if not group:
                 body+=['Örnek dışındaki projeler buraya eklenir. '+link(page,'Yeni proje ekleme','workspace/GUIDE.md'),'']
@@ -124,7 +152,7 @@ def build():
         if shortcuts: body+=['**Görseller** · '+' · '.join(shortcuts),'']
         body+=['## Disiplin bazında','',*table('Disiplin','Ne bulabilirim?')]
         for d,(t,desc) in D.items(): body.append(row(link(page,t,discipline(d)),desc))
-        body+=['','## Çalışma düzeni','', ' · '.join(link(page,t,p) for t,p in [('İlk hedefler','docs/01_problem_nedir.md'),('Çözüm','docs/02_cozum_nedir.md'),('Mimari','docs/03_calisma_ortami_mimarisi.md'),('Tek prompt örnekleri','docs/04_tek_promptla_x_yapma.md'),('Sonuç ölçümü','docs/05_vibe_coding_3_kural.md'),('Yeni proje','docs/_template/README.md'),('Ajan talimatları','AGENTS.md'),('Kayıt örnekleri','workspace/RECORDS.md')])]
+        body+=['','## Çalışma düzeni','', ' · '.join(link(page,t,p) for t,p in [('Başlangıç v1.0','docs/v1.0/01_problem_nedir.md'),('Denetim','workspace/AUDIT.md'),('İlk hedefler','docs/01_problem_nedir.md'),('Çözüm','docs/02_cozum_nedir.md'),('Mimari','docs/03_calisma_ortami_mimarisi.md'),('Tek prompt örnekleri','docs/04_tek_promptla_x_yapma.md'),('Sonuç ölçümü','docs/05_vibe_coding_3_kural.md'),('Yeni proje','docs/_template/README.md'),('Ajan talimatları','AGENTS.md'),('Kayıt örnekleri','workspace/RECORDS.md')])]
         lines(page,'Ürün çalışma alanı' if page=='README.md' else 'Ürün dizini',body)
     page='disciplines/README.md'
     lines(page,'Disiplinler',[*table('Alan','Kayıt anahtarı','Kullanım'),*[row(link(page,t,discipline(d)),d,desc) for d,(t,desc) in D.items()]])
@@ -144,7 +172,7 @@ def build():
             for dev,title in DEV.items():
                 media=[r for r in items if r.get('device')==dev]
                 if media: body+=['','### '+title,'',*table('Görsel','Kullanım','Kaynaklar')]
-                for r in media: body.append(row(ref(page,r),r['usage'],' · '.join(link(page,k,v['ids'][k]['path']) for k in r['sources']) or '—'))
+                for r in media: body.append(row(ref(page,r),use(r),' · '.join(link(page,k,v['ids'][k]['path']) for k in r['sources']) or '—'))
             lines(page,v['areas'][a] if a else v['name'],body)
     for d,(title,desc) in D.items():
         page=discipline(d)
@@ -168,7 +196,7 @@ def build():
                     gallery=['Ayrıntı için görüntüyü aç. Kullanım izni ürün kaydından gelir.','',*table('Ön izleme','Proje ve görsel','Kullanım · Bağlı asıllar')]
                     for k,r in subset:
                         v=projects[k]
-                        gallery.append(row('!'+link(target,r['title'],r['path']),link(target,v['name'],project(k))+' · '+ref(target,r),r['usage']+' '+' '.join(link(target,i,v['ids'][i]['path']) for i in r['sources'])))
+                        gallery.append(row(('' if r.get('blocked') else '!')+link(target,r['title'],r['path']),link(target,v['name'],project(k))+' · '+ref(target,r),use(r)+' '+' '.join(link(target,i,v['ids'][i]['path']) for i in r['sources'])))
                     lines(target,label+' · Görseller',gallery)
             body+=['']
         for ex,title2 in [(False,'Projeler'),(True,'Örnekler')]:
@@ -176,6 +204,8 @@ def build():
         if d in ('business-rules','invariants'): body.pop()
         lines(page,title,body)
 def check():
+    if problems:
+        raise ValueError('Görsel incelemesi gerekli\n'+'\n'.join(problems))
     for page,content in pages.items():
         require(Path(page).is_file() and Path(page).read_text(encoding='utf8')==content,'Güncel değil: '+page)
     count=0
@@ -194,8 +224,16 @@ if __name__=='__main__':
         path.mkdir(exist_ok=False)
         data=dict(name=sys.argv[3],stage='Taslak',purpose='Amaç henüz kaydedilmedi.',areas={'general':'Genel'},records=[])
         (path/'catalog.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
+    elif len(sys.argv)>=4 and sys.argv[1]=='review':
+        pid=slug(sys.argv[2])
+        require((Path('products')/pid/'catalog.json').is_file(),pid)
+        review[pid]=sys.argv[3:]
     elif sys.argv[1:] not in [['check'],['build']]:
-        sys.exit('workspace.py build | check | new kimlik "Proje adı"')
+        sys.exit('workspace.py build | check | review kimlik ID... | new kimlik "Proje adı"')
+    Path('products').mkdir(exist_ok=True)
+    for folder in Path('products').iterdir():
+        if folder.is_dir() and any((folder/sub).is_dir() for sub in ('business-rules','invariants')):
+            require((folder/'catalog.json').is_file(),folder)
     projects=dict(read_catalog(p) for p in sorted(Path('products').glob('*/catalog.json')))
     build()
     if sys.argv[1]!='check':

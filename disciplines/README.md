@@ -17,3 +17,5 @@
 | [Yol haritası](roadmap/README.md) | roadmap | Sıradaki sonucu, bağımlılıkları ve kabul ölçütünü bul. Öneriyi taahhüt sayma. |
 | [Güncel durum](status/README.md) | status | Son doğrulanmış sürümü, devam eden işi, engeli ve sıradaki adımı bul. |
 | [Kalite ve denetim](quality/README.md) | quality | Testleri, olumsuz örnekleri ve açık riskleri birlikte değerlendir. |
+
+Görünüm sürümü · 7f09e4f250ba

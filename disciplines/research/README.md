@@ -19,4 +19,7 @@ Henüz kayıt yok.
 | --- | --- |
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [Cüzdan](../../products/rebirth-finance/areas/wallet.md) · [QR ödeme](../../products/rebirth-finance/areas/qr.md) · [İşlem özeti](../../products/rebirth-finance/areas/summary.md) | [P05 · Ürün keşfi deneyi, dış pazar araştırması yok](../../examples/rebirth-finance/P05.md) |
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [Cüzdan](../../products/rebirth-finance/areas/wallet.md) · [QR ödeme](../../products/rebirth-finance/areas/qr.md) · [İşlem özeti](../../products/rebirth-finance/areas/summary.md) | [Pilot kararları, deneme sonuçları ve sınırlar](../../examples/rebirth-finance/PILOT.md) |
+| [Biçimler · Sergi rehberi](../../products/sergi/README.md) / [Eser rehberi](../../products/sergi/areas/guide.md) · [Seçki sınırı · Ekransız](../../products/sergi/areas/capacity.md) | [S01 ve S02 · Kapsam, tasarım seçenekleri ve devir](../../examples/sergi/README.md) |
 
+
+Görünüm sürümü · cbbd7b740b01

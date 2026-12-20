@@ -9,8 +9,8 @@ Cihaz, sahne ve kaynak ilişkisini kontrol et. Kullanım iznini asıl kayıttan 
 
 | Cihaz | Görsel sayısı |
 | --- | --- |
-| [Masaüstü](desktop.md) | 17 |
-| [Mobil](mobile.md) | 17 |
+| [Masaüstü](desktop.md) | 18 |
+| [Mobil](mobile.md) | 18 |
 | Tablet | 0 |
 | [Çoklu cihaz](multi-device.md) | 2 |
 | Cihazdan bağımsız | 0 |
@@ -28,3 +28,5 @@ Henüz kayıt yok.
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [Cüzdan](../../products/rebirth-finance/areas/wallet.md) · [QR ödeme](../../products/rebirth-finance/areas/qr.md) | [Ekranlar ve sunum · VIS dizini](../../examples/rebirth-finance/visuals/index.json) |
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [İşlem özeti](../../products/rebirth-finance/areas/summary.md) | [Özetler · SUM dizini](../../examples/rebirth-finance/visuals/summary.json) |
 
+
+Görünüm sürümü · f57bb15f7573

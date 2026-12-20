@@ -50,7 +50,9 @@
         "roadmap"
       ],
       "areas": [
-        "*"
+        "wallet",
+        "qr",
+        "summary"
       ]
     },
     {
@@ -60,7 +62,9 @@
         "research"
       ],
       "areas": [
-        "*"
+        "wallet",
+        "qr",
+        "summary"
       ]
     },
     {
@@ -73,7 +77,9 @@
         "research"
       ],
       "areas": [
-        "*"
+        "wallet",
+        "qr",
+        "summary"
       ]
     },
     {
@@ -85,7 +91,9 @@
         "engineering"
       ],
       "areas": [
-        "*"
+        "wallet",
+        "qr",
+        "summary"
       ]
     },
     {
@@ -108,7 +116,9 @@
         "quality"
       ],
       "areas": [
-        "*"
+        "wallet",
+        "qr",
+        "summary"
       ]
     },
     {
@@ -144,6 +154,10 @@
       "areas": [
         "wallet",
         "qr"
+      ],
+      "uses": [
+        "VIS-017",
+        "VIS-018"
       ]
     },
     {
@@ -165,7 +179,9 @@
         "visuals"
       ],
       "areas": [
-        "*"
+        "wallet",
+        "qr",
+        "summary"
       ]
     },
     {
@@ -218,7 +234,9 @@
         "quality"
       ],
       "areas": [
-        "*"
+        "wallet",
+        "qr",
+        "summary"
       ]
     },
     {
@@ -226,7 +244,9 @@
       "title": "İşlem durumunun gösterimi",
       "path": "products/rebirth-finance/business-rules/RULE-TRANSFER-001.md",
       "areas": [
-        "*"
+        "wallet",
+        "qr",
+        "summary"
       ],
       "disciplines": [
         "business-rules",
@@ -258,7 +278,9 @@
       "title": "Tamamlanmayan işlem ödenmiş gösterilemez",
       "path": "products/rebirth-finance/invariants/INV-001.md",
       "areas": [
-        "*"
+        "wallet",
+        "qr",
+        "summary"
       ],
       "disciplines": [
         "invariants",
@@ -268,6 +290,21 @@
         "examples/rebirth-finance/tests/check.py",
         "examples/rebirth-finance/tests/ozet.py",
         "examples/rebirth-finance/tests/p04.py"
+      ]
+    },
+    {
+      "title": "İç katalog · RF-0042",
+      "areas": [
+        "wallet",
+        "qr"
+      ],
+      "disciplines": [
+        "marketing"
+      ],
+      "path": "examples/rebirth-finance/CATALOG.md",
+      "uses": [
+        "VIS-017",
+        "VIS-018"
       ]
     }
   ],
@@ -289,6 +326,29 @@
           "wallet",
           "qr"
         ]
+      },
+      "inputs": {
+        "wallet": [
+          "examples/rebirth-finance/index.html",
+          "products/rebirth-finance/business-rules/RULE-TRANSFER-001.md",
+          "products/rebirth-finance/invariants/INV-001.md"
+        ],
+        "qr": [
+          "examples/rebirth-finance/index.html",
+          "products/rebirth-finance/business-rules/RULE-TRANSFER-001.md",
+          "products/rebirth-finance/invariants/INV-001.md"
+        ],
+        "summary": [
+          "examples/rebirth-finance/ozet.html",
+          "products/rebirth-finance/business-rules/RULE-TRANSFER-001.md",
+          "products/rebirth-finance/business-rules/RULE-SUMMARY-001.md",
+          "products/rebirth-finance/invariants/INV-001.md"
+        ],
+        "wallet+qr": [
+          "examples/rebirth-finance/tanitim.html",
+          "products/rebirth-finance/business-rules/RULE-TRANSFER-001.md",
+          "products/rebirth-finance/invariants/INV-001.md"
+        ]
       }
     },
     {
@@ -307,6 +367,29 @@
         "wallet+qr": [
           "wallet",
           "qr"
+        ]
+      },
+      "inputs": {
+        "wallet": [
+          "examples/rebirth-finance/index.html",
+          "products/rebirth-finance/business-rules/RULE-TRANSFER-001.md",
+          "products/rebirth-finance/invariants/INV-001.md"
+        ],
+        "qr": [
+          "examples/rebirth-finance/index.html",
+          "products/rebirth-finance/business-rules/RULE-TRANSFER-001.md",
+          "products/rebirth-finance/invariants/INV-001.md"
+        ],
+        "summary": [
+          "examples/rebirth-finance/ozet.html",
+          "products/rebirth-finance/business-rules/RULE-TRANSFER-001.md",
+          "products/rebirth-finance/business-rules/RULE-SUMMARY-001.md",
+          "products/rebirth-finance/invariants/INV-001.md"
+        ],
+        "wallet+qr": [
+          "examples/rebirth-finance/tanitim.html",
+          "products/rebirth-finance/business-rules/RULE-TRANSFER-001.md",
+          "products/rebirth-finance/invariants/INV-001.md"
         ]
       }
     }

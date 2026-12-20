@@ -1,0 +1,30 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biçimler · Sergi rehberi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3ed;color:#242e2b;font:16px/1.5 system-ui}main{width:min(92%,980px);margin:4vh auto}header,footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px}header{border-bottom:1px solid #88918a;padding-bottom:14px}h1{font:normal clamp(40px,6vw,76px)/1 Georgia;margin:26px 0}
+section{display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:6%}article{padding:16px 0}h2{font:normal 32px Georgia;margin:10px 0}
+button{background:#214b41;color:white;border:none;padding:13px 18px;font:inherit;cursor:pointer;border-radius:24px}button:disabled{opacity:.6}svg{width:100%;display:block}footer{margin-top:28px;color:#51615c}small{letter-spacing:.12em}output{display:block;margin-top:14px;font-weight:bold}
+@media(max-width:670px){main{margin:16px auto}section{display:block}h1{margin:18px 0}footer{margin-top:4px}p{margin:10px 0}}
+</style>
+<main><header><strong>BİÇİMLER / 01</strong><span>İç prototip · Örnek eser</span></header><h1>Kıyı çizgisi</h1>
+<section><svg role="img" aria-label="Kiremit güneşin önünde kesişen iki dalga" viewBox="0 0 520 375">
+<rect width="520" height="375" fill="#ddd5b9"/><circle cx="345" cy="156" r="117" fill="#c95637"/>
+<path d="M0 191 Q140 80 265 213 T520 187V375H0" fill="#224a43"/><path d="M0 302 Q115 365 242 259 T520 231V375H0" fill="#82a79b"/>
+<path d="M0 260 Q102 330 245 226 T520 198" stroke="#fff4d5" stroke-width="3" fill="none"/></svg>
+<article><small>SALON A · ESER 01</small><h2>İki dalga</h2><p>Önce güneşe, sonra kıyıya bak. Dalga çizgilerinin kesiştiği yeri bul.</p>
+<button type="button">Seçkime ekle</button><output aria-live="polite"></output></article></section>
+<footer><span id="context"></span><span>Yalnız bu sayfada · Yenilemede sıfırlanır</span></footer></main>
+<script src="policy.js"></script><script>
+const q=new URLSearchParams(location.search), group=q.get('group')==='school'?'school':'visitor';
+const date=q.get('date')||'2026-12-20';
+const valid=/^\d{4}-\d\d-\d\d$/.test(date)&&Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date;
+const btn=document.querySelector('button'), out=document.querySelector('output');
+let chosen=false;
+function show(){
+  btn.disabled=!valid;
+  btn.textContent=chosen?'Seçkiden çıkar':'Seçkime ekle';
+  out.textContent=valid?'Seçkim · '+(chosen?'1':'0')+' / '+limit(group,date):'Tarih doğrulanamadı';
+  document.querySelector('#context').textContent=(group==='school'?'Okul grubu':'Ziyaretçi')+' · '+(valid?date:'—');
+}
+btn.onclick=()=>{chosen=!chosen;show()};show();
+</script></html>

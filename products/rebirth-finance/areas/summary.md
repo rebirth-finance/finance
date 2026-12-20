@@ -49,3 +49,5 @@ Dahili prototip · Ortak bir işlem durumunun iki görünümde ve özette nasıl
 | [SUM-007 · İşlem özeti · QR ödeme · Başarısız](../../../examples/rebirth-finance/visuals/mobile/summary/qr/failed.png) | internal_review | [VIS-006](../../../examples/rebirth-finance/visuals/mobile/transfer/qr/failed.png) |
 | [SUM-008 · İşlem özeti · QR ödeme · Durum doğrulanamadı](../../../examples/rebirth-finance/visuals/mobile/summary/qr/other.png) | internal_review | [VIS-008](../../../examples/rebirth-finance/visuals/mobile/transfer/qr/other.png) |
 | [SUM-009 · İşlem özeti · Bağlantı doğrulanamadı · Durum doğrulanamadı](../../../examples/rebirth-finance/visuals/mobile/summary/invalid/other-id.png) | internal_review | — |
+
+Görünüm sürümü · 5ae5ad33a9be

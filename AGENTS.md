@@ -7,3 +7,6 @@
 5. Kökten `python3 tools/workspace.py build` ve `python3 tools/workspace.py check` çalıştır. Üretilen sayfaları elle düzenleme. Paralel değişiklikte kayıtları birleştir, dizinleri yeniden üret. Giriş, kaynak, test ve açık işi erişilebilir bırak.
 
 Kılavuz workspace/GUIDE.md. Anlamlı karar değişikliğini gerekçesiyle kaydet. Kullanıcıya depo bakımı veya oturumlar arası bilgi taşıma görevi bırakma.
+
+6. İşe başlarken GitHub görevi veya PR'da kapsam, başlangıç commit'i ve zamanı sabitle. İlk kullanılabilir çıktı ve beklemeleri GUIDE içindeki ölçüm satırına göre aynı görevde tut. GitHub bağlantısıyla devret. Sonraki oturum önce son kanıtı tekrarlar. Gerekmedikçe ikinci bir kayıt açma.
+7. Yeni kuralı ve gerçek tüketicilerini birlikte ara. Görsel testlerden önce kayıtlı dosyaları kontrol et. Görüntü üreten testleri geçici kopyada çalıştır. İncelenen kimlikleri ayrı ayrı kaydet. Teslimden önce tools/test_workspace.py ve tools/test_evidence.py çalıştır. İlk beş belgenin docs/v1.0 kopyasını değiştirme.

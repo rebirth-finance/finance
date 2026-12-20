@@ -58,3 +58,12 @@ with tempfile.TemporaryDirectory() as tmp:
     src.unlink()
     run('check',fail=True)
     print('Sektör dışı örnek, çift yön, eski dizin, eksik kaynak ve kopya kimlik kontrolleri geçti.')
+
+    # Copying the shared layer without any pilot must still produce a usable workspace.
+    shutil.rmtree(root/'examples',ignore_errors=True)
+    shutil.rmtree(root/'products')
+    run('build')
+    run('check')
+    run('new','arsiv','Kent arşivi')
+    run('check')
+    print('Örneksiz başlangıç ve yeni proje geçti.')

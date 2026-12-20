@@ -1,0 +1,44 @@
+# 02 · Çözüm ve sınırları
+
+**Başlangıç kaydı v1.0 · 19 Aralık 2026**
+
+Her ürün, yeni bir ajanın çalışmaya başlayabileceği kadar açık kaynaklar ve yaptığı işi sınayabileceği örnekler taşır. Projenin içine giren ajan, önceki sohbetleri aramadan kullanıcıya ne sunulduğunu, hangi kararların geçerli olduğunu ve sıradaki işi bulur.
+
+## Aldığımız kararlar
+
+| [Sorun](01_problem_nedir.md) | Uygulanacak çözüm | Özellikle kaçınacağımız yaklaşım |
+|---|---|---|
+| P01, P09 | Ajan araştırmayı, teknik uygulamayı, doğrulamayı ve kaydı üstlenir. Geri alınabilir seçimleri gerekçesiyle yapar. | Her ara çıktıyı ürün sahibine onaylatmak |
+| P02, P08 | Açık metin, taşınabilir dosyalar, sürüm ve görev bağlantıları kullanılır. | Sohbet belleğine veya tek sağlayıcının özel aracına bağımlılık |
+| P03, P07 | Her temel olgunun yetkili kaynağı belirlenir. Hedef ve gözlenen davranış arasındaki fark görünür tutulur. | Son değişen dosyayı her durumda doğru saymak |
+| P04 | Birden çok yerde geçerli davranış, tüketiciler ve kullanıcının gördüğü sonuç birlikte sınanır. | İki ajanın onayını veya yeşil birim testlerini yeterli saymak |
+| P05 | Ürün haritası yetenekleri ve ilişkileri gösterir. Ayrıntılar gerektiğinde kaynağından okunur. | Menüden bütün ürünü çıkarmaya çalışmak |
+| P06, P07 | Ürün değiştiğinde yeniden kullanılacak deneyim örnekleri de değerlendirilir. | Katalog hazırlanacağı gün bütün ekranları tekrar aramak |
+
+## Ürün sahibi ne yapar, ajan ne yapar?
+
+Ürün sahibi amacı, önceliği, ticari tercihleri ve yetki sınırlarını belirler. Ajan açıkça verilen kararı kayda geçirir. Kararın belgesini yazma veya başka bir modele taşıma işini ürün sahibine geri vermez.
+
+Ajan bir eksik gördüğünde önce ilgili kaynakları arar. Mevcut kararla çözülebilen ve yetkisi içinde kalan işi tamamlar. Örneğin katalogda eksik kalan bir ekranı çalışan demodan alabilir. Henüz sunulmayan bir özelliği tanıtıma ekleyemez. Yeni ürün tercihi, sonucu değiştiren çözümsüz belirsizlik veya eksik yetki varsa seçenekleri ve etkilerini tek soruda toplar. Bağımsız işleri sürdürür.
+
+## Unutulması kolay olan ne?
+
+Ajan teslimden önce **bir sonraki kullanım anını** düşünür. Üretilen şey yarın başka bir işte nasıl kullanılacak? Aşağıdaki örneklerden işe yarayanı seçer. Her görevde hepsini üretmek gerekmez.
+
+| Bugünkü iş | Yarın zaman kazandıracak çıktı |
+|---|---|
+| Ar-Ge | Kaynak, erişim tarihi, belirsizlik, elenen seçenek ve gerekçesi |
+| Tasarım | Düzenlenebilir asıl dosya, bileşen bağlantısı, boş, hata ve bekleme halleri |
+| Çalışan özellik | Yeniden kurulabilen örnek durum, sentetik veri, başlatma komutu ve beklenen sonuç |
+| Görsel deneyim | Temiz ekran kaydı, etkileşim sırası, alternatif metin ve izin verilen kullanım |
+| Pazarlama | İddianın dayanağı, hedef kitle, kullanılabilecek sahne ve güncellik koşulu |
+| Hata düzeltmesi | Hatayı tekrar gösteren en kısa örnek ve düzeltmeyi koruyan test |
+| Yarım iş | Erişilebilir son sürüm, son doğrulama ve ilk yapılacak adım |
+
+## Otomasyon ne zaman gelir?
+
+İlk gerçek iş için özel bir yönlendirme motoru, merkezi kilit servisi veya gösterge paneli beklenmez. Var olan araç kullanılabiliyorsa ondan yararlanılır. Tekrarlanan bir eksik ya da ciddi bir hata ihtimali ortaya çıktığında en küçük etkili kontrol eklenir. Hangi sorunu çözdüğü ve işe yarayıp yaramadığı bir sonraki teslimde sınanır.
+
+Bu standart ürün mimarisini belirlemez. Veritabanı, çalışma zamanı AI servisleri, menü, lisans modeli ve canlıya çıkış kararları kendi ürünlerinin gerekçeleriyle ele alınır.
+
+[03 · Kaynaklar ve çalışma ortamı](03_calisma_ortami_mimarisi.md)

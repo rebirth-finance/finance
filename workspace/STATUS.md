@@ -1,29 +1,22 @@
 # Güncel durum ve devir
 
-[Başlangıç](../README.md) · [İlk hedefler](../docs/01_problem_nedir.md) · [Sonuç formu](../docs/05_vibe_coding_3_kural.md)
+[Başlangıç](../README.md) · [İlk beş belge](../docs/v1.0/01_problem_nedir.md) · [Denetim](AUDIT.md) · [Ölçüm formu](../docs/05_vibe_coding_3_kural.md)
 
 **20 Aralık 2026 · Çalışma ortamı**  
-Aktif amaç, ürün sahibinin ve yeni bir ajanın aynı bilgiye ürün veya disiplin üzerinden ulaşması. Rebirth Finance örnek arşividir. Finans özellikleri geliştirmek mevcut işin kapsamı dışındadır.
+Amaç, aynı asıllara ürün ve disiplin üzerinden ulaşmak ve teknik koordinasyonu ajanlara bırakmak. Örnekleri geliştirme talimatı yok. Ürün sahibinin yeni açık görevi önceliklidir.
 
-## Sıradaki bağımsız deney
+## Sıradaki bağımsız iş
 
-Geçmişi görmeyen bir oturuma yalnız depo adresini ve şu talebi ver.
+[GitHub görev #2](https://github.com/rebirth-finance/finance/issues/2) bağımsız keşif, devir ve ölçüm içindir. Sonucu doğrudan göreve kaydet. Örneklerin bulunmadığı yeni bir depoda bu eski deney uygulanmaz. O deponun kendi görevini kullan.
 
-> Bekleyen QR işlemini masaüstü ve telefonda bul. Tasarım, test ve tanıtım için aynı sahnenin kaynaklarını göster. Durum metnini değiştirmek nereleri etkiler? Hangi çıktılar dışarıda kullanılabilir?
+- Başlangıç sürümü için görevin işaret ettiği commit'i veya görevi aldığın andaki ana dalı sabitle. Giriş saati, model, kapsam ve kabul koşulunu kaydet.
+- İlk kullanılabilir çıktıyı, test komutunu ve sonucu bağla. Bekleme, teknik yönlendirme, düzeltme ve kabul sonrası hataları ayrı izle. Ölçülmeyeni sıfır yazma.
+- Kesintide erişilebilir dal, son kanıt, ilk açık adım ve yetki gerektiren kararı bırak. Başka ajan gerekiyorsa aynı görevi kullansın. Bağımsız inceleme yoksa açıkça belirt.
 
-Aynı soruyu bu kez kalite ve görsel kütüphane girişlerinden başlat. İki yolun aynı asıllara ulaştığını, ortak özetin gözden kaçmadığını ve dahili malzemenin harici kullanıma sunulmadığını doğrula. Denenen commit, süre, kaçırılan kayıt ve gereken yönlendirmeyi sonuç formuna yaz. Otomatik gezinme kontrolü bu bağımsız değerlendirmeyi tek başına karşılamaz.
+## Geçmiş ve kararlar
 
-## Yol haritası ve kanıt
+W01 · 20 Aralık 2026 · P05. İlk pilotta ürün ağacı kayboldu. Ürün ve disiplin dizinleri bu yüzden aynı asıllardan üretilir. [İlk durum](https://github.com/rebirth-finance/finance/blob/79d3ad525c0bdd1c021646d42f9071755bbced9b/workspace/STATUS.md) · [Taşıma öncesi](https://github.com/rebirth-finance/finance/tree/1517fc2dbf3592d9979970694f02d0138334ca8e)
 
-| Hedef | Mevcut kanıt | Açık kalan |
-|---|---|---|
-| P05 · Keşif | [İlk sapma](../examples/rebirth-finance/P05.md) ve çift yönlü dizin | Yukarıdaki bağımsız oturum |
-| P01, P02 · Özerklik ve devir | [T01.2 devir kaydı](../examples/rebirth-finance/PILOT.md) | Yeni bir projede tekrarla |
-| P04 · Paralel işler | [İki dalın birleşik kontrolü](../examples/rebirth-finance/PILOT.md) | Gerçek zamanlı eşzamanlılık ölçülmedi |
-| P06, P07 · Görseller | [İki cihazlı sunum](../examples/rebirth-finance/visuals/multi-device/transfer/RF-0042/) | Eski kaynağın tanıtımdan çıkarıldığını sına |
-| P08 · Taşınabilirlik | [Yeni proje başlangıcı](../docs/_template/) | Başka sektörde gerçek bir teslim |
-| P03, P09 · Karar ve hız | [Başlangıç ölçütleri](../docs/01_problem_nedir.md) | Kapsam değişikliği ve benzer iki işin süreleri ölçülmedi |
+W02 · 20 Aralık 2026 · P03, P05, P07, P08. Önceki denetimde yanlış görsel, ilgisiz alan ve eksik kayıt kaçtı. Kaynak incelemesi ve örneksiz başlangıç deneyi eklendi. İlk kabul ölçütleri korunuyor.
 
-## Karar W01
-
-Ürün bilgilerinin yalnız pilot dalında bulunması, depoya ilk girişte keşfi engelledi. Bu nedenle ana girişte iki dizin var. Aynı kaydın bağlantıları üretilir. Asıl içerik kendi yerinde kalır. Pilotun [taşınmadan önceki görünümü](https://github.com/rebirth-finance/finance/tree/1517fc2dbf3592d9979970694f02d0138334ca8e) geçmiş referansıdır. Eski dallardaki kök dosya yolları artık examples/rebirth-finance altında. Eski dalları doğrudan birleştirmeden önce taşınan yolları eşleştir.
+[PR #1](https://github.com/rebirth-finance/finance/pull/1) eski kök yerleşimine ait. cbb5294 ile 79d3ad5 karşılaştırmasında 24 dosyanın 22’si taşındığı yerde birebir aynı. README artık DEMO olarak yer alıyor ve PILOT sonraki deneyleri içeriyor. Eski dalı güncel iş kuyruğu olarak kullanma. PR açık, bu çalışma eski dalı birleştirmedi.

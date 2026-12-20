@@ -19,11 +19,11 @@
 | Hedef | Hüküm | Dayanak |
 |---|---|---|
 | P01 · Özerklik | Karşılandı | Son liste devrinde teknik yönlendirme ve elle rapor aktarımı 0. Kullanıcı iki görevi başlattı. Önceki kuaför turlarındaki elle aktarım tarihsel sapma olarak kalır. |
-| P02 · Devamlılık | Karşılandı | [Finance T01.2](../examples/rebirth-finance/PILOT.md) geçmişsiz oturumun ilk doğrulanmış katkısını kaydediyor. Bu denetim o deneyi tekrarlamadı. |
+| P02 · Devamlılık | Karşılandı | [Finance T01.2](https://github.com/rebirth-finance/finance/blob/afaae58d621dfa4a9fb854582c71fe0fee5a2228/examples/rebirth-finance/PILOT.md) geçmişsiz oturumun ilk doğrulanmış katkısını kaydediyor. Bu denetim o deneyi tekrarlamadı. |
 | P03 · Karar doğruluğu | Karşılandı | Sergide iki cihazda 38 ekran ve 58 doğrudan kontrol geçti. Okul grubu değişikliğini bir gün öne çekince 31 Aralık sayacı 0 / 3 yerine 0 / 5 oldu. Ürün testi reddetti. |
 | P04 · Paralellik | Karşılandı | Önceki iki dalın birleşik Finance akışı 390 ve 1366 px’te 16/16 geçti. Eksik QR ve yanlış başarı gösterimi reddedildi. Ardışık liste PR’ları paralellik kanıtı sayılmadı. |
 | P05 · Keşif | Karşılandı | VIS-002’den SUM-005, VIS-017 ve iç kataloğa, RULE-SEC-001’den ekransız kapasite alanına ve iki görsele ulaşıldı. |
-| P06 · Görsel deneyim | Karşılandı | Finance sahneleri ayrı oturumda [tanıtımda](../examples/rebirth-finance/tanitim.html) kullanıldı. Finance 36 ve Sergi 2 asıl ya da türevi doğrulandı. #9’da mobil ve masaüstünde piksel farkı vardı. #10’da iki güncel kare bayt düzeyinde aynı. Bunlar iç kullanım örnekleri. |
+| P06 · Görsel deneyim | Karşılandı | Finance sahneleri ayrı oturumda [tanıtımda](https://github.com/rebirth-finance/finance/blob/afaae58d621dfa4a9fb854582c71fe0fee5a2228/examples/rebirth-finance/tanitim.html) kullanıldı. Finance 36 ve Sergi 2 asıl ya da türevi doğrulandı. #9’da mobil ve masaüstünde piksel farkı vardı. #10’da iki güncel kare bayt düzeyinde aynı. Bunlar iç kullanım örnekleri. |
 | P07 · Güncellik | Kısmen karşılandı | Tarih değişikliği ART-01, ART-02 ve katalog için inceleme gerektirdi. Eksik kanıt reddedildi. Geçici kopyada yanlış README açıklaması dizin kontrolünü geçti. Kritik iddiaları kapsam, sürüm ve kullanıcı sonucuyla ayrıca karşılaştır. |
 | P08 · Taşınabilirlik | Karşılandı | Sektör deneyi Sergi ve listeyle, model devri Claude’dan ChatGPT’ye #9 → #10 ile gözlendi. Tam yalıtılmış karşılaştırma yapılmadı. |
 | P09 · Hız ve kalite | Kısmen karşılandı | #9 için yazar 252 sn ve 6.682 sn kurulum beklemesi bildirdi. #10 günlüğünde hazırlık sonrası ilk çalışan deneme 45,775 sn. Başlangıçlar ve kapsam farklı. Kabul sonrası hata gözlemi yok. İlk gerçek projelerde benzer risk ve kapsamı aynı başlangıç, kabul ve gözlem aralığıyla karşılaştır. |

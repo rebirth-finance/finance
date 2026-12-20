@@ -1,3 +1,50 @@
+# Çalışma ortamı · Üçüncü denetim
+
+20 Aralık 2026 · [Görev ve başlangıç](https://github.com/rebirth-finance/finance/issues/3) · [Denetlenen teslim](https://github.com/rebirth-finance/finance/commit/5af187fbdc8a81c1b8dd6b44758c1825901b0062) · [Önceki model deneyi](https://github.com/rebirth-finance/finance/issues/2#issuecomment-7885889367)
+
+**Karar.** Sekiz düzeltmenin teknik kontrolleri geçti. Mevcut düzenle gerçek projeye başlanabilir. Yeni bir modelin yalıtılmış paketten görevi tamamlaması ve benzer iki gerçek teslimin süreleri açık kanıt olarak kalıyor. Tüm projeler için hız kazanımı sonucu çıkarılmadı.
+
+## Başlangıçtaki beş belge
+
+İlk beş dosya v1.0 arşiviyle birebir aynı. GitHub ana dalına yazıldıktan sonra ac21e57d1f0ebd52cf50de7472b63ba5b7846c81 ağacının temiz kopyasında denetim tekrarlandı. Rapor sonraki belge değişikliğidir.
+
+| Başlangıç ölçütü | Bu turda gördüğüm karşılık |
+|---|---|
+| [01 · Problem](../docs/v1.0/01_problem_nedir.md) | Ürün sahibinden teknik açıklama, kurulum veya mesaj taşıma istenmedi. Daha önceki elle aktarımlar tarihsel kayıtta kaldı. |
+| [02 · Çözüm](../docs/v1.0/02_cozum_nedir.md) | Alan kartları ve sorgu aynı katalog ve kaynak ilişkilerini kullanıyor. Testler örnekleri kaldırarak yeni bir proje oluşturdu. |
+| [03 · Mimari](../docs/v1.0/03_calisma_ortami_mimarisi.md) | İki giriş, ters sorgu, görev sürümü, görsel inceleme ve tüketici kontrolleri sınandı. Salt okunur koşuda 125 dosyanın listesi, boyutu ve değişiklik zamanları korundu. |
+| [04 · Tek taleple iş](../docs/v1.0/04_tek_promptla_x_yapma.md) | İki örnek, 16 birleşik geçiş, geçerlilik sınırı ve katalog sınandı. Kullanıcı araştırması ve dış yayın bu görevin kapsamı dışında. |
+| [05 · Sonuç ölçümü](../docs/v1.0/05_vibe_coding_3_kural.md) | Otomatik zaman damgası ve olay ölçümü çalıştı. Araç denemeleri gerçek proje teslimi olarak sayılmadı. |
+
+## Hedefler
+
+| Hedef | Hüküm | Kanıt ve kalan sınır |
+|---|---|---|
+| P01 · Özerklik | Bu işte karşılandı | Görev sırasında gereksiz teknik yönlendirme ve elle aktarım 0. Ürün sahibinin başta ilettiği önceki rapor bu ölçümün dışında. |
+| P02 · Devir | Pilotta karşılandı | İlk devir ve #2 kayıtları korunuyor. Eksik veya çift sürüm satırı reddedildi. Yeni paket ayrı oturum için hazır. |
+| P03 · Karar doğruluğu | Örnekte karşılandı | Okul ve bireysel kapsamı tarih sınırında ayrıldı. 2 cihazda toplam 38 ekran senaryosu ve 58 doğrudan kontrol geçti. Geçersiz gün artık hesaplama katmanında da reddediliyor. |
+| P04 · Paralellik | Pilotta karşılandı | Önceki iki dal deneyi üzerine birleşik akış 16/16 geçti. Geçici kopyada pending işlemi Ödendi gösterince test durdu. Eksik görünüm kontrolleri geçti. Yeni eşzamanlı insan süresi ölçülmedi. |
+| P05 · Keşif | Denenen kapsamda karşılandı | Mobil QR aslı, özeti, kompozisyonu, sayfası ve kataloğu tek sorguda. Masaüstü QR kendi özetine gidiyor. İlgisiz özet ve diğer durumlar dışarıda kaldı. Planlanan işler ve ekransız hesaplama erişilebilir. Beyan edilmemiş tüketiciler için kod taraması hâlâ gerekli. |
+| P06 · Görsel hafıza | Örnekte karşılandı | Önceki ikinci kullanım korunuyor. İki cihaz ve sunum asılları erişilebilir. Yalnız iç kullanım. |
+| P07 · Güncellik | Denenen kapsamda karşılandı | Yanlış PNG, kimlik, eksik kural, eski kaynak, döngü ve izin ihlali reddedildi. Kodlama farkı ile gerçek piksel farkı ayrıldı. Serbest metnin anlam kontrolü ajana ait. |
+| P08 · Taşınabilirlik | Kısmen karşılandı | Finans dışı örnek ve örneksiz başlangıç geçti. #2 model tekrarı yönlendirme içeriyordu. Yeni paketin yapısı yerel Git denemesinde sınandı. Başka bir model bu teslim üzerinde çalıştırılmadı. |
+| P09 · Hız ve kalite | Kısmen karşılandı | #2 ilk kullanılabilir birleşik sonucu 170 saniyede raporladı. Bu tur araç, bekleme ve düzeltme olaylarını denedi. Tam kapsamlı karşılaştırma ve kabul sonrası hata gözlemi yok. |
+
+## Sekiz düzeltmeyi tekrar sınamak
+
+1. [Etki sorgusu](../tools/impact.py) için `python3 tools/workspace.py impact rebirth-finance VIS-002`. VIS-017, SUM-005, tanıtım ve katalog bulunur. VIS-018 etkilenmiş sayılmaz. Arama ipuçları testlerin yanı sıra düğme ve durum metninin yerini gösterir.
+2. [Alan deneyi](../tools/test_delivery.py) bağlı özetleri kaynağa göre ayırır. Kayıtlar tekrarlanmaz.
+3. Örnek testlerini parametresiz, birleşik testi --combined ile çalıştır. Dosya yenileme yalnız açık --capture ile istenir.
+4. Sergi testinde geçersiz gün, artık yıl, grup, varsayılan tarih ve kararın yürürlük sınırı kapsanır.
+5. GitHub görev gövdesi tek başlangıç kaynağıdır. #2'ye sonradan eklenen açıklama ilk oturumun koşullarını değiştirmez.
+6. [Görsel aracı](../tools/visuals.py) ve [profil](../tools/render-profile.json) ile üret. İlk geçişte eski Finance görüntülerinin 36'sında piksel farkı görüldü. İncelemeden sonra bunlar yeni profilde yenilendi. Serginin iki görseli korundu. Teslimden sonra 36 + 2 dosyanın tamamı yeniden üretildi ve bayt düzeyinde eşleşti. Başka tarayıcı ve yazı tipi profili otomatik kabul edilmez.
+7. [Paket oluşturma](../tools/task.py) sabit sürümden Git geçmişi ve önceki raporlar olmadan kopya çıkarır. GitHub yorumlarını içeri almaz. Model erişiminin yalnız paketle sınırlı tutulması ayrıca gerekir.
+8. [Görev kılavuzu](GUIDE.md) ile start, first, wait, resume, fix, guide, relay, accept ve escaped kayıtlarını tut. Ölçümler olay girildiğinde alınır. Bildirilmemiş bir olayı araç kendi başına keşfedemez.
+
+**Tekrar denetimi.** 25 görünüm, 1.265 yerel başvuru (tekrarlar dahil) ve iki proje. Finance testleri 16 ekran durumu, 5 tanıtım genişliği, 28 geçerli ve 34 geçersiz bağlantı, 51 olumsuz kontrol ve 16 birleşik geçişi kapsadı. Kökten tools/workspace.py check, tools/test_workspace.py, tools/test_evidence.py ve tools/test_delivery.py çalıştırıldı. Bir sonraki açık ölçüm iki eşdeğer görevin aynı model, erişim ve kabul şartlarıyla kaydedilmesidir.
+
+---
+
 # Başlangıca göre ikinci denetim
 
 20 Aralık 2026 · [Özgün ölçütler](../docs/v1.0/01_problem_nedir.md) · [İlk denetim sürümü](https://github.com/rebirth-finance/finance/tree/79d3ad525c0bdd1c021646d42f9071755bbced9b) · [Bağımsız doğrulama](https://github.com/rebirth-finance/finance/issues/2)

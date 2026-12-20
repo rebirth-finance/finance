@@ -9,6 +9,7 @@ Ayrıntı için görüntüyü aç. Kullanım izni ürün kaydından gelir.
 | --- | --- | --- |
 | ![Telefonda randevu oluşturuldu · Deniz Aydın 11.00–11.30](../../examples/randevu/visuals/mobile/created.png) | [Kuaför Nil · Randevu](../../products/randevu/README.md) · [APT-01 · Telefonda randevu oluşturuldu · Deniz Aydın 11.00–11.30](../../examples/randevu/visuals/mobile/created.png) | internal_review  |
 | ![Telefonda çakışma reddi · Mert Demir 10.00](../../examples/randevu/visuals/mobile/conflict.png) | [Kuaför Nil · Randevu](../../products/randevu/README.md) · [APT-04 · Telefonda çakışma reddi · Mert Demir 10.00](../../examples/randevu/visuals/mobile/conflict.png) | internal_review  |
+| ![Telefonda saat değişikliği · Selin Yıldız 14.30 → 16.00](../../examples/randevu/visuals/mobile/rescheduled.png) | [Kuaför Nil · Randevu](../../products/randevu/README.md) · [APT-05 · Telefonda saat değişikliği · Selin Yıldız 14.30 → 16.00](../../examples/randevu/visuals/mobile/rescheduled.png) | internal_review  |
 | ![Cüzdan hareketi · ◷ Bekliyor](../../examples/rebirth-finance/visuals/mobile/transfer/wallet/pending.png) | [Rebirth Finance](../../products/rebirth-finance/README.md) · [VIS-001 · Cüzdan hareketi · ◷ Bekliyor](../../examples/rebirth-finance/visuals/mobile/transfer/wallet/pending.png) | internal_review  |
 | ![QR ödeme sonucu · ◷ Bekliyor](../../examples/rebirth-finance/visuals/mobile/transfer/qr/pending.png) | [Rebirth Finance](../../products/rebirth-finance/README.md) · [VIS-002 · QR ödeme sonucu · ◷ Bekliyor](../../examples/rebirth-finance/visuals/mobile/transfer/qr/pending.png) | internal_review  |
 | ![Cüzdan hareketi · ✓ Ödendi](../../examples/rebirth-finance/visuals/mobile/transfer/wallet/completed.png) | [Rebirth Finance](../../products/rebirth-finance/README.md) · [VIS-003 · Cüzdan hareketi · ✓ Ödendi](../../examples/rebirth-finance/visuals/mobile/transfer/wallet/completed.png) | internal_review  |
@@ -28,4 +29,4 @@ Ayrıntı için görüntüyü aç. Kullanım izni ürün kaydından gelir.
 | ![İşlem özeti · Bağlantı doğrulanamadı · Durum doğrulanamadı](../../examples/rebirth-finance/visuals/mobile/summary/invalid/other-id.png) | [Rebirth Finance](../../products/rebirth-finance/README.md) · [SUM-009 · İşlem özeti · Bağlantı doğrulanamadı · Durum doğrulanamadı](../../examples/rebirth-finance/visuals/mobile/summary/invalid/other-id.png) | internal_review  |
 | ![İki dalga · Okul grubu · 1 Ocak 2027 · 1 / 5](../../examples/sergi/mobile.png) | [Biçimler · Sergi rehberi](../../products/sergi/README.md) · [ART-01 · İki dalga · Okul grubu · 1 Ocak 2027 · 1 / 5](../../examples/sergi/mobile.png) | internal_review  |
 
-Görünüm sürümü · 39d239d0a2e2
+Görünüm sürümü · 811691021989

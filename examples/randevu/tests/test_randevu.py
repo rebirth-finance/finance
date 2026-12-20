@@ -25,9 +25,9 @@ def appt(staff='ayse', service='kesim', date='2027-01-11', time='10:00', id='X',
     return dict(id=id, customer=customer, staff=staff, service=service, date=date, time=time)
 
 
-def rejects(code, fn, *args):
+def rejects(code, fn, *args, **kw):
     try:
-        fn(*args)
+        fn(*args, **kw)
     except schedule.Rejected as e:
         assert e.code == code, (code, e.code, e.message)
         return e
@@ -159,14 +159,122 @@ with running() as (base, data):
 print('sunucu: çakışma 409, geçersiz 422, ret sonrası dosya bayt bayt aynı, 12 eşzamanlı istekte tek kabul geçti')
 
 
+
+# --- 4. T02 · Değiştirme kuralı (RULE-APT-002) ---
+def unit2(s):
+    base = [appt(id='A-1', time='10:00'), appt(id='A-2', time='11:00'), appt(id='A-3', staff='mert', time='10:00')]
+    frozen = json.dumps(base)
+    def move(i, **kw):
+        cur = next(a for a in base if a['id'] == i)
+        return s.reschedule(base, i, dict(kw, **{'from': dict(date=cur['date'], time=cur['time'])}))
+    lst, a = move('A-1', time='10:15')                       # kendi eski aralığıyla örtüşmesi serbest
+    assert a == dict(base[0], time='10:15') and lst[0]['time'] == '10:15' and len(lst) == 3 and s.consistent(lst)
+    lst, a = move('A-1', time='10:30')                       # A-2 (11.00) ile bitişik
+    assert a['time'] == '10:30' and [x['id'] for x in lst] == ['A-1', 'A-2', 'A-3']
+    lst, a = move('A-2', date='2027-01-12')                  # yalnız tarih
+    assert a['date'] == '2027-01-12' and a['time'] == '11:00'
+    e = rejects('conflict', move, 'A-1', time='10:45')       # A-2 ile kesişir
+    assert e.conflict == 'A-2'
+    rejects('conflict', move, 'A-2', time='09:45')
+    rejects('unchanged', move, 'A-1', time='10:00')
+    rejects('hours', move, 'A-1', time='17:45')
+    rejects('time', move, 'A-1', time='10:05')
+    rejects('date', move, 'A-1', date='2027-02-29')
+    rejects('not_found', s.reschedule, base, 'A-9', dict(time='12:00', **{'from': dict(date='2027-01-11', time='10:00')}))
+    rejects('stale', s.reschedule, base, 'A-1', dict(time='12:00', **{'from': dict(date='2027-01-11', time='09:00')}))
+    rejects('stale', s.reschedule, base, 'A-1', dict(time='12:00'))
+    rejects('input', s.reschedule, base, 'A-1', dict(staff='mert', time='12:00', **{'from': dict(date='2027-01-11', time='10:00')}))
+    rejects('input', s.reschedule, base, 'A-1', None)
+    lst, a = move('A-3', time='11:00')                       # farklı personelin aynı saati serbest
+    assert a['staff'] == 'mert'
+    assert json.dumps(base) == frozen                        # hiçbir durumda girdi listesi değişmez
+
+
+unit2(schedule)
+print('değiştirme kuralı: kendi aralığı, bitişik, yalnız tarih, çakışma, değişmeyen, bayat, bulunamayan, 8 geçersiz girdi geçti')
+
+import types
+def mutant2(fn):
+    m = types.SimpleNamespace(**{k: getattr(schedule, k) for k in dir(schedule) if not k.startswith('__')})
+    m.reschedule = fn
+    return m
+def no_ignore(lst, i, ch):                                   # kendini de çakışma sayar
+    cur = next(a for a in lst if a['id'] == i)
+    moved = schedule.normalize(dict(cur, date=ch.get('date', cur['date']), time=ch.get('time', cur['time'])))
+    if schedule.conflict_with(lst, moved):
+        raise schedule.Rejected('conflict', 'dolu')
+    return [dict(moved, id=i) if a['id'] == i else a for a in lst], dict(moved, id=i)
+def in_place(lst, i, ch):                                    # önce kaydı değiştirir, sonra denetler
+    cur = next(a for a in lst if a['id'] == i)
+    old = (cur['date'], cur['time'])
+    cur.update(date=ch.get('date', cur['date']), time=ch.get('time', cur['time']))
+    if (cur['date'], cur['time']) == old:
+        raise schedule.Rejected('unchanged', 'x')
+    other = schedule.conflict_with(lst, cur, ignore=i)
+    if other:
+        raise schedule.Rejected('conflict', 'dolu', other['id'])
+    return lst, cur
+def no_check(lst, i, ch):                                    # çakışma denetimi yok
+    cur = next(a for a in lst if a['id'] == i)
+    moved = dict(cur, date=ch.get('date', cur['date']), time=ch.get('time', cur['time']))
+    return [moved if a['id'] == i else a for a in lst], moved
+def no_stale(lst, i, ch):                                    # bayat ekranı denetlemez
+    cur = next(a for a in lst if a['id'] == i)
+    return schedule.reschedule(lst, i, dict(ch, **{'from': dict(date=cur['date'], time=cur['time'])}))
+for bad in [no_ignore, in_place, no_check, no_stale]:
+    try:
+        unit2(mutant2(bad))
+    except (AssertionError, schedule.Rejected, StopIteration, KeyError):
+        continue
+    raise RuntimeError('değiştirme negatif kontrolü yakalanmadı: ' + bad.__name__)
+print('değiştirme kuralı: 4 bozuk sürüm yakalandı')
+
+
+# --- 5. T02 · Sunucu: atomik değiştirme ---
+def move_api(base, i, date, time, frm):
+    return call(base, f'/api/appointments/{i}/reschedule', {'date': date, 'time': time, 'from': frm})
+
+with running() as (base, data):
+    raw = data.read_bytes()
+    A3 = dict(date='2027-01-11', time='14:30')
+    for args, code in [(('A-003', '2027-01-11', '10:30', A3), 409), (('A-003', '2027-01-11', '17:45', A3), 422),
+                       (('A-003', '2027-01-11', '15:00', dict(date='2027-01-11', time='14:00')), 409),
+                       (('A-099', '2027-01-11', '15:00', A3), 404), (('A-003', '2027-01-11', '14:30', A3), 422)]:
+        st, body = move_api(base, *args)
+        assert st == code and data.read_bytes() == raw, (args, st, body)
+    st, body = move_api(base, 'A-003', '2027-01-11', '10:30', A3)
+    assert body['code'] == 'conflict' and body['conflict'] == 'A-001' and 'eski saatinde kaldı' in body['message']
+    st, body = move_api(base, 'A-003', '2027-01-11', '11:30', A3)       # boya 10.00–11.30 ile bitişik
+    assert st == 200 and body['appointment'] == dict(id='A-003', customer='Selin Yıldız', staff='ayse', service='kesim', date='2027-01-11', time='11:30')
+    st, again = move_api(base, 'A-003', '2027-01-11', '16:00', A3)      # eski 'from' artık bayat
+    assert st == 409 and again['code'] == 'stale'
+    stored = json.loads(data.read_text())['appointments']
+    assert [a['id'] for a in stored] == ['A-001', 'A-002', 'A-003'] and stored[2]['time'] == '11:30'
+    # Eşzamanlı: 6 oluşturma ve aynı randevuyu 6 kez taşıma, hepsi aynı boş aralığa (Mert, 12.00).
+    # Taşıma önce kazanırsa diğer taşımalar bayat, oluşturmalar çakışma; oluşturma kazanırsa taşımalar çakışma alır.
+    results = []
+    jobs = [lambda: call(base, '/api/appointments', dict(customer='Yeni', staff='mert', service='kesim', date='2027-01-11', time='12:00')),
+            lambda: move_api(base, 'A-002', '2027-01-11', '12:00', dict(date='2027-01-11', time='10:00'))]
+    threads = [threading.Thread(target=lambda j=j: results.append(j())) for j in jobs * 6]
+    [t.start() for t in threads]; [t.join() for t in threads]
+    codes = sorted(st for st, _ in results)
+    assert codes.count(200) + codes.count(201) == 1 and codes.count(409) == 11, codes
+    stored = json.loads(data.read_text())['appointments']
+    assert schedule.consistent(stored), stored
+    assert len([a for a in stored if a['staff'] == 'mert' and a['date'] == '2027-01-11' and a['time'] == '12:00']) == 1
+print('değiştirme sunucusu: 5 ret türünde dosya bayt bayt aynı, bitişik taşıma, bayat istek, eşzamanlı oluşturma+değiştirme geçti')
+
 # --- 3. Tarayıcı: telefon ve masaüstü aynı sunucuda ---
 from playwright.sync_api import sync_playwright, expect
 
 LAYOUT = '''w=>{const bad=[];  // w: cihazın CSS genişliği; mobil öykünmede innerWidth içerikle büyüyebilir
  if(innerWidth>w+0.5||document.documentElement.scrollWidth>w)bad.push('yatay kaydırma');
- for(const e of document.querySelectorAll('header,form,section.day,input,select,button,li,#message:not(:empty)')){
+ const shown=e=>!e.closest('[hidden]')&&getComputedStyle(e).display!=='none';
+ for(const e of [...document.querySelectorAll('header,form,section.day,input,select,button,li,#message:not(:empty),#editMessage:not(:empty)')].filter(shown)){
   const b=e.getBoundingClientRect(); if(b.width<=0||b.left<-0.5||b.right>w+0.5)bad.push(e.id||e.tagName)}
- const f=document.querySelector('form').getBoundingClientRect(),d=document.querySelector('section.day').getBoundingClientRect();
+ const forms=[...document.querySelectorAll('main>form')].filter(shown);
+ if(forms.length!==1)bad.push('görünen form sayısı '+forms.length);
+ const f=forms[0].getBoundingClientRect(),d=document.querySelector('section.day').getBoundingClientRect();
  if(f.left<d.right&&d.left<f.right&&f.top<d.bottom&&d.top<f.bottom)bad.push('çakışan bloklar');
  return bad}'''
 
@@ -202,7 +310,7 @@ with running() as (base, data), sync_playwright() as pw:
     fill(phone, 'Zeynep Arslan', 'deniz', 'kesim', '11:00')
     expect(phone.locator('#message')).to_have_attribute('data-kind', 'ok')
     expect(phone.locator('#message')).to_contain_text('Deniz Aydın · 11.00–11.30')
-    expect(phone.locator('[data-staff=deniz] li.new')).to_have_text('11.00–11.30Zeynep Arslan · Saç kesimi')
+    expect(phone.locator('[data-staff=deniz] li.new')).to_contain_text('11.00–11.30Zeynep Arslan · Saç kesimi')
     expect(phone.locator('#customer')).to_have_value('')
     check_labels(phone)
     shots['mobile-created'] = phone.screenshot(full_page=True)
@@ -251,6 +359,89 @@ with running() as (base, data), sync_playwright() as pw:
         page.set_default_timeout(5000)
         page.reload()
     print('tarayıcı:', browser.version, '· 390 ve 1366 aynı sunucu: oluşturma, çapraz cihaz çakışma reddi, bitişik ve farklı personel, 3 arayüz negatif kontrolü geçti')
+    browser.close()
+
+
+# --- 6. T02 · Tarayıcı: telefonda taşı, masaüstünde bayat ve çakışan değişiklik reddedilir ---
+def edit(page, appt_id, date, time):
+    page.click(f'button[data-edit="{appt_id}"]')
+    expect(page.locator('#edit')).to_be_visible()
+    expect(page.locator('#create')).to_be_hidden()
+    page.fill('#editDate', date)
+    page.select_option('#editTime', time)
+    page.click('#save')
+
+
+def edit_error(page, text):
+    expect(page.locator('#editMessage')).to_be_visible()
+    expect(page.locator('#editMessage')).to_have_attribute('data-kind', 'error')
+    expect(page.locator('#editMessage')).to_contain_text(text)
+    expect(page.locator('#edit')).to_be_visible()
+
+
+with running() as (base, data), sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
+    phone = browser.new_context(viewport=dict(width=390, height=844), is_mobile=True, has_touch=True, locale='tr-TR').new_page()
+    desk = browser.new_context(viewport=dict(width=1366, height=900), locale='tr-TR').new_page()
+    for p in (phone, desk):
+        p.set_default_timeout(5000)
+        p.goto(base + '/')
+        expect(p.locator('button[data-edit]')).to_have_count(3)
+    # Telefonda saat değiştir
+    edit(phone, 'A-003', '2027-01-11', '16:00')
+    expect(phone.locator('#edit')).to_be_hidden()
+    expect(phone.locator('#message')).to_have_text('Randevu taşındı: Selin Yıldız · Ayşe Kaya · Saç kesimi · 11.01.2027 16.00–16.30')
+    expect(phone.locator('[data-staff=ayse] li.new')).to_contain_text('16.00–16.30Selin Yıldız')
+    expect(phone.locator('[data-staff=ayse] li')).to_have_count(2)
+    check_labels(phone)
+    shots['mobile-rescheduled'] = phone.screenshot(full_page=True)
+    after_phone = data.read_bytes()
+    # Masaüstü eski ekranla aynı randevuyu değiştirmeye çalışır: bayat, değişmez
+    expect(desk.locator('[data-staff=ayse] li[data-id="A-003"]')).to_contain_text('14.30')
+    edit(desk, 'A-003', '2027-01-11', '15:00')
+    edit_error(desk, 'başka bir yerde değişti')
+    expect(desk.locator('#editSummary')).to_contain_text('16.00–16.30')
+    expect(desk.locator('[data-staff=ayse] li[data-id="A-003"]')).to_contain_text('16.00–16.30')
+    assert data.read_bytes() == after_phone
+    # Güncel bilgiyle çakışan saate taşıma: reddedilir, randevu 16.00'da kalır
+    desk.select_option('#editTime', '10:30'); desk.click('#save')
+    edit_error(desk, 'Bu saat dolu: Ayşe Kaya · 11.01.2027 · 10.00–11.30. Randevu eski saatinde kaldı.')
+    expect(desk.locator('[data-staff=ayse] li.conflict')).to_contain_text('Elif Şahin')
+    expect(desk.locator('[data-staff=ayse] li[data-id="A-003"]')).to_contain_text('16.00–16.30')
+    expect(desk.locator('#editDate')).to_have_value('2027-01-11')
+    expect(desk.locator('#editTime')).to_have_value('10:30')               # kullanıcının seçimi korunur
+    assert data.read_bytes() == after_phone
+    check_labels(desk)
+    shots['desktop-reschedule-conflict'] = desk.screenshot(full_page=True)
+    # Negatif kontrol: hata mesajı gizlenirse denetim düşmeli
+    desk.evaluate('document.getElementById("editMessage").hidden=true')
+    try:
+        desk.set_default_timeout(1000); edit_error(desk, 'Bu saat dolu')
+    except AssertionError:
+        pass
+    else:
+        raise RuntimeError('gizli hata mesajı yakalanmadı')
+    desk.set_default_timeout(5000); desk.evaluate('document.getElementById("editMessage").hidden=false')
+    # Aynı saatte başka güne taşı: geçer ve görünüm yeni güne geçer
+    desk.fill('#editDate', '2027-01-12'); desk.click('#save')
+    expect(desk.locator('#date')).to_have_value('2027-01-12')
+    expect(desk.locator('#message')).to_contain_text('Randevu taşındı: Selin Yıldız · Ayşe Kaya · Saç kesimi · 12.01.2027 10.30–11.00')
+    expect(desk.locator('[data-staff=ayse] li')).to_have_count(1)
+    shots['desktop-rescheduled'] = desk.screenshot(full_page=True)
+    # Vazgeç: hiçbir şey değişmez
+    before = data.read_bytes()
+    desk.fill('#date', '2027-01-11'); desk.locator('#date').dispatch_event('change')
+    desk.click('button[data-edit="A-001"]'); desk.select_option('#editTime', '15:00'); desk.click('#cancel')
+    expect(desk.locator('#create')).to_be_visible(); expect(desk.locator('#edit')).to_be_hidden()
+    assert data.read_bytes() == before
+    # Telefon yenilenince güncel programı görür, yeni oluşturma da kurala uyar
+    phone.reload()
+    expect(phone.locator('[data-staff=ayse] li')).to_have_count(1)
+    fill(phone, 'Nazlı Er', 'ayse', 'kesim', '16:00')
+    expect(phone.locator('#message')).to_have_attribute('data-kind', 'ok')     # Selin 12 Ocak'a taşındı, 16.00 boş
+    stored = json.loads(data.read_text())['appointments']
+    assert schedule.consistent(stored) and next(a for a in stored if a['id'] == 'A-003')['date'] == '2027-01-12'
+    print('değiştirme tarayıcısı: telefonda taşıma, masaüstünde bayat ve çakışma reddi (dosya aynı, seçim korunur), başka güne taşıma, vazgeç, 1 negatif kontrol geçti')
     browser.close()
 
 if capture:

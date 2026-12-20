@@ -1,15 +1,16 @@
 {
   "name": "Kuaför Nil · Randevu",
   "stage": "Prototip",
-  "purpose": "Küçük bir işletmenin personel randevularını masaüstü ve telefondan oluşturması, aynı personelde çakışmanın engellenmesi. Dahili, sentetik veri.",
+  "purpose": "Küçük bir işletmenin personel randevularını masaüstü ve telefondan oluşturması ve değiştirmesi, aynı personelde çakışmanın engellenmesi. Dahili, sentetik veri.",
   "example": true,
   "areas": {
     "booking": "Randevu oluşturma",
-    "conflict": "Çakışma denetimi · Ekransız"
+    "conflict": "Çakışma denetimi · Ekransız",
+    "reschedule": "Randevu değiştirme"
   },
   "records": [
     {
-      "title": "Kapsam, kararlar D01–D05, çalıştırma ve doğrulama",
+      "title": "Kapsam, kararlar D01–D07, çalıştırma ve doğrulama",
       "path": "examples/randevu/README.md",
       "disciplines": [
         "product",
@@ -24,14 +25,15 @@
       ]
     },
     {
-      "title": "Randevu ekranı · masaüstü ve telefon",
+      "title": "Randevu ekranı · oluşturma ve değiştirme · masaüstü ve telefon",
       "path": "examples/randevu/index.html",
       "disciplines": [
         "design",
         "engineering"
       ],
       "areas": [
-        "booking"
+        "booking",
+        "reschedule"
       ]
     },
     {
@@ -42,21 +44,23 @@
       ],
       "areas": [
         "booking",
+        "reschedule",
         "conflict"
       ]
     },
     {
-      "title": "Çakışma kuralı ve girdi doğrulama",
+      "title": "Çakışma ve değiştirme kuralı, girdi doğrulama",
       "path": "examples/randevu/schedule.py",
       "disciplines": [
         "engineering"
       ],
       "areas": [
-        "conflict"
+        "conflict",
+        "reschedule"
       ]
     },
     {
-      "title": "Kural, sunucu, eşzamanlılık ve iki cihaz testi",
+      "title": "Kural, değiştirme, sunucu, eşzamanlılık ve iki cihaz testi",
       "path": "examples/randevu/tests/test_randevu.py",
       "disciplines": [
         "quality"
@@ -74,9 +78,26 @@
       ],
       "areas": [
         "booking",
-        "conflict"
+        "conflict",
+        "reschedule"
       ],
       "rule_id": "RULE-APT-001",
+      "tests": [
+        "examples/randevu/tests/test_randevu.py"
+      ]
+    },
+    {
+      "title": "Randevu değiştirme",
+      "path": "products/randevu/business-rules/RULE-APT-002.md",
+      "disciplines": [
+        "business-rules",
+        "quality"
+      ],
+      "areas": [
+        "reschedule",
+        "conflict"
+      ],
+      "rule_id": "RULE-APT-002",
       "tests": [
         "examples/randevu/tests/test_randevu.py"
       ]
@@ -90,7 +111,8 @@
       ],
       "areas": [
         "booking",
-        "conflict"
+        "conflict",
+        "reschedule"
       ],
       "rule_id": "INV-APT-001",
       "tests": [
@@ -182,6 +204,73 @@
         "examples/randevu/schedule.py",
         "products/randevu/business-rules/RULE-APT-001.md",
         "products/randevu/invariants/INV-APT-001.md"
+      ]
+    },
+    {
+      "title": "Telefonda saat değişikliği · Selin Yıldız 14.30 → 16.00",
+      "path": "examples/randevu/visuals/mobile/rescheduled.png",
+      "disciplines": [
+        "visuals"
+      ],
+      "areas": [
+        "reschedule"
+      ],
+      "asset": "APT-05",
+      "device": "mobile",
+      "usage": "internal_review",
+      "sources": [],
+      "inputs": [
+        "examples/randevu/index.html",
+        "examples/randevu/server.py",
+        "examples/randevu/schedule.py",
+        "products/randevu/business-rules/RULE-APT-001.md",
+        "products/randevu/invariants/INV-APT-001.md",
+        "products/randevu/business-rules/RULE-APT-002.md"
+      ]
+    },
+    {
+      "title": "Masaüstünde çakışan değişiklik reddi · randevu eski saatinde",
+      "path": "examples/randevu/visuals/desktop/reschedule-conflict.png",
+      "disciplines": [
+        "visuals"
+      ],
+      "areas": [
+        "reschedule",
+        "conflict"
+      ],
+      "asset": "APT-06",
+      "device": "desktop",
+      "usage": "internal_review",
+      "sources": [],
+      "inputs": [
+        "examples/randevu/index.html",
+        "examples/randevu/server.py",
+        "examples/randevu/schedule.py",
+        "products/randevu/business-rules/RULE-APT-001.md",
+        "products/randevu/invariants/INV-APT-001.md",
+        "products/randevu/business-rules/RULE-APT-002.md"
+      ]
+    },
+    {
+      "title": "Masaüstünde başka güne taşıma · 12 Ocak 2027",
+      "path": "examples/randevu/visuals/desktop/rescheduled.png",
+      "disciplines": [
+        "visuals"
+      ],
+      "areas": [
+        "reschedule"
+      ],
+      "asset": "APT-07",
+      "device": "desktop",
+      "usage": "internal_review",
+      "sources": [],
+      "inputs": [
+        "examples/randevu/index.html",
+        "examples/randevu/server.py",
+        "examples/randevu/schedule.py",
+        "products/randevu/business-rules/RULE-APT-001.md",
+        "products/randevu/invariants/INV-APT-001.md",
+        "products/randevu/business-rules/RULE-APT-002.md"
       ]
     }
   ]

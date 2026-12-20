@@ -2,12 +2,13 @@
 
 20 Aralık 2026 · Sentetik örnek ürün · Gerçek işletme, müşteri araştırması veya yayına açılmış hizmet yok. Görev: [#4](https://github.com/rebirth-finance/finance/issues/4).
 
-**Kullanıcı ve ihtiyaç.** Küçük bir kuaförün çalışanı, salondaki masaüstünden veya telefonundan müşteri için randevu oluşturur. Aynı personele çakışan iki randevu verilmemelidir.
+**Kullanıcı ve ihtiyaç.** Küçük bir kuaförün çalışanı, salondaki masaüstünden veya telefonundan müşteri için randevu oluşturur ve gerekirse tarihini veya saatini değiştirir. Aynı personele çakışan iki randevu verilmemeli, başarısız bir değişiklik mevcut randevuyu bozmamalıdır.
 
 **Kapsam.**
 - T01: Randevu oluşturma ve aynı personelde çakışmanın engellenmesi ([RULE-APT-001](../../products/randevu/business-rules/RULE-APT-001.md), [INV-APT-001](../../products/randevu/invariants/INV-APT-001.md)).
+- T02: Mevcut randevunun tarihini veya saatini değiştirme. Aynı kural korunur, başarısız değişiklik kaydı bozmaz ([RULE-APT-002](../../products/randevu/business-rules/RULE-APT-002.md)).
 
-**Kapsam dışı.** Randevu silme, müşteri hesabı, bildirim, ödeme, çalışma günü ve izin takvimi, birden fazla şube, kimlik doğrulama ve gerçek kişisel veri.
+**Kapsam dışı.** Randevu silme veya iptal, personel ya da hizmet değiştirme, müşteri hesabı, bildirim, ödeme, çalışma günü ve izin takvimi, birden fazla şube, kimlik doğrulama ve gerçek kişisel veri.
 
 ## Kararlar
 
@@ -18,6 +19,8 @@ Hepsi geri alınabilir, ürün sahibi değiştirebilir.
 - D03 · 20 Aralık 2026 · **Sabit çalışma saatleri ve süreler.** 09.00–18.00, çeyrek saat adımı, her gün açık. Hizmet süreleri RULE-APT-001 içinde. Mola ve izin yok.
 - D04 · 20 Aralık 2026 · **Saat dilimi yok.** Tarih ve saat işletmenin yerel takvim değeri olarak tutulur (`YYYY-AA-GG`, `SS:DD`). Geçmiş tarih engellenmez, çünkü örnek sabit 11 Ocak 2027 verisiyle sınanır.
 - D05 · 20 Aralık 2026 · **Veri depo dışında.** Varsayılan veri dosyası geçici dizindedir ve sentetik üç randevuyla başlar. Testler her çalıştırmada yeni bir geçici dosya kullanır.
+- D06 · 20 Aralık 2026 · T02 · **Değişiklikte yalnız tarih ve saat.** Personel veya hizmet değişikliği farklı bir iş akışıdır (süre ve uygunluk değişir), kapsam dışı. Randevunun kendi eski aralığı çakışma sayılmaz.
+- D07 · 20 Aralık 2026 · T02 · **Bayat ekran reddi.** İstemci, düzenlemeye başladığında gördüğü tarih ve saati gönderir. Kayıt bu arada başka bir cihazda değiştiyse sunucu `stale` ile reddeder. Böylece eski ekrandan yapılan değişiklik yeni değişikliği sessizce ezmez. Ret sonrası panel güncel değeri gösterir ve kullanıcının seçimini korur.
 
 ## Çalıştırma
 
@@ -34,13 +37,14 @@ Kökten `python3 examples/randevu/tests/test_randevu.py` çalıştır. Gereken o
 
 - **Kural:** sınırlar ve 12 geçersiz girdi. Ayrıca 5 bozuk kural sürümünün (bitişiği çakışma sayan, personeli, günü veya süreyi yok sayan, denetimsiz) yakalandığı doğrulanır.
 - **Sunucu:** çakışma 409, geçersiz girdi 422. Ret sonrası veri dosyası bayt bayt aynı kalır. Aynı boş aralığa gelen 12 eşzamanlı istekte yalnız biri kabul edilir.
-- **Tarayıcı:** 390 ve 1366 px iki ayrı bağlam aynı sunucuyu kullanır. Telefonda oluşturulan randevuyla çakışan masaüstü isteği reddedilir ve tersi de sınanır. Bitişik saat ve farklı personel kabul edilir. Yerleşim kontrol edilir ve 3 arayüz negatif kontrolü vardır.
+- **Değiştirme (T02):** kural ve 8 geçersiz girdi, 4 bozuk değiştirme sürümü (kendini çakışma sayan, önce yazıp sonra denetleyen, denetimsiz, bayat ekranı yok sayan). Sunucuda 5 ret türünün her birinde veri dosyası bayt bayt aynı kalır. Eşzamanlı 6 oluşturma ve 6 taşıma aynı aralığa yarışır, yalnız biri kabul edilir.
+- **Tarayıcı:** 390 ve 1366 px iki ayrı bağlam aynı sunucuyu kullanır. Telefonda oluşturulan randevuyla çakışan masaüstü isteği reddedilir ve tersi de sınanır. Bitişik saat ve farklı personel kabul edilir. Yerleşim kontrol edilir ve 3 arayüz negatif kontrolü vardır. T02'de telefonda taşıma yapılır. Masaüstünde bayat ve çakışan değişiklik reddedilir; bu sırada randevu yerinde kalır, dosya aynı kalır ve seçim korunur. Başka güne taşıma, vazgeçme ve 1 negatif kontrol de sınanır.
 
 Aday görüntüler için `--capture /tmp/yeni-dizin` kullan. Dizin depo dışında ve yeni olmalı. `tools/visuals.py` bu ürünü desteklemiyor.
 
 ## Görseller
 
-`visuals/` altında APT-01–04 var: telefonda oluşturma, masaüstünde çakışma reddi, masaüstünde oluşturma ve telefonda çakışma reddi. Hepsi yalnız dahili inceleme içindir (`internal_review`), harici kullanım izni yok. Görüntüler test akışından alınmıştır ve sentetik veri içerir.
+`visuals/` altında APT-01–07 var. T01: telefonda oluşturma, masaüstünde çakışma reddi, masaüstünde oluşturma ve telefonda çakışma reddi. T02: telefonda saat değişikliği, masaüstünde çakışan değişikliğin reddi ve masaüstünde başka güne taşıma. Hepsi yalnız dahili inceleme içindir (`internal_review`), harici kullanım izni yok. Görüntüler test akışından alınmıştır ve sentetik veri içerir.
 
 Bilinen sınır: tarih alanının görünen biçimi (`01/11/2027`) tarayıcının işletim sistemi diline bağlıdır. Sayfa dili ve test dili tr-TR olsa da bu ortamda ABD biçiminde görünür. Günlük program başlığı tarihi yazıyla gösterir.
 

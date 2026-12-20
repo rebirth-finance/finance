@@ -6,6 +6,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;fl
 header strong{font-size:20px;letter-spacing:-.4px}header strong span{color:#8a5a3c}
 .tags{display:flex;gap:6px;flex-wrap:wrap}.tags span{background:#fbe9d0;color:#6b3f12;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:600}
 main{max-width:1120px;margin:24px auto;padding:0 clamp(16px,4vw,40px);display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:28px;align-items:start}
+main>form{grid-column:1}main>section.day{grid-column:2;grid-row:1}
 h1{font-size:22px;margin:0 0 14px}h2{font-size:18px;margin:0}
 form,.day{background:#fff;border-radius:18px;padding:22px;box-shadow:0 6px 24px #3a2a1a0d}
 label{display:block;font-size:13px;font-weight:600;color:#5d544b;margin:12px 0 5px}
@@ -14,6 +15,13 @@ input:focus,select:focus,button:focus-visible{outline:2px solid #8a5a3c;outline-
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 button{font:inherit;font-weight:600;border:none;border-radius:12px;padding:12px 16px;cursor:pointer;background:#8a5a3c;color:#fff;width:100%;margin-top:18px}
 button:disabled{opacity:.6;cursor:wait}
+li button.edit{width:auto;margin:0;padding:6px 10px;font-size:13px;background:#fff;color:#8a5a3c;border:1px solid #cfb9a6;border-radius:8px;flex:none}
+li .who{flex:1;text-align:right}li.editing{border-color:#8a5a3c}
+#edit .summary{background:#f8f4ef;border-radius:10px;padding:10px 12px;font-size:14px;margin:0}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions button{margin-top:18px}
+button.secondary{background:#fff;color:#5d544b;border:1px solid #cfc4b8}
+#editMessage{margin-top:14px;border-radius:12px;padding:12px 14px;font-size:14px}#editMessage:empty{display:none}
+#editMessage[data-kind=error]{background:#fde2e0;color:#80231b}
 #message{margin-top:14px;border-radius:12px;padding:12px 14px;font-size:14px}
 #message[data-kind=ok]{background:#def5e5;color:#17552c}#message[data-kind=error]{background:#fde2e0;color:#80231b}
 #message:empty{display:none}
@@ -24,7 +32,7 @@ li{display:flex;justify-content:space-between;gap:10px;background:#f8f4ef;border
 li b{white-space:nowrap}li.new{border-color:#2f8a4a}li.conflict{border-color:#c0392b}
 .empty{color:#857b70;font-size:14px}
 footer{max-width:1120px;margin:8px auto 28px;padding:0 clamp(16px,4vw,40px);color:#6d645b;font-size:12px}
-@media(max-width:760px){main{grid-template-columns:1fr;margin:16px auto;gap:18px}form,.day{padding:18px}}
+@media(max-width:760px){main{grid-template-columns:1fr;margin:16px auto;gap:18px}main>section.day{grid-column:1;grid-row:auto}form,.day{padding:18px}}
 </style>
 <header><strong>Kuaför <span>Nil</span> · Randevular</strong><span class="tags"><span id="prototype">Prototip</span><span id="synthetic">Sentetik veri</span></span></header>
 <main>
@@ -38,12 +46,20 @@ footer{max-width:1120px;margin:8px auto 28px;padding:0 clamp(16px,4vw,40px);colo
  <button id="submit" type="submit">Randevu oluştur</button>
  <div id="message" role="status" aria-live="polite"></div>
 </form>
+<form id="edit" hidden novalidate>
+ <h1>Randevuyu değiştir</h1>
+ <p class="summary" id="editSummary"></p>
+ <div class="pair"><div><label for="editDate">Yeni tarih</label><input id="editDate" type="date" required></div>
+ <div><label for="editTime">Yeni saat</label><select id="editTime" required></select></div></div>
+ <div class="actions"><button id="cancel" type="button" class="secondary">Vazgeç</button><button id="save" type="submit">Değişikliği kaydet</button></div>
+ <div id="editMessage" role="status" aria-live="polite"></div>
+</form>
 <section class="day" aria-labelledby="dayTitle"><div class="dayhead"><h2 id="dayTitle">Günün programı</h2><span id="dayLabel"></span></div><div id="schedule"></div></section>
 </main>
-<footer>Örnek işletme ve kişiler sentetiktir. Randevular yerel örnek sunucusunda tutulur; aynı personel için çakışma denetimini sunucu yapar.</footer>
+<footer>Örnek işletme ve kişiler sentetiktir. Randevular yerel örnek sunucusunda tutulur; oluşturma ve değiştirmede aynı personel için çakışma denetimini sunucu yapar.</footer>
 <script>
 const $=id=>document.getElementById(id);
-let state=null,highlight={};
+let state=null,highlight={},editing=null;
 const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 const dot=t=>t.replace(':','.');
 function end(a){const [h,m]=a.time.split(':').map(Number);return hm(h*60+m+state.services[a.service].minutes)}
@@ -52,7 +68,7 @@ async function load(){
  if(!$('staff').options.length){
   for(const [k,v] of Object.entries(state.staff))$('staff').add(new Option(v,k));
   for(const [k,v] of Object.entries(state.services))$('service').add(new Option(v.name+' · '+v.minutes+' dk',k));
-  for(let m=state.hours.open;m<state.hours.close;m+=state.hours.step)$('time').add(new Option(dot(hm(m)),hm(m)));
+  for(let m=state.hours.open;m<state.hours.close;m+=state.hours.step){$('time').add(new Option(dot(hm(m)),hm(m)));$('editTime').add(new Option(dot(hm(m)),hm(m)))}
  }
  render();
 }
@@ -68,7 +84,10 @@ function render(){
   else{const ul=document.createElement('ul');
    for(const a of items){const li=document.createElement('li');li.dataset.id=a.id;
     if(highlight[a.id])li.className=highlight[a.id];
-    li.append(Object.assign(document.createElement('b'),{textContent:dot(a.time)+'–'+dot(end(a))}),Object.assign(document.createElement('span'),{textContent:a.customer+' · '+state.services[a.service].name}));
+    if(editing&&editing.id===a.id)li.classList.add('editing');
+    const btn=Object.assign(document.createElement('button'),{type:'button',className:'edit',textContent:'Değiştir'});
+    btn.dataset.edit=a.id;btn.setAttribute('aria-label','Değiştir: '+a.customer+' '+dot(a.time));btn.onclick=()=>openEdit(a.id);
+    li.append(Object.assign(document.createElement('b'),{textContent:dot(a.time)+'–'+dot(end(a))}),Object.assign(document.createElement('span'),{className:'who',textContent:a.customer+' · '+state.services[a.service].name}),btn);
     ul.append(li)}
    sec.append(ul)}
   box.append(sec);
@@ -76,6 +95,33 @@ function render(){
 }
 function say(kind,text){$('message').dataset.kind=kind;$('message').textContent=text}
 $('date').addEventListener('change',()=>{highlight={};render()});
+function label(a){return a.customer+' · '+state.staff[a.staff]+' · '+state.services[a.service].name+' · '+a.date.split('-').reverse().join('.')+' '+dot(a.time)+'–'+dot(end(a))}
+function openEdit(id){
+ const a=state.appointments.find(x=>x.id===id);if(!a)return;
+ editing={id,from:{date:a.date,time:a.time}};
+ $('editSummary').textContent='Şu an: '+label(a);$('editDate').value=a.date;$('editTime').value=a.time;
+ $('editMessage').textContent='';delete $('editMessage').dataset.kind;
+ $('create').hidden=true;$('edit').hidden=false;highlight={};render();$('editDate').focus();
+}
+function closeEdit(){editing=null;$('edit').hidden=true;$('create').hidden=false;render()}
+$('cancel').addEventListener('click',()=>{closeEdit();$('message').textContent=''});
+$('edit').addEventListener('submit',async e=>{
+ e.preventDefault();if(!editing)return;
+ const req={date:$('editDate').value,time:$('editTime').value,from:editing.from};
+ $('save').disabled=true;
+ try{
+  const r=await fetch('/api/appointments/'+encodeURIComponent(editing.id)+'/reschedule',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(req)});
+  const body=await r.json();
+  await load();
+  if(r.ok){const a=body.appointment;closeEdit();$('date').value=a.date;highlight={[a.id]:'new'};say('ok','Randevu taşındı: '+label(a));render();return}
+  const now=state.appointments.find(x=>x.id===editing.id);
+  if(!now){closeEdit();say('error',body.message);return}
+  if(body.code==='stale'){editing.from={date:now.date,time:now.time};$('editSummary').textContent='Şu an: '+label(now)}
+  highlight=body.conflict&&body.conflict!==editing.id?{[body.conflict]:'conflict'}:{};
+  $('editMessage').dataset.kind='error';$('editMessage').textContent=body.message;render();
+ }catch(err){$('editMessage').dataset.kind='error';$('editMessage').textContent='Sunucuya ulaşılamadı. Randevu değişmedi.'}
+ finally{$('save').disabled=false}
+});
 $('create').addEventListener('submit',async e=>{
  e.preventDefault();
  const data=Object.fromEntries(new FormData(e.target));

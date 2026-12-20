@@ -94,3 +94,27 @@ def create(appointments, data, new_id):
 def consistent(appointments):
     """INV-APT-001: kayıtlı listede aynı personelin örtüşen iki randevusu yoktur."""
     return all(not overlaps(a, b) for i, a in enumerate(appointments) for b in appointments[i + 1:])
+
+
+def reschedule(appointments, appt_id, changes):
+    """RULE-APT-002: yalnız tarih ve saat değişir; kendi eski aralığı dışında RULE-APT-001 korunur.
+
+    changes: {'date', 'time', 'from': {'date', 'time'}}. 'from' istemcinin gördüğü değerdir; kayıt
+    bu arada değiştiyse işlem reddedilir. Başarıda yeni liste döner; girdi listesi hiçbir durumda değişmez.
+    """
+    if not isinstance(changes, dict) or set(changes) - {'date', 'time', 'from'}:
+        raise Rejected('input', 'Yalnız tarih ve saat değiştirilebilir.')
+    current = next((a for a in appointments if a['id'] == appt_id), None)
+    if current is None:
+        raise Rejected('not_found', 'Randevu bulunamadı. Liste yenilendi.')
+    seen = changes.get('from')
+    if not isinstance(seen, dict) or (seen.get('date'), seen.get('time')) != (current['date'], current['time']):
+        raise Rejected('stale', 'Bu randevu başka bir yerde değişti: ' + describe(current) + '. Güncel saati kontrol edip yeniden dene.', current['id'])
+    moved = normalize(dict(current, date=changes.get('date', current['date']), time=changes.get('time', current['time'])))
+    if (moved['date'], moved['time']) == (current['date'], current['time']):
+        raise Rejected('unchanged', 'Tarih veya saat değişmedi.')
+    other = conflict_with(appointments, moved, ignore=appt_id)
+    if other:
+        raise Rejected('conflict', 'Bu saat dolu: ' + describe(other) + '. Randevu eski saatinde kaldı.', other['id'])
+    updated = dict(moved, id=appt_id)
+    return [updated if a['id'] == appt_id else a for a in appointments], updated

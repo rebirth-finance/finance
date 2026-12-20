@@ -46,6 +46,14 @@ class Store:
             self._write(dict(next=data['next'] + 1, appointments=appointments))
             return appt
 
+    def reschedule(self, appt_id, payload):
+        with self.lock:
+            data = self._read()
+            appointments, appt = schedule.reschedule(data['appointments'], appt_id, payload)
+            assert schedule.consistent(appointments)
+            self._write(dict(data, appointments=appointments))
+            return appt
+
     def reset(self):
         with self.lock:
             self._write(dict(next=4, appointments=SEED))
@@ -88,12 +96,15 @@ def handler(store):
             try:
                 if self.path == '/api/appointments':
                     return self.send(201, dict(appointment=store.create(self.body())))
+                parts = self.path.split('/')
+                if len(parts) == 5 and parts[:3] == ['', 'api', 'appointments'] and parts[4] == 'reschedule':
+                    return self.send(200, dict(appointment=store.reschedule(parts[3], self.body())))
                 if self.path == '/api/reset':
                     store.reset()
                     return self.send(200, dict(ok=True))
                 self.send(404, dict(code='not_found', message='Bulunamadı.'))
             except schedule.Rejected as e:
-                self.send(409 if e.code == 'conflict' else 422, dict(code=e.code, message=e.message, conflict=e.conflict))
+                self.send({'conflict': 409, 'stale': 409, 'not_found': 404}.get(e.code, 422), dict(code=e.code, message=e.message, conflict=e.conflict))
     return Handler
 
 

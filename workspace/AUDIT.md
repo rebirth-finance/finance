@@ -1,3 +1,43 @@
+# Beşinci denetim · Çalışma standardı v1.3
+
+20 Aralık 2026 · [Görev #8](https://github.com/rebirth-finance/finance/issues/8) · [Başlangıç](https://github.com/rebirth-finance/finance/commit/65f2144e2c4be76055331f8d388c8ee9a54813c2) · [Denetlenen teslim](https://github.com/rebirth-finance/finance/commit/867a941e5641095062c714938ce874cf60e3c9bd) · ChatGPT · Linux x86_64, Playwright 1.62, Chromium 149.0.7827.0
+
+**Karar** · Çalışma ortamını kullanmaya devam et. Ürün sahibinin ajanlar arasında sonuç taşıması ilk hedeften sapma. Yeni modelin bağımsız devralması ve benzer işlerde hız kazanımı henüz gösterilmedi. Ürün kabulü bu denetimin dışında.
+
+## İlk beş belgeye göre sonuç
+
+| Kaynak | Yayın sonrası doğrulama |
+|---|---|
+| [01 · Problem](../docs/v1.0/01_problem_nedir.md) | Arşivin beş dosyası 19 Aralık asıllarıyla bayt düzeyinde eşleşti. P01–P09 satırları değişmedi. |
+| [02 · Çözüm](../docs/v1.0/02_cozum_nedir.md) | Ajan ilk sonuç ile güncel kaydı ayırır, eski veriyle geçişi ve sahneyi doğrular. Kurallar [ajan girişinde](../AGENTS.md) ve [taşınabilir şablonda](../docs/_template/README.md). Yeni onay adımı yok. |
+| [03 · Mimari](../docs/v1.0/03_calisma_ortami_mimarisi.md) | 2 örnek, 25 görünüm, 1.294 yerel başvuru geçti. Ürün ve disiplin aynı kaynaklara ulaşıyor. İki yönlü gezinme, ekransız alan, örneksiz başlangıç ve yeni proje denendi. |
+| [04 · Tek görev](../docs/v1.0/04_tek_promptla_x_yapma.md) | Finance 16 ekran durumu, beş genişlikte tanıtım, 28 geçerli ve 34 geçersiz özet bağlantısı, 16/16 birleşik geçiş. Sergi 38 ekran ve 58 doğrudan kontrol. [Yeni kabul deneyleri](../docs/04_tek_promptla_x_yapma.md) önceki iki incelemeden türetildi. |
+| [05 · Üç kural](../docs/v1.0/05_vibe_coding_3_kural.md) | Beş soru korundu. Aşağıdaki sonuçlar örneklerdeki gözlemlerle sınırlı. Geçmiş oturumları bilen bu inceleme kör deney sayılmaz. |
+
+## P01–P09 · Hedefler değişmedi
+
+| Hedef | Hüküm | Kanıt ve kalan iş |
+|---|---|---|
+| P01 · Özerklik | Sapma var | Bu görevde teknik yönlendirme veya elle devir istenmedi. Ancak önceki incelemelerde PR yorumlarına rağmen kullanıcı Claude yanıtlarını tekrar tekrar taşıdı. Düzeltme durumunu doğrudan ilgili PR’dan oku. |
+| P02 · Devamlılık | Karşılandı | Önceki [devir deneyinde](https://github.com/rebirth-finance/finance/pull/1) yeni oturum arşivden tanıtımı tamamladı. Bu turda yeniden sınanmadı. |
+| P03 · Karar doğruluğu | Karşılandı | Geçici kopyada okul grubu kuralını bir gün erken başlattım. 31 Aralık için 0 / 3 yerine 0 / 5 görüldü ve test düştü. RULE-SEC-001 ile policy.js sorguları iki alanı ve ART-01/02’yi buldu. |
+| P04 · Paralellik | Karşılandı | Önceden birleştirilen Finance akışı iki genişlikte geçti. QR ekranının kaldırılması ve yanlış başarı gösterimi yakalandı. #5 ve #6 birbirine bağlı dallar, ayrı bir paralellik kanıtı sayılmadı. |
+| P05 · Keşif | Karşılandı | VIS-002 üzerinden VIS-017, SUM-005 ve iç kataloğa ulaşıldı. S01 karar etiketi tek başına impact girdisi olarak tanınmıyor. Kararlar ürün kaydı ve kaynak yoluyla bulunuyor. |
+| P06 · Görsel deneyim | Kısmen karşılandı | Ana dalda Finance 36/36, Sergi 2/2 PNG bayt düzeyinde aynı. İç tanıtım tekrar kullanımı doğrulandı. [Randevuda önceki bildirim](https://github.com/rebirth-finance/finance/pull/5#issuecomment-7891393103) yanlış kareyi geçirebildi. Aday dalların yeni sonuçları bu sayılara dahil değil. |
+| P07 · Güncellik | Kısmen karşılandı | Eski kaynak, eksik kanıt ve bağlı görsel kontrolleri geçti. Geçici kopyada Sergi README’sine her ziyaretçinin beş eser seçebileceğini yazdım. Dizin kontrolü geçti. Kaynak kodun tarihini değiştirdiğimde kontrol inceleme istedi. Serbest metnin anlamı için ajan karşılaştırması gerekli. [Eski verideki hata](https://github.com/rebirth-finance/finance/pull/6#issuecomment-7891394277) ayrıca sınanmalı. |
+| P08 · Taşınabilirlik | Kısmen karşılandı | Sektör değişimi ve örneksiz yeni proje deneyi geçti. [Farklı model deneyi](https://github.com/rebirth-finance/finance/issues/4#issuecomment-7888052826) eşdeğer kapsam ve erişim yalıtımı sağlamadı. Bu turda Docker yoktu. |
+| P09 · Hız ve kalite | Ölçülmedi | Ölçüm aracı çalıştı. #4 süreleri referans olarak kalır. İlk turdaki eksik ve mükerrer düzeltmeler, farklı kapsam ve kabul sonrası gözlem eksikliği nedeniyle hız ve kalite farkı hesaplanamadı. |
+
+## Yeniden doğrulama ve devir
+
+Yayın sonrası GitHub’dan dokuz değişen dosya ve beş arşiv dosyası tekrar okundu. Yerel dosya kimlikleri eşleşti. Testler yayımlanan 2ad3cb8b433ba4c087070cd9e84e0a279ffb5d6b ağacının temiz kopyasında çalıştı. Bu rapor daha sonra eklendi. Hatalı denemeler ayrı kopyada kaldı.
+
+- [Kılavuzdaki](GUIDE.md) referans ortamında workspace.py check, test_workspace.py, test_evidence.py, test_delivery.py ile iki örneğin dört ürün testini çalıştır. visuals.py ile iki ayrı boş dizine üret. Sayıların kapsamı yalnız bu sürüm.
+- Sonraki incelemede [#5](https://github.com/rebirth-finance/finance/pull/5) ve [#6](https://github.com/rebirth-finance/finance/pull/6) uçlarını GitHub’dan oku. İkinci yanıt geciktiğinde eski başarı mesajıyla yeni kare alınamadığını ve eski biçimli kaydın eksik geçmişini güncel değerden doldurmadığını doğrula. Dallar ana dala alınmadı.
+- P08 ve P09 için aynı başlangıç ve görevle yalıtılmış iki çalışma yap. Eşit kapsam, kabul testleri ve gözlem süresi kullan. İlk sonuç öncesi düzeltmeleri olay anında kaydet. #8 için ilk sonuç süresi ve kabul sonrası hata gözlemi yok. Bu rapor hız karşılaştırmasına katılmaz.
+
+---
+
 # Dördüncü denetim · Çalışma standardı v1.2
 
 20 Aralık 2026 · [Görev ve başlangıç](https://github.com/rebirth-finance/finance/issues/7) · [Denetlenen teslim](https://github.com/rebirth-finance/finance/commit/45b9b3508c2021bd29aa33a080222327359baf2a) · [Randevu deney kaydı](https://github.com/rebirth-finance/finance/issues/4#issuecomment-7888052826)

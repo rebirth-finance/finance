@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 sys.dont_write_bytecode=True
+from ci import check_captures
 from task import pin, record, summary
 from visuals import compare, capture
 from isolated_review import command
@@ -42,6 +43,14 @@ def run():
     record(data,'escaped','test','2026-12-20T00:00:08+00:00')
     assert summary(data)['escaped']==1
     print('Sürüm ve ölçüm kontrolleri geçti.')
+    # A green report for only some images must not cover an untested manifest.
+    sample = {'ids': {'A': {'path': 'apps/item/a.png'}, 'B': {'path': 'apps/item/b.png'}}}
+    report = {'profile_match': True, 'files': {'a.png': 'identical'}}
+    reject(check_captures, sample, Path('apps/item'), report)
+    report['files']['b.png'] = 'identical'
+    check_captures(sample, Path('apps/item'), report)
+    report['profile_match'] = False
+    reject(check_captures, sample, Path('apps/item'), report)
     finance=ROOT/'products/rebirth-finance'
     if (finance/'catalog.json').exists() and json.loads((finance/'catalog.json').read_text()).get('example'):
         def query(key):

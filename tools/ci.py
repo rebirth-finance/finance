@@ -23,14 +23,24 @@ def test_command(path):
     raise SystemExit(f'Çalıştırıcı tanımlanmalı: {path}')
 
 
+def check_captures(data, root, report):
+    expected = {Path(r['path']).relative_to(root).as_posix()
+                for r in data['ids'].values()}
+    missing = expected.difference(report['files'])
+    if not report['profile_match'] or missing:
+        raise SystemExit(f'Profil veya görsel kapsamı eksik: {sorted(missing)}')
+    print(f'{root} · {len(expected)} kayıtlı görsel doğrulandı', flush=True)
+
+
 def products(output):
+    from workspace import read_catalog
+    from visuals import source
     run(sys.executable, 'tools/visuals.py', '--profile')
     for catalog in sorted((ROOT / 'products').glob('*/catalog.json')):
-        pid = catalog.parent.name
-        data = json.loads(catalog.read_text(encoding='utf8'))
+        pid, data = read_catalog(catalog.relative_to(ROOT))
         records = data['records']
         tests = {Path(test) for record in records for test in record.get('tests', [])}
-        if not tests and not any('asset' in record for record in records):
+        if not tests and not data['ids']:
             print(pid, 'çalıştırılabilir kanıt yok, ürün testi yapılmadı')
             continue
         print('Ürün', pid, flush=True)
@@ -40,8 +50,10 @@ def products(output):
             run(*test_command(path))
             if path.as_posix() == 'examples/rebirth-finance/tests/p04.py':
                 run(*test_command(path), '--combined')
-        if any('asset' in record for record in records):
+        if data['ids']:
             run(sys.executable, 'tools/visuals.py', pid, str(output / pid))
+            report = json.loads((output / pid / 'report.json').read_text())
+            check_captures(data, source(pid, data), report)
 
 
 if __name__ == '__main__':

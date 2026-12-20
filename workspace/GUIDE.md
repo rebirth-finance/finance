@@ -58,3 +58,11 @@ Her işte yeni bir rapor açma. Mevcut görev kaydına değişen davranışı, h
 [Disiplinlere göre kayıt örnekleri](RECORDS.md) · [Gezinme testi](../tools/test_workspace.py)
 
 Kökten `python3 tools/test_workspace.py` komutu çalışma alanını geçici bir yere kopyalar. Örnek bir sergi projesinde tek kaydın hem tasarım hem Ar-Ge sayfasından erişilmesini ve hatalı kayıtların yakalanmasını sınar. Gerçek proje dizinini değiştirmez.
+
+## İş kuralları ve sistem değişmezleri
+
+[İş kuralları](../disciplines/business-rules/README.md) belirli koşullarda beklenen sonucu, [System Invariants](../disciplines/invariants/README.md) ilgili tüm kullanım yerlerinde korunacak sınırı belirtir. Her kaydı kendi asıl belgesine bağla. Karar veya test sayfasında metni çoğaltma.
+
+catalog.json içindeki records listesinde bir kayıt için bu iki anahtardan birini seç. Proje içinde benzersiz rule_id değerini iş kuralında RULE-, değişmezde INV- ile başlat. Ek olarak quality gibi diğer disiplinlere bağlayabilirsin. areas için yalnız geçerli alanları seç. Tüm proje için geçerliyse ["*"] kullan. tests listesi depo kökünden test dosyalarına gider. Boş bırakılan liste dizinde “Test kaydı yok” olarak görünür. Dosyanın bulunması testin geçtiğini kanıtlamaz.
+
+[Örnek iş kuralı](../products/rebirth-finance/business-rules/RULE-TRANSFER-001.md) · [Örnek değişmez](../products/rebirth-finance/invariants/INV-001.md)

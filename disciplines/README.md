@@ -12,6 +12,8 @@
 | [Görsel kütüphane](visuals/README.md) | visuals | Cihaz, sahne ve kaynak ilişkisini kontrol et. Kullanım iznini asıl kayıttan doğrula. |
 | [Pazarlama](marketing/README.md) | marketing | Bir vaadi doğru sürüm ve izinli sahneyle eşleştir. Dahili tanıtımı yayın onayı sayma. |
 | [Kararlar](decisions/README.md) | decisions | Kapsam, yürürlük, gerekçe, istisna ve yerine geçtiği kararı birlikte oku. |
+| [İş kuralları](business-rules/README.md) | business-rules | Hangi koşulda hangi davranış beklenir? Kapsamı ve istisnaları incele. |
+| [System Invariants · Sistem değişmezleri](invariants/README.md) | invariants | Hangi koşul tüm ilgili görünümlerde korunmalı? Ortak sınırları ve testleri bul. |
 | [Yol haritası](roadmap/README.md) | roadmap | Sıradaki sonucu, bağımlılıkları ve kabul ölçütünü bul. Öneriyi taahhüt sayma. |
 | [Güncel durum](status/README.md) | status | Son doğrulanmış sürümü, devam eden işi, engeli ve sıradaki adımı bul. |
 | [Kalite ve denetim](quality/README.md) | quality | Testleri, olumsuz örnekleri ve açık riskleri birlikte değerlendir. |

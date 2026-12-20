@@ -220,6 +220,55 @@
       "areas": [
         "*"
       ]
+    },
+    {
+      "rule_id": "RULE-TRANSFER-001",
+      "title": "İşlem durumunun gösterimi",
+      "path": "products/rebirth-finance/business-rules/RULE-TRANSFER-001.md",
+      "areas": [
+        "*"
+      ],
+      "disciplines": [
+        "business-rules",
+        "quality"
+      ],
+      "tests": [
+        "examples/rebirth-finance/tests/check.py",
+        "examples/rebirth-finance/tests/ozet.py",
+        "examples/rebirth-finance/tests/p04.py"
+      ]
+    },
+    {
+      "rule_id": "RULE-SUMMARY-001",
+      "title": "Özet bağlantısının yorumlanması",
+      "path": "products/rebirth-finance/business-rules/RULE-SUMMARY-001.md",
+      "areas": [
+        "summary"
+      ],
+      "disciplines": [
+        "business-rules",
+        "quality"
+      ],
+      "tests": [
+        "examples/rebirth-finance/tests/ozet.py"
+      ]
+    },
+    {
+      "rule_id": "INV-001",
+      "title": "Tamamlanmayan işlem ödenmiş gösterilemez",
+      "path": "products/rebirth-finance/invariants/INV-001.md",
+      "areas": [
+        "*"
+      ],
+      "disciplines": [
+        "invariants",
+        "quality"
+      ],
+      "tests": [
+        "examples/rebirth-finance/tests/check.py",
+        "examples/rebirth-finance/tests/ozet.py",
+        "examples/rebirth-finance/tests/p04.py"
+      ]
     }
   ],
   "manifests": [

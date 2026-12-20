@@ -13,6 +13,8 @@ D = {
     'visuals': ('Görsel kütüphane','Cihaz, sahne ve kaynak ilişkisini kontrol et. Kullanım iznini asıl kayıttan doğrula.'),
     'marketing': ('Pazarlama','Bir vaadi doğru sürüm ve izinli sahneyle eşleştir. Dahili tanıtımı yayın onayı sayma.'),
     'decisions': ('Kararlar','Kapsam, yürürlük, gerekçe, istisna ve yerine geçtiği kararı birlikte oku.'),
+    'business-rules': ('İş kuralları','Hangi koşulda hangi davranış beklenir? Kapsamı ve istisnaları incele.'),
+    'invariants': ('System Invariants · Sistem değişmezleri','Hangi koşul tüm ilgili görünümlerde korunmalı? Ortak sınırları ve testleri bul.'),
     'roadmap': ('Yol haritası','Sıradaki sonucu, bağımlılıkları ve kabul ölçütünü bul. Öneriyi taahhüt sayma.'),
     'status': ('Güncel durum','Son doğrulanmış sürümü, devam eden işi, engeli ve sıradaki adımı bul.'),
     'quality': ('Kalite ve denetim','Testleri, olumsuz örnekleri ve açık riskleri birlikte değerlendir.'),
@@ -54,6 +56,7 @@ def read_catalog(file):
                 areas=manifest['map'][item['surface']], disciplines=['visuals'],
                 asset=item['id'], device=item['device'], usage=source['usage'],
                 sources=item.get('sources',[])))
+    rule_ids=set()
     ids={}
     for r in records:
         path=Path(r['path'])
@@ -61,6 +64,17 @@ def read_catalog(file):
         if r['areas']==['*']: r['areas']=list(data['areas'])
         require(r['areas'] and set(r['areas'])<=data['areas'].keys(),r)
         require(r['disciplines'] and set(r['disciplines'])<=D.keys(),r)
+        kinds=set(r['disciplines']) & {'business-rules','invariants'}
+        if kinds or 'rule_id' in r:
+            rid=r.get('rule_id','')
+            prefix='INV-' if 'invariants' in kinds else 'RULE-'
+            require(len(kinds)==1 and re.fullmatch(prefix+r'[A-Z0-9]+(-[A-Z0-9]+)*',rid),r)
+            require(rid not in rule_ids and path.is_file(),rid)
+            rule_ids.add(rid)
+            tests=r.get('tests',[])
+            require(isinstance(tests,list),rid)
+            for test in tests:
+                require(not Path(test).is_absolute() and Path(test).resolve().is_relative_to(ROOT) and Path(test).is_file(), test)
         if 'asset' in r:
             require(path.is_file(),r)
             require(r['asset'] not in ids and r['device'] in DEV and r['usage'] and 'visuals' in r['disciplines'],r)
@@ -77,14 +91,19 @@ def read_catalog(file):
     data['ids']=ids
     return pid,data
 def ref(page,r):
-    return link(page,(r['asset']+' · ' if 'asset' in r else '')+r['title'],r['path'])
+    key=r.get('asset') or r.get('rule_id')
+    return link(page,(key+' · ' if key else '')+r['title'],r['path'])
 def list_table(page,items):
     if not items: return ['Henüz kayıt yok.']
-    out=table('Proje ve alan','Kaynak')
+    rules=all('rule_id' in r for _,r in items)
+    out=table('Proje ve alan','Kaynak', *(['Bağlı otomatik testler'] if rules else []))
     for pid,r in items:
         data=projects[pid]
         field=' · '.join(link(page,data['areas'][a],area(pid,a)) for a in r['areas'])
-        out.append(row(link(page,data['name'],project(pid))+' / '+field,ref(page,r)))
+        cells=[link(page,data['name'],project(pid))+' / '+field,ref(page,r)]
+        if rules:
+            cells.append(' · '.join(link(page,Path(t).name,t) for t in r.get('tests',[])) or '**Test kaydı yok**')
+        out.append(row(*cells))
     return out
 def build():
     for page in ['README.md','products/README.md']:
@@ -131,6 +150,10 @@ def build():
         page=discipline(d)
         items=[(k,r) for k,v in projects.items() for r in v['records'] if d in r['disciplines']]
         body=[desc,'',link(page,'Kayıt ve kabul ölçütleri','workspace/RECORDS.md'),'']
+        if d in ('business-rules','invariants'):
+            other='business-rules' if d=='invariants' else 'invariants'
+            body += [link(page,D[other][0],discipline(other))+' · '+link(page,'Kalite ve denetim',discipline('quality')),'',
+                     'Test bağlantıları kayıtlı kontrolleri gösterir. Son çalışma sonucunu ilgili deney kaydından doğrula.','']
         if d=='quality':
             body += [link(page,'Çalışma alanı testi','tools/test_workspace.py'),'']
         if d in ['quality','status','roadmap','decisions','research']:
@@ -150,6 +173,7 @@ def build():
             body+=['']
         for ex,title2 in [(False,'Projeler'),(True,'Örnekler')]:
             body+=['## '+title2,'',*list_table(page,[(k,r) for k,r in items if bool(projects[k].get('example'))==ex and 'asset' not in r]),'']
+        if d in ('business-rules','invariants'): body.pop()
         lines(page,title,body)
 def check():
     for page,content in pages.items():

@@ -31,6 +31,30 @@ with tempfile.TemporaryDirectory() as tmp:
         view=root/f'disciplines/{d}/README.md'
         assert src in targets(card)&targets(view)
         assert card in targets(view) and view in targets(card)
+    # Independent product and discipline views must resolve to the same source.
+    p['areas']['other']='Diğer'
+    for kind,rid in [('business-rules','RULE-EX-001'),('invariants','INV-001')]:
+        doc=cat.parent/(rid+'.md')
+        doc.write_text('# '+rid)
+        p['records'].append(dict(title='Örnek',rule_id=rid,path=doc.relative_to(root).as_posix(),
+                                 areas=['general'],disciplines=[kind],tests=[]))
+        cat.write_text(json.dumps(p))
+        run('build')
+        view=root/f'disciplines/{kind}/README.md'
+        assert doc in targets(view)&targets(card)&targets(cat.parent/'README.md')
+        assert doc not in targets(cat.parent/'areas/other.md')
+        assert 'Test kaydı yok' in view.read_text()
+        assert view in targets(root/'README.md') and card in targets(view)
+    for bad in [dict(tests=['missing.py']),dict(rule_id='RULE-001'),
+                dict(disciplines=['business-rules','invariants'])]:
+        broken=p['records'][:-1]+[dict(p['records'][-1],**bad)]
+        cat.write_text(json.dumps(dict(p,records=broken)))
+        run('build',fail=True)
+    cat.write_text(json.dumps(dict(p,records=p['records']+[p['records'][-1]])))
+    run('build',fail=True)
+    cat.write_text(json.dumps(p))
+    run('check')
+    print('İş kuralı ve değişmez ayrımı, alan kapsamı, eksik test ve kimlik kontrolleri geçti.')
     src.unlink()
     run('check',fail=True)
     print('Sektör dışı örnek, çift yön, eski dizin, eksik kaynak ve kopya kimlik kontrolleri geçti.')

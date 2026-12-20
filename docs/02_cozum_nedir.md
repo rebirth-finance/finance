@@ -1,6 +1,6 @@
 # 02 · Çözüm ve sınırları
 
-**Çalışma sürümü v1.3 · Referans v1.0 · 20 Aralık 2026**
+**Çalışma sürümü v1.4 · Referans v1.0 · 21 Aralık 2026**
 
 ## Ajanın keşfetmesi gereken koşullar
 
@@ -17,6 +17,12 @@
 **Görsel, anlattığı olayı kanıtlamalıdır.** Ajan doğru işlem, içerik ve ekran durumunun birlikte görüldüğünü doğrular. Doğrulanamayan kareyi aday olarak tutar ve bağlı sunumlara güncel kaynak diye taşımaz.
 
 Her ürün, yeni bir ajanın çalışmaya başlayabileceği kadar açık kaynaklar ve yaptığı işi sınayabileceği örnekler taşır. Projenin içine giren ajan, önceki sohbetleri aramadan kullanıcıya ne sunulduğunu, hangi kararların geçerli olduğunu ve sıradaki işi bulur.
+
+## Erişim ve kanıt
+
+Bir kaynak için **mevcut**, **mevcut değil** veya **doğrulanamadı** de. Hedef sürümü, doğru yolu ve erişebildiğin kapsamı belirt. Doğrudan dosyayı ve o sürümdeki dizin ağacını kontrol et. Ad değişikliği, başka dal, büyük harf farkı ve eksik liste olasılığını araştır. Yokluk ancak yeterli kapsamda doğrulanır. Yetki hatası, eksik sayfa veya zaman aşımında hükmü açık bırak. Bu gerekçeyle kaynağı yeniden oluşturma veya bağlantıyı kaldırma.
+
+Bir testi kendin çalıştırdıysan sürümü, komutu, ortamı ve sonucu yaz. Başkasının çalışmasını kullanıyorsan eşleşen sürümün doğrulanabilir çıktısına bağlantı ver ve kaynağını ayır. Yalnız PR açıklamasını gördüysen bunu yazarın beyanı olarak aktar. Çalışmayan, atlanan, bekleyen veya başka sürümde geçen test için bu sürümde başarı bildirme.
 
 ## Aldığımız kararlar
 

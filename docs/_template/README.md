@@ -24,3 +24,5 @@ Kalıcı veri değiştiğinde önceki sürümden bir örnek aç. İlk işlemin s
 Yeni bir oturumda yalnız bu sayfayı ve örnek projenin kendi kaynaklarını ver. Örneğin bir sergi rehberinde bir eseri telefonda kaydet, masaüstünde aynı seçkiyi bul ve iki sahneyi iç sunumda kullan. Bu işlevler örnek projenin kapsamında olmalı.
 
 İlk denemede modeli sabit tutup sektörü değiştir. İkinci denemede projeyi ve görev tanımını sabit tutup modeli değiştir. Her denemede doğru kaynağa erişimi, tamamlanan işi, gereken açıklamayı ve eksik kanıtı ayrı kaydet.
+
+Sürümü ve yetkili yolu doğrula. Erişim eksikse bulamadığın kaynağı yok sayma. Hangi testi çalıştırdığını ve hangi sonucu başka bir kaynaktan aldığını belirt. PR hedefini ve kapanış kararını görevde kaydet.

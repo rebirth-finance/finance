@@ -13,6 +13,28 @@
 | Bir kural değişecek | [Kararlar](../disciplines/decisions/) → etkilenen alanlar → kalite | Kapsam, yürürlük, tüketiciler, doğrulama |
 | Önceki ajan nerede kaldı? | [Güncel durum](STATUS.md) → ilgili proje → görev kaydı | Sürüm, son kanıt, açık iş |
 
+Projeler gerçek ürünler içindir. Örnek arşivi ve disiplinlerdeki Örnekler eğitim ve deney kayıtlarıdır. Birinin boş olması diğerindeki kayıtları geçersiz kılmaz. Ürün kataloğu örneği [catalog.json](../products/rebirth-finance/catalog.json), iç sunum örneği [CATALOG.md](../examples/rebirth-finance/CATALOG.md). Eksik erişimi [kanıt ilkesi](../docs/02_cozum_nedir.md) uyarınca bildir.
+
+## Otomatik doğrulama
+
+[GitHub Actions](../.github/workflows/verify.yml) PR açıldığında, yeniden açıldığında, güncellendiğinde, incelemeye hazır olduğunda ve main dalına yazıldığında tetiklenir. Elle de başlatılabilir. PR birleşim sürümünü ve [koşu kaydını](https://github.com/rebirth-finance/finance/actions/workflows/verify.yml) kontrol et. Bekleyen izin, birleşme çakışması veya başlamayan koşu başarı sayılmaz. İş akışı dal koruması ayarlamaz ve birleştirme yapmaz.
+
+[tools/ci.py](../tools/ci.py) önce mevcut dizinleri kontrol eder. Üretilen sayfaları ve görselleri otomatik onaylamaz. Ortak testleri ve tüm ürün kataloglarında kurallara bağlanan testleri çalıştırır. Böylece ortak kaynakların etkilediği ürünler de kapsanır. Python betiği, Node test dosyası veya Bash betiği kullan. Başka bir dil için uygun çalıştırıcı ekle. Katalogla ilişkilendirilmeyen ürün testleri kendiliğinden keşfedilmez. Finance birleşik aktarımı ayrıca çalışır. Görseli bulunan ürünlerin her biri geçici dizinde yeniden üretilir. Fark varsa yerel görsel komutuyla incele. Başarısızlıkta sonraki adımlar çalışmamış olabilir.
+
+Yerel tekrar için Linux x86_64 üzerinde depodan şu komutları çalıştır. CI, Node 24 ve Debian trixie ile fontconfig, Liberation, Noto Core ve DejaVu Core kullanır. Aşağıdaki dizin örnektir. Betikleri çalıştırmadan önce kodu incele.
+
+```bash
+export LANG=C.UTF-8 LC_ALL=C.UTF-8
+export FONTCONFIG_FILE="$PWD/tools/ci-fonts.conf"
+bash tools/setup_render.sh /tmp/reference
+source /tmp/reference/env.sh
+python3 tools/ci.py
+git diff --exit-code HEAD
+git ls-files --others --exclude-standard
+```
+
+Son komut temiz kopyada boş dönmeli. Başarılı bir koşu yazılı iddiaların anlamını garanti etmez. Ürün sahibi kararı, ekran ve kalıcı kayıtla karşılaştırma ajana aittir.
+
 ## Yeni proje
 
 Ajan depoyu yerelde açar. Python 3.10+ yeterlidir. Aşağıdaki çağrı örnektir.

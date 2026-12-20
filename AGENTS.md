@@ -17,3 +17,6 @@ Kılavuz workspace/GUIDE.md. Anlamlı karar değişikliğini gerekçesiyle kayde
 10. İlk doğrulamadan önceki düzeltme turlarını da fix olarak kaydet. Yeni proje için workspace/GUIDE.md içindeki kod kökü, cihaz ve teslim kurallarını kullan.
 
 11. İlgili görevlerde [v1.3 deneylerini](docs/04_tek_promptla_x_yapma.md) uygula. İşlem sonucunu güncel durumdan ayır. Sürüm geçişinde eski veriyi aç, eksik geçmişi uydurma. Önceki bildirim yeni görseli doğrulamasın. Kuralı, testin ölçtüğü alanları ve açıklamaları birlikte denetle. Kanıtı aynı görevde bırak.
+
+12. Dosyayı yok saymadan önce sürümü, yolu ve tam kapsamı doğrula. Eksik erişimde “doğrulanamadı” yaz. Kendi koşunu, aynı sürüme ait bağlantılı kanıtı ve yazar beyanını ayrı tut. [Kanıt ilkesi](docs/02_cozum_nedir.md) ve [çalıştırma kılavuzu](workspace/GUIDE.md) geçerlidir.
+13. PR hedefini ve güncel kontrolleri doğrula. Pilotları arşivlerken sonucu, dalı ve commit'i kaydet. Yetki olmadan dal silme veya birleştirme yapma. [Birleştirme ve arşiv](docs/03_calisma_ortami_mimarisi.md)

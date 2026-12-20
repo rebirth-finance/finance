@@ -1,6 +1,6 @@
 # 03 · Çalışma ortamı mimarisi
 
-**Çalışma sürümü v1.3 · Referans v1.0 · 20 Aralık 2026**
+**Çalışma sürümü v1.4 · Referans v1.0 · 21 Aralık 2026**
 
 ## Ortak davranışın sınırı
 
@@ -51,6 +51,12 @@ Fark bulunursa önce aynı kapsam, sürüm ve ortamın karşılaştırıldığı
 | Ciddi zarar ihtimali veya yanlış dış yayın söz konusu | Etkilenen işlemi beklet, riski ve kanıt düzeyini hemen bildir. Bağımsız işleri sürdür. |
 | Doğrulanmış, yerel ve geri alınabilir teknik hata | Yetki içinde düzelt, tekrar sına ve teslimde özetle. |
 | Belirsizlik yalnız ürün tercihiyle giderilebilir | Seçenekleri sonuçlarıyla sor. Çözümsüz iddiayı yayımlama. |
+
+## Birleştirme ve arşiv
+
+Gerçek değişiklikte hedef dal ve kapsamı baştan belirle. İlgili kontrollerin güncel birleşim sonucunu, açık riskleri ve yetkiyi doğrula. Bağımlı PR’larda önce tabanı değerlendir, ardından üst dalı güncel hedefe karşı tekrar sına. Otomatik kontrol ürün kabulü veya birleştirme yetkisi vermez.
+
+Deney tamamlanınca sonuçları, kalıcı commit bağlantılarını ve açık sınırları kaydet. Pilot PR’larını bağımlı olandan başlayarak birleştirmeden kapat. Dalları sakla ve uzak uçları doğrula. Daha sonra kullanılacak parçayı ayrı bir görevde güncel ana dal üzerinde incele. [Pilot kayıtları](../workspace/STATUS.md)
 
 ## Paralel çalışma ve kesinti
 

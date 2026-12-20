@@ -1,6 +1,8 @@
 # 01 · Hangi problemi çözüyoruz?
 
-**Çalışma sürümü v1.3 · Referans v1.0 · 20 Aralık 2026**
+**Çalışma sürümü v1.4 · Referans v1.0 · 21 Aralık 2026**
+
+**21 Aralık 2026 · [v1.4](https://github.com/rebirth-finance/finance/issues/11)** · P02, P05, P07. Eksik dizin görünümü yüzünden mevcut kaynaklar yok sanıldı. Artık erişim sınırı, kanıtın kaynağı ve sürümü belirtilir. PR ve ana dal kontrolleri tekrar edilir. Pilotlar kararları ve kanıtlarıyla arşivlenir. İlk dokuz hedef korunur.
 
 **20 Aralık 2026 · [v1.3 değişiklik kaydı](https://github.com/rebirth-finance/finance/issues/8).** P03, P04 ve P07 kapsamında güncel kaydın önceki işlemin sonucu sayılabildiğini, eski veriyle hatanın geri döndüğünü gördük. P06 ve P07 kapsamında bir önceki başarı mesajı yanlış kareyi doğrulayabildi. [Kabul deneyleri](04_tek_promptla_x_yapma.md) bu üç riski kapsar. İlk dokuz hedef değişmedi.
 

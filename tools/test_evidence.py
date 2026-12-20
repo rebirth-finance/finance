@@ -30,15 +30,14 @@ with tempfile.TemporaryDirectory() as temp:
         data = json.loads(cat.read_bytes())
         if not data.get('example'):
             continue
-        for r in data['records']:
-            if 'rule_id' in r:
-                assert '*' not in r['areas']
         original=cat.read_bytes()
-        data['areas']['profile']='Profil'
+        data['areas']['audit-extra']='Deneme'
         cat.write_text(json.dumps(data))
         run('build')
-        card=(cat.parent/'areas/profile.md').read_text()
-        assert not any(r['rule_id'] in card for r in data['records'] if 'rule_id' in r)
+        card=(cat.parent/'areas/audit-extra.md').read_text()
+        for r in data['records']:
+            if 'rule_id' in r:
+                assert (r['rule_id']+' · ' in card)==(r['areas']==['*'])
         cat.write_bytes(original)
         run('build')
         orphan = cat.parent/'invariants/INV-099.md'

@@ -21,3 +21,5 @@ W01 · 20 Aralık 2026 · P05. İlk pilotta ürün ağacı kayboldu. Ürün ve d
 W02 · 20 Aralık 2026 · P03, P05, P07, P08. Önceki denetimde yanlış görsel, ilgisiz alan ve eksik kayıt kaçtı. Kaynak incelemesi ve örneksiz başlangıç deneyi eklendi. İlk kabul ölçütleri korunuyor.
 
 [PR #1](https://github.com/rebirth-finance/finance/pull/1) eski kök yerleşimine ait. cbb5294 ile 79d3ad5 karşılaştırmasında 24 dosyanın 22’si taşındığı yerde birebir aynı. README artık DEMO olarak yer alıyor ve PILOT sonraki deneyleri içeriyor. Eski dalı güncel iş kuyruğu olarak kullanma. PR açık, bu çalışma eski dalı birleştirmedi.
+
+W03 · 20 Aralık 2026 · P01, P04–P09. [Randevu deneyi](https://github.com/rebirth-finance/finance/issues/4) ayrı dallarda. [Oluşturma](https://github.com/rebirth-finance/finance/pull/5#issuecomment-7888895551) ve [değiştirme](https://github.com/rebirth-finance/finance/pull/6#issuecomment-7888896756) incelemeleri yazma sonucunun yanlış bildirilmesini gösterdi. Ürün teslimleri için düzeltme ve yeni doğrulama bekleniyor. [Ortak araçların v1.2 görevi](https://github.com/rebirth-finance/finance/issues/7) bu iki PR'ı birleştirmez.

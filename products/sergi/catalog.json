@@ -143,5 +143,17 @@
         "products/sergi/business-rules/RULE-SEC-001.md"
       ]
     }
-  ]
+  ],
+  "capture": {
+    "scripts": [
+      "tests/test_guide.py"
+    ],
+    "mode": "inplace"
+  },
+  "devices": {
+    "guide": [
+      "mobile",
+      "desktop"
+    ]
+  }
 }

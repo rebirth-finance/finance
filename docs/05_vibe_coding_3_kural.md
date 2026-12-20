@@ -1,6 +1,12 @@
 # 05 · Vibe coding hızını koruyan üç kural
 
-**Çalışma sürümü v1.1 · Referans v1.0 · 19 Aralık 2026 · Sonuç formu boş**
+**Çalışma sürümü v1.2 · Referans v1.0 · 20 Aralık 2026 · Sonuç formu boş**
+
+## Düzeltme sayımının ortak tanımı
+
+İlk doğrulanmış kullanılabilir çıktıdan önceki her başarısız denetimden sonra yapılan düzeltme turunu da gerçekleştiği anda fix olarak kaydet. Aynı sebeple aynı turda değişen çok sayıda dosya tek düzeltmedir. Kodu, testi veya ortamı düzelttiğini notta belirt. Kodu değiştirmeden aynı deneyi yeniden çalıştırmak yeni düzeltme sayılmaz.
+
+first, görevde istenen çekirdek sonucun kabul örneğiyle ilk doğrulandığı andır. PR'ın açılışı ve nihai kabul ayrı olaylardır. Araç first öncesini ve sonrasını ayrı sayar. Eksik veya geriye dönük kaydı karşılaştırmadan çıkar. Yeni istekler düzeltme değildir. Kabulden sonra bulunan hatayı escaped ile ayrıca kaydet. [Araç ve deney koşulları](../workspace/GUIDE.md).
 
 ## 1. Ürün sahibine koordinasyon işi bırakma
 

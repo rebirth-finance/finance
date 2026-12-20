@@ -1,6 +1,10 @@
 # 03 · Çalışma ortamı mimarisi
 
-**Çalışma sürümü v1.1 · Referans v1.0 · 19 Aralık 2026**
+**Çalışma sürümü v1.2 · Referans v1.0 · 20 Aralık 2026**
+
+## Ortak davranışın sınırı
+
+[Örtük gereksinimleri](02_cozum_nedir.md) görevdeki gerçek tüketicilere uygula. Değişmez aynı kaynağa yazan bütün istemcileri kapsar. Kararın verildiği katmanda eşzamanlılık ve tekrarlı isteği, ekranda ise kullanıcının gördüğü sonucu sına. Kalıcı kaydın değişip değişmediğini bağımsız oku. Yetkili kayıt, istemcideki eski kopya ve ekrandaki bildirim farklı olabilir. [Kod, kanıt ve kurulum yolları](../workspace/GUIDE.md) çalışma alanında tanımlıdır.
 
 Yeni bir oturumun ilk sorusu “Bu işin doğru kaynağı nerede?” olmalı. Başlangıç belgesi bu soruyu cevaplar. Ajanın bütün geçmişi yüklemesi gerekmez.
 

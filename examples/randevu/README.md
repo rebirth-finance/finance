@@ -21,6 +21,7 @@ Hepsi geri alınabilir, ürün sahibi değiştirebilir.
 - D05 · 20 Aralık 2026 · **Veri depo dışında.** Varsayılan veri dosyası geçici dizindedir ve sentetik üç randevuyla başlar. Testler her çalıştırmada yeni bir geçici dosya kullanır.
 - D06 · 20 Aralık 2026 · T02 · **Değişiklikte yalnız tarih ve saat.** Personel veya hizmet değişikliği farklı bir iş akışıdır (süre ve uygunluk değişir), kapsam dışı. Randevunun kendi eski aralığı çakışma sayılmaz.
 - D07 · 20 Aralık 2026 · T02 · **Bayat ekran reddi.** İstemci, düzenlemeye başladığında gördüğü tarih ve saati gönderir. Kayıt bu arada başka bir cihazda değiştiyse sunucu `stale` ile reddeder. Böylece eski ekrandan yapılan değişiklik yeni değişikliği sessizce ezmez. Ret sonrası panel güncel değeri gösterir ve kullanıcının seçimini korur.
+- D08 · 20 Aralık 2026 · v1.2 · **İstek kimliği ve belirsiz sonuç** ([RULE-APT-003](../../products/randevu/business-rules/RULE-APT-003.md)). Yazma sonucu ile sonraki liste yenilemesi ayrı değerlendirilir. Yanıt kaybolursa istemci kesin ret göstermez, kaydı istek kimliğiyle salt okunur doğrular ve aynı işlemi kendiliğinden tekrar göndermez. Sunucu aynı kimliği ikinci kez uygulamaz. İstek kimliği `getRandomValues` ile üretilir, çünkü telefon yerel ağ adresinden açıldığında `randomUUID` bulunmayabilir. Bekleyen isteğin kimliği yalnız sayfa açıkken tutulur; sayfa yenilenirse kullanıcı programı kontrol etmelidir. Değiştirme (T02) aynı kuralı kullanır.
 
 ## Çalıştırma
 
@@ -39,8 +40,17 @@ Kökten `python3 examples/randevu/tests/test_randevu.py` çalıştır. Gereken o
 - **Sunucu:** çakışma 409, geçersiz girdi 422. Ret sonrası veri dosyası bayt bayt aynı kalır. Aynı boş aralığa gelen 12 eşzamanlı istekte yalnız biri kabul edilir.
 - **Değiştirme (T02):** kural ve 8 geçersiz girdi, 4 bozuk değiştirme sürümü (kendini çakışma sayan, önce yazıp sonra denetleyen, denetimsiz, bayat ekranı yok sayan). Sunucuda 5 ret türünün her birinde veri dosyası bayt bayt aynı kalır. Eşzamanlı 6 oluşturma ve 6 taşıma aynı aralığa yarışır, yalnız biri kabul edilir.
 - **Tarayıcı:** 390 ve 1366 px iki ayrı bağlam aynı sunucuyu kullanır. Telefonda oluşturulan randevuyla çakışan masaüstü isteği reddedilir ve tersi de sınanır. Bitişik saat ve farklı personel kabul edilir. Yerleşim kontrol edilir ve 3 arayüz negatif kontrolü vardır. T02'de telefonda taşıma yapılır. Masaüstünde bayat ve çakışan değişiklik reddedilir; bu sırada randevu yerinde kalır, dosya aynı kalır ve seçim korunur. Başka güne taşıma, vazgeçme ve 1 negatif kontrol de sınanır.
+- **Belirsiz yazma (v1.2):** Oluşturma ve değiştirme ayrı ayrı, 390 ve 1366 px'te sınanır.
+  - Yazma başarılı, liste yenilemesi kesik.
+  - Sunucu yazdıktan sonra yanıt kayıp.
+  - Yanıt kayıp ve doğrulama kesik; aynı bilgilerle yeniden gönderim.
+  - İstek sunucuya ulaşmamış.
+  - Kesin çakışma ve kesik yenileme.
+  - Her birinde ekran mesajı, kalıcı kayıt ve POST sayısı birlikte doğrulanır.
+  - Değiştirmede ayrıca bayat ekran reddi sınanır. Başarılı taşımada yeni saat yanıttan gösterilir; belirsiz durumda "eski saatte kaldı" denmez.
+  - Sunucuda aynı kimliğin ikinci kez uygulanmadığı da sınanır: oluşturmada 10 eşzamanlı tekrar; değiştirmede `from` bayat görünse de tekrarın ilk sonucu döndürmesi.
 
-Aday görüntüler için `--capture /tmp/yeni-dizin` kullan. Dizin depo dışında ve yeni olmalı. `tools/visuals.py` bu ürünü desteklemiyor.
+Aday görüntüler için ürün kökünden `python3 tests/test_randevu.py --capture /tmp/yeni-dizin` kullan veya kökten `python3 tools/visuals.py randevu /tmp/yeni-aday` çalıştır. Dizin depo dışında ve yeni olmalı.
 
 ## Görseller
 

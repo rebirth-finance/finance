@@ -15,7 +15,7 @@ Henüz kayıt yok.
 
 | Proje ve alan | Kaynak |
 | --- | --- |
-| [Kuaför Nil · Randevu](../../products/randevu/README.md) / [Randevu oluşturma](../../products/randevu/areas/booking.md) · [Çakışma denetimi · Ekransız](../../products/randevu/areas/conflict.md) · [Randevu değiştirme](../../products/randevu/areas/reschedule.md) | [Kapsam, kararlar D01–D07, çalıştırma ve doğrulama](../../examples/randevu/README.md) |
+| [Kuaför Nil · Randevu](../../products/randevu/README.md) / [Randevu oluşturma](../../products/randevu/areas/booking.md) · [Çakışma denetimi · Ekransız](../../products/randevu/areas/conflict.md) · [Randevu değiştirme](../../products/randevu/areas/reschedule.md) | [Kapsam, kararlar D01–D08, çalıştırma ve doğrulama](../../examples/randevu/README.md) |
 | [Kuaför Nil · Randevu](../../products/randevu/README.md) / [Randevu oluşturma](../../products/randevu/areas/booking.md) · [Randevu değiştirme](../../products/randevu/areas/reschedule.md) | [Randevu ekranı · oluşturma ve değiştirme · masaüstü ve telefon](../../examples/randevu/index.html) |
 | [Kuaför Nil · Randevu](../../products/randevu/README.md) / [Randevu oluşturma](../../products/randevu/areas/booking.md) · [Randevu değiştirme](../../products/randevu/areas/reschedule.md) · [Çakışma denetimi · Ekransız](../../products/randevu/areas/conflict.md) | [Yerel sunucu ve tek kilitli kayıt](../../examples/randevu/server.py) |
 | [Kuaför Nil · Randevu](../../products/randevu/README.md) / [Çakışma denetimi · Ekransız](../../products/randevu/areas/conflict.md) · [Randevu değiştirme](../../products/randevu/areas/reschedule.md) | [Çakışma ve değiştirme kuralı, girdi doğrulama](../../examples/randevu/schedule.py) |
@@ -28,4 +28,4 @@ Henüz kayıt yok.
 | [Biçimler · Sergi rehberi](../../products/sergi/README.md) / [Seçki sınırı · Ekransız](../../products/sergi/areas/capacity.md) | [Grup ve gün hesabı](../../examples/sergi/policy.js) |
 
 
-Görünüm sürümü · ade98d27ecaa
+Görünüm sürümü · e809ede0e748

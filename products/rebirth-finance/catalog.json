@@ -393,5 +393,26 @@
         ]
       }
     }
-  ]
+  ],
+  "capture": {
+    "scripts": [
+      "tests/check.py",
+      "tests/ozet.py"
+    ],
+    "mode": "inplace"
+  },
+  "devices": {
+    "wallet": [
+      "mobile",
+      "desktop"
+    ],
+    "qr": [
+      "mobile",
+      "desktop"
+    ],
+    "summary": [
+      "mobile",
+      "desktop"
+    ]
+  }
 }

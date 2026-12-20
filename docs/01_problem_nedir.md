@@ -1,6 +1,8 @@
 # 01 · Hangi problemi çözüyoruz?
 
-**Çalışma sürümü v1.1 · Referans v1.0 · 19 Aralık 2026 · Uygulama öncesi**
+**Çalışma sürümü v1.2 · Referans v1.0 · 20 Aralık 2026**
+
+**20 Aralık 2026 · v1.2 değişiklik kaydı.** P01 ve P04 için aynı kaynağa yazan cihazları, eski veriyi ve sonucu belirsiz yazmayı görevden çıkarma sorumluluğu eklendi. P05–P07 için taslak ile çalışan teslimin kanıtları ayrıldı. P08 ve P09 için inceleme ortamı ve ölçüm tanımı netleştirildi. İlk dokuz kabul koşulu ve [v1.0](v1.0/01_problem_nedir.md) korunur.
 
 Bir ürün sahibi bir cümleyle iş istediğinde, yetkili bir ajan mevcut çalışmayı bulabilmeli, eksikleri kendisi fark edebilmeli, işi tamamlayabilmeli ve sonraki ajana kullanılabilir bir sonuç bırakabilmeli. Ürün sahibi aynı kararı tekrar anlatıyor, modeller arasında mesaj taşıyor veya eksik ekran görüntülerini tek tek hatırlatıyorsa hedefe ulaşamadık.
 

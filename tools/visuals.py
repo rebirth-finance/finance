@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -59,12 +60,69 @@ def compare(old, new, diff=None):
         return 'changed_pixels=' + str(mask.width * mask.height - mask.histogram()[0])
 
 
+def source(pid, data):
+    path=Path(data.get('code_root',('examples/' if data.get('example') else 'apps/')+pid))
+    if path.is_absolute() or not (ROOT/path).resolve().is_relative_to(ROOT) or not (ROOT/path).is_dir() or (ROOT/path).resolve()==ROOT:
+        raise SystemExit('Geçersiz ürün kökü: '+str(path))
+    return path
+
+
+def capture(copy, original, data, pid, tmp):
+    config=data.get('capture',{})
+    jobs=config.get('scripts',['tests/test_'+pid.replace('-','_')+'.py'])
+    mode=config.get('mode','directory')
+    if not jobs or mode not in {'directory','inplace'}:
+        raise SystemExit('Geçersiz capture kaydı')
+    images={}
+    for r in data['records']:
+        if 'asset' not in r:
+            continue
+        path=(ROOT/r['path']).resolve().relative_to(original.resolve())
+        filename=r.get('capture_name',r['device']+'-'+path.name)
+        if filename in images or Path(filename).name!=filename:
+            raise SystemExit('Benzersiz capture_name gerekli: '+filename)
+        images[filename]=path
+    if mode=='inplace':
+        for image in copy.rglob('*.png'):
+            image.unlink()
+    for index,job in enumerate(jobs):
+        script=(copy/job).resolve()
+        if not script.is_relative_to(copy) or script.suffix!='.py' or not script.is_file():
+            raise SystemExit('Üretim testi bulunamadı: '+job)
+        folder=tmp/('shots-'+str(index))
+        cmd=[sys.executable,str(script),'--capture']
+        if mode=='directory':
+            cmd.append(str(folder))
+        subprocess.run(cmd,cwd=copy,check=True)
+        if mode=='directory':
+            if not folder.is_dir() or not any(folder.rglob('*.png')):
+                raise SystemExit('Üretim işi PNG üretmedi: '+job)
+            for shot in folder.rglob('*.png'):
+                target=copy/images.get(shot.name,Path('visuals')/shot.relative_to(folder))
+                target.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(shot,target)
+                images.pop(shot.name,None)
+    if mode=='directory' and images:
+        raise SystemExit('Üretilmeyen sahneler: '+', '.join(images))
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('product', choices=['sergi','rebirth-finance'])
-    parser.add_argument('output',type=Path)
+    parser.add_argument('product',nargs='?')
+    parser.add_argument('output',type=Path,nargs='?')
     parser.add_argument('--diagnose',action='store_true')
+    parser.add_argument('--profile',action='store_true')
     args = parser.parse_args()
+    if args.profile:
+        env=environment()
+        print(json.dumps(env,indent=2))
+        if env!=json.loads(PROFILE.read_text()):
+            parser.error('Referans profil ile uyuşmuyor')
+        return
+    if not args.output or not re.fullmatch('[a-z0-9]+(-[a-z0-9]+)*',args.product or ''):
+        parser.error('Ürün kimliği ve yeni çıktı dizini gerekli.')
+    data=json.loads((ROOT/'products'/args.product/'catalog.json').read_text())
+    original=ROOT/source(args.product,data)
     out=args.output.resolve()
     if out.is_relative_to(ROOT):
         parser.error('Depo dışında yeni bir çıktı dizini kullan.')
@@ -74,28 +132,11 @@ def main():
     if not matches and not args.diagnose:
         parser.error('Üretim profili farklı. Yalnız teşhis için --diagnose kullan.')
     out.mkdir(parents=True,exist_ok=False)
-    original=ROOT/'examples'/args.product
-    jobs=['test_guide'] if args.product=='sergi' else ['check','ozet']
     results={}
     with tempfile.TemporaryDirectory() as tmp:
-        copy=Path(tmp)/args.product
+        copy=Path(tmp)/'repo'/original.relative_to(ROOT)
         shutil.copytree(original,copy)
-        for job in jobs:
-            # Never compare an unmodified copy if a capture is accidentally skipped.
-            if job=='test_guide':
-                for img in copy.glob('*.png'):
-                    img.unlink()
-            elif job=='check':
-                for img in (copy/'visuals').rglob('*.png'):
-                    if 'summary' not in img.parts:
-                        img.unlink()
-            else:
-                for img in (copy/'visuals').rglob('*.png'):
-                    if 'summary' in img.parts:
-                        img.unlink()
-            subprocess.run([sys.executable,'tests/'+job+'.py','--capture'],cwd=copy,check=True)
-        if args.product=='sergi':
-            subprocess.run([sys.executable,'tests/test_guide.py'],cwd=copy,check=True)
+        capture(copy,original,data,args.product,Path(tmp))
         names={p.relative_to(d) for d in [copy,original] for p in d.rglob('*.png')}
         if not names:
             raise SystemExit('Görsel yok')

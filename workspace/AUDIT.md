@@ -1,3 +1,45 @@
+# Dördüncü denetim · Çalışma standardı v1.2
+
+20 Aralık 2026 · [Görev ve başlangıç](https://github.com/rebirth-finance/finance/issues/7) · [Denetlenen teslim](https://github.com/rebirth-finance/finance/commit/45b9b3508c2021bd29aa33a080222327359baf2a) · [Randevu deney kaydı](https://github.com/rebirth-finance/finance/issues/4#issuecomment-7888052826)
+
+**Karar** · Ortak çalışma düzenini kullanmaya devam et. [Oluşturma](https://github.com/rebirth-finance/finance/pull/5#issuecomment-7888895551) ve [değiştirme](https://github.com/rebirth-finance/finance/pull/6#issuecomment-7888896756) için teknik kabul bekliyor. Yazma gerçekleştiği halde liste yenileme hatası kullanıcıya işlemin kesinlikle başarısız olduğu şeklinde bildiriliyor. Sorun, doğrulama sonuçlarına ortalama puan verilerek kapatılamaz.
+
+## İlk beş belgeyle karşılaştırma
+
+19 Aralık v1.0 paketinin beş dosyasıyla depo arşivi birebir eşleşti. Yayımlanan ağaç 666bb59da4d2ee23d5b707b4555ab1a09b4f0009. Temiz kopya, Python, Playwright 1.62.0 ve Chromium 149.0.7827.0 kullanıldı. Bu rapor sonradan eklenmiştir.
+
+| Kaynak | Gözlem |
+|---|---|
+| [01 · Problem](../docs/v1.0/01_problem_nedir.md) | İlk dokuz kabul koşulu aynı. Ajanlar arası düzeltme talebi iki PR'a doğrudan bırakıldı. |
+| [02 · Çözüm](../docs/v1.0/02_cozum_nedir.md) | [Güncel ilke](../docs/02_cozum_nedir.md) aynı yetkili kaynağı, eski kaydı, yanıt kaybını ve tekrarları ürün sahibine hatırlatmadan araştırmayı ajana veriyor. |
+| [03 · Mimari](../docs/v1.0/03_calisma_ortami_mimarisi.md) | apps ve examples ayrıldı. Kapsam testi proje geneli ve sınırlı kuralları ayırdı. Kayıtlı içerik değişmedikçe sayfalar yeniden yazılmadı. Gerekli dizin değişiklikleri Git'te kalır. |
+| [04 · Tek görev](../docs/v1.0/04_tek_promptla_x_yapma.md) | [Kabul örneği](../docs/04_tek_promptla_x_yapma.md) başarısı bilinen yazmayı, kesin reddi ve yanıtı kaybolmuş işlemi ayrı sınar. PR uygulaması ve tekrar testi açık. |
+| [05 · Sonuç](../docs/v1.0/05_vibe_coding_3_kural.md) | İlk sonuç öncesi 2, sonrası 1 düzeltmeli ölçüm deneyi geçti. Önceki model kayıtları geriye dönük eşitlenmedi. |
+
+## P01–P09
+
+| Hedef | Hüküm | Kanıt ve sınır |
+|---|---|---|
+| P01 · Özerklik | Bu görevde karşılandı | Teknik tarif ve elle mesaj taşıma istenmedi. D01 prototip kararı için ek onay gerekmedi. Claude'un yorumları uygulaması bekleniyor. |
+| P02 · Devamlılık | Pilotta karşılandı | Geçmiş devir kaydı ve sabit sürüm yöntemi korundu. Bu denetim geçmişi gören bir oturumda yürütüldü. |
+| P03 · Karar doğruluğu | Denenen kapsamda karşılandı | Sergi kuralı iki cihazda toplam 38 ekran senaryosu ve 58 doğrudan doğrulamadan geçti. Kapsamı ve tarihi değişen kararı üretimde sınamadık. |
+| P04 · Paralellik | Birleşik pilotta karşılandı | Finance 16/16 geçiş. Randevu kopyalarında 12 eşzamanlı istekte tek kabul ve T02'de taşıma ile oluşturma birlikte sınandı. Bağlantı kesintisinde yanlış bildirim ayrıca açık. |
+| P05 · Keşif | Örneklerde karşılandı | Ürün, disiplin, ekransız kaynak, genel kural, alan filtresi ve ters sorgu geçti. Randevu PR'ları ana dalda ürün olarak sunulmuyor. |
+| P06 · Görsel hafıza | Kısmen karşılandı | Önceki iç katalog bulundu. Yeni ürün üretimi çalıştı. Randevunun farklı profilden gelen adayları inceleme bekliyor. Önceki Sonnet tesliminde görüntü yoktu. |
+| P07 · Güncellik | Denenen kapsamda karşılandı | Yanlış görsel, eski kaynak, eksik kural ve eksik kanıt denemeleri geçti. Görsel farkı otomatik onaylanmadı. Serbest metin anlamını ajan değerlendirmeli. |
+| P08 · Taşınabilirlik | Kısmen karşılandı | Sektör değişimi ve temiz paket çalıştı. Çevrimdışı komutun seçenekleri ve uygun olmayan paketin reddi sınandı. Docker bulunmadığı için araç durdu. Yalıtılmış ikinci model deneyi yapılmadı. |
+| P09 · Hız ve kalite | Kısmen karşılandı | İlk sonuç öncesi ve sonrası ayrı hesaplanıyor. #4'te farklı kapsam ve gecikmeli kayıt var. Bu tur için de tam ilk sonuç ölçümü yok. Eşdeğer iki teslim ve kabul sonrası gözlem olmadan hız kazanımı bilinmiyor. |
+
+## Tekrar denetimin kanıtı
+
+- Ana dalda 25 görünüm ve 1.281 yerel başvuru denetlendi. 128 dosyanın ad, boyut ve değişiklik zamanı varsayılan testler sonunda aynı kaldı. [Çalıştırma rehberi](GUIDE.md) ve [kaynak kayıtları](RECORDS.md) geçerli.
+- Kurulum betiği bu Linux ortamında var olan Python paketleriyle yeni bir Chromium kurulumu oluşturdu. Profil eşleşti. Finance için 36 ve sergi için 2 görsel karşılaştırması geçti.
+- İki geçici kopyaya yalnız ilgili randevu kaynakları ve katalogları eklendi. 8e5a29d ile 28 görünüm ve 1.485 başvuru, bab11a7 ile 29 görünüm ve 1.579 başvuru doğrulandı. İki kopyanın da çalışma ortamı testleri ve mevcut randevu testleri geçti. Randevu kodu ve dalları değiştirilmedi.
+- Randevu çekimi önceki Chrome 158 kayıtlarına karşı dört ve yedi aday üretti. Masaüstünde piksel, mobilde boyut farkları görüldü. Adaylar otomatik kabul edilmedi. Önceki dosyaların yanlış veya eski olduğu yalnız piksel farkıyla kanıtlanamaz.
+- Sonraki kabulde başarılı yazma sonrası okuma hatasını ve yazma yanıtının kaybını ayrı göster. Kalıcı veriyi kullanıcı mesajıyla birlikte incele. Her iki PR'da tekrar yazma olmadığını doğrula. P08 için izole yeni oturum, P09 için aynı kabul koşullarına sahip ölçümler gerekli.
+
+---
+
 # Çalışma ortamı · Üçüncü denetim
 
 20 Aralık 2026 · [Görev ve başlangıç](https://github.com/rebirth-finance/finance/issues/3) · [Denetlenen teslim](https://github.com/rebirth-finance/finance/commit/5af187fbdc8a81c1b8dd6b44758c1825901b0062) · [Önceki model deneyi](https://github.com/rebirth-finance/finance/issues/2#issuecomment-7885889367)

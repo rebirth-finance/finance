@@ -1,6 +1,14 @@
 # 02 · Çözüm ve sınırları
 
-**Çalışma sürümü v1.1 · Referans v1.0 · 19 Aralık 2026**
+**Çalışma sürümü v1.2 · Referans v1.0 · 20 Aralık 2026**
+
+## Ajanın keşfetmesi gereken koşullar
+
+Ürün sahibi sonucu tarif ettiğinde ajan, bu sonucu bozabilecek koşulları kendisi araştırır. Aynı veriye kimler hangi cihazlardan erişiyor? İki kullanıcı aynı anda yazarsa hangi kaynak karar veriyor? Eski bir ekrandan gönderilen değişiklik, tekrar deneme ya da kesilen bağlantı kullanıcıya ve kalıcı kayda ne yapıyor?
+
+İlgili olanları mevcut ürün kararlarına bağla. Uygulanabilir teknik çözümü seç ve gerekçesini kaydet. Örneğin aynı personelin iki kez ayrılmasını engellemek için bütün cihazların aynı yetkili kayıt üzerinden çakışma denetimi yapması gerekir. Bunun için ürün sahibinden altyapı seçmesini isteme. Ticari sonuç değişiyorsa veya yetkin yetmiyorsa o kararı açık bırak.
+
+**Bir işlemin sonucunun doğrulanamaması, işlemin başarısız olduğu anlamına gelmez.** Yazma yanıtını sonraki liste yenilemesinden ayrı değerlendir. Kesin başarıyı koru, kesin reddin gerekçesini göster. Yanıt kaybolduğunda belirsizliği açıkla, kayıt durumunu doğrula ve aynı işlemi körlemesine tekrarlama.
 
 Her ürün, yeni bir ajanın çalışmaya başlayabileceği kadar açık kaynaklar ve yaptığı işi sınayabileceği örnekler taşır. Projenin içine giren ajan, önceki sohbetleri aramadan kullanıcıya ne sunulduğunu, hangi kararların geçerli olduğunu ve sıradaki işi bulur.
 

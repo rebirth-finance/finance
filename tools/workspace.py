@@ -5,7 +5,7 @@ import json, re, sys, os
 from hashlib import sha256
 sys.dont_write_bytecode = True
 from impact import impact, inherited_areas
-from evidence import verify_media, check_rules
+from evidence import verify_media, check_rules, delivery_requirements
 problems = []
 review = {}
 
@@ -106,6 +106,7 @@ def read_catalog(file):
     for k,r in ids.items():
         require(set(r['sources'])<=ids.keys() and k not in r['sources'],k)
     check_rules(file.parent,records)
+    delivery_requirements(data,pid)
     problems.extend(verify_media(file.parent,ids,data.get('stale',[]),review.get(pid,[])))
     for r in records:
         for key in r.get('uses',[]):
@@ -228,17 +229,31 @@ if __name__=='__main__':
         require(path.is_file(),pid)
         print(json.dumps(impact(pid,read_catalog(path)[1],sys.argv[3]),ensure_ascii=False,indent=2))
         sys.exit(1 if problems else 0)
-    if len(sys.argv)==4 and sys.argv[1]=='new':
+    if len(sys.argv) in (4,5) and sys.argv[1]=='new':
+        if len(sys.argv)==5 and sys.argv[4]!='--example':
+            sys.exit('Yalnız --example seçeneği destekleniyor')
         path=Path('products')/slug(sys.argv[2])
-        path.mkdir(exist_ok=False)
+        path.mkdir(parents=True,exist_ok=False)
         data=dict(name=sys.argv[3],stage='Taslak',purpose='Amaç henüz kaydedilmedi.',areas={'general':'Genel'},records=[])
+        data['example']=len(sys.argv)==5
+        data['code_root']=('examples/' if data['example'] else 'apps/')+path.name
+        brief=path/'START.md'
+        brief.write_text('# '+data['name']+' · Başlangıç\n\n'
+            'Taslak · [Kaynak soruları](../../docs/_template/README.md)\n\n'
+            '- Kullanıcı, ihtiyaç ve gözlenebilir sonuç henüz kaydedilmedi.\n'
+            '- Ortak veri, eşzamanlı işlem ve belirsiz sonucu incele.\n'
+            '- Kural · RULE-… · koşul, sonuç, istisna ve kapsam.\n'
+            '- Test · başlangıç verisi, eylem, beklenen sonuç, ret sonrası kayıt ve kanıt.\n'
+            '- Kod kökü · `'+data['code_root']+'`\n'
+            '- Teslimde bu taslağı gerçek kaynaklara bağla veya kaldır.\n',encoding='utf8')
+        data['records'].append(dict(title='Başlangıç ve kapsam',path=str(brief),areas=['*'],disciplines=['product']))
         (path/'catalog.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
     elif len(sys.argv)>=4 and sys.argv[1]=='review':
         pid=slug(sys.argv[2])
         require((Path('products')/pid/'catalog.json').is_file(),pid)
         review[pid]=sys.argv[3:]
     elif sys.argv[1:] not in [['check'],['build']]:
-        sys.exit('workspace.py build | check | impact proje ID | review kimlik ID... | new kimlik "Proje adı"')
+        sys.exit('workspace.py build | check | impact proje ID | review kimlik ID... | new kimlik "Proje adı" [--example]')
     Path('products').mkdir(exist_ok=True)
     for folder in Path('products').iterdir():
         if folder.is_dir() and any((folder/sub).is_dir() for sub in ('business-rules','invariants')):
@@ -252,5 +267,6 @@ if __name__=='__main__':
             path=Path(name)
             path.parent.mkdir(parents=True,exist_ok=True)
             require(not path.exists() or path.read_text(encoding='utf8').startswith(marker),'Elle yazılmış dosya: '+name)
-            path.write_text(s,encoding='utf8')
+            if not path.exists() or path.read_text(encoding='utf8')!=s:
+                path.write_text(s,encoding='utf8')
     check()

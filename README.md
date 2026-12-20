@@ -2,6 +2,14 @@
 
 [Prototipi aç](index.html). İndirdiğin klasörde index.html dosyasını tarayıcıda açman yeterli. İşlem durumunu değiştir, sonra Cüzdan ve QR ödeme arasında geç. Sayfa yenilenince örnek sıfırlanır. Tüm veriler kurgusaldır. Sunucu, ödeme veya gerçek QR kodu yoktur.
 
+## P04 · İşlem özeti
+
+Yerel index.html adresinin sonuna `?p04=1` ekle. Cüzdan veya QR ödeme seç, durumu değiştir ve “İşlem özetini aç” bağlantısını izle. Bu yalnızca sentetik verili bir prototiptir. Durum URL üzerinden değiştirilebilir ve ödeme kanıtı olarak kullanılamaz.
+
+[Birleşik sonuçlar](PILOT.md) · [Özet görselleri](visuals/summary.json) · [Deney görevi](P04.md)
+
+Test sırası: `python tests/check.py`, `python tests/ozet.py`, `python tests/p04.py --combined`.
+
 ## Yeni oturum
 
 - [Çalışma standardı](docs/03_calisma_ortami_mimarisi.md) ve [başlangıç hedefleri](docs/01_problem_nedir.md)

@@ -1,0 +1,23 @@
+<!-- workspace.py generated -->
+# Kararlar
+
+[Başlangıç](../../README.md) · [Ürünler](../../products/README.md) · [Disiplinler](../README.md) · [Durum](../../workspace/STATUS.md) · [Kılavuz](../../workspace/GUIDE.md)
+
+Kapsam, yürürlük, gerekçe, istisna ve yerine geçtiği kararı birlikte oku.
+
+[Kayıt ve kabul ölçütleri](../../workspace/RECORDS.md)
+
+[Çalışma ortamı · Karar, deneyler ve açık işler](../../workspace/STATUS.md)
+
+## Projeler
+
+Henüz kayıt yok.
+
+## Örnekler
+
+| Proje ve alan | Kaynak |
+| --- | --- |
+| [Rebirth Finance](../../products/rebirth-finance/README.md) / [Cüzdan](../../products/rebirth-finance/areas/wallet.md) · [QR ödeme](../../products/rebirth-finance/areas/qr.md) · [İşlem özeti](../../products/rebirth-finance/areas/summary.md) | [Pilot kararları, deneme sonuçları ve sınırlar](../../examples/rebirth-finance/PILOT.md) |
+| [Rebirth Finance](../../products/rebirth-finance/README.md) / [Cüzdan](../../products/rebirth-finance/areas/wallet.md) · [QR ödeme](../../products/rebirth-finance/areas/qr.md) · [İşlem özeti](../../products/rebirth-finance/areas/summary.md) | [Durum kuralı ve bağımlılıklar](../../examples/rebirth-finance/capabilities/transfer-status/README.md) |
+| [Rebirth Finance](../../products/rebirth-finance/README.md) / [İşlem özeti](../../products/rebirth-finance/areas/summary.md) | [Özet bağlantısının sözleşmesi](../../examples/rebirth-finance/P04.md) |
+

@@ -1,0 +1,265 @@
+{
+  "name": "Rebirth Finance",
+  "stage": "Dahili prototip",
+  "example": true,
+  "purpose": "Ortak bir işlem durumunun iki görünümde ve özette nasıl gösterildiğini sınayan sentetik örnek. Harici kullanıma açık değildir.",
+  "areas": {
+    "wallet": "Cüzdan",
+    "qr": "QR ödeme",
+    "summary": "İşlem özeti"
+  },
+  "records": [
+    {
+      "title": "Cüzdan · Kapsam ve sahneler",
+      "path": "examples/rebirth-finance/products/wallet/README.md",
+      "disciplines": [
+        "product",
+        "design"
+      ],
+      "areas": [
+        "wallet"
+      ]
+    },
+    {
+      "title": "QR ödeme · Kapsam ve sahneler",
+      "path": "examples/rebirth-finance/products/qr-payment/README.md",
+      "disciplines": [
+        "product",
+        "design"
+      ],
+      "areas": [
+        "qr"
+      ]
+    },
+    {
+      "title": "İşlem özeti · Kapsam ve sahneler",
+      "path": "examples/rebirth-finance/products/transaction-summary/README.md",
+      "disciplines": [
+        "product",
+        "design"
+      ],
+      "areas": [
+        "summary"
+      ]
+    },
+    {
+      "title": "Ürün fikirleri · Onaylanmış plan yok",
+      "path": "examples/rebirth-finance/products/candidates.md",
+      "disciplines": [
+        "product",
+        "roadmap"
+      ],
+      "areas": [
+        "*"
+      ]
+    },
+    {
+      "title": "P05 · Ürün keşfi deneyi, dış pazar araştırması yok",
+      "path": "examples/rebirth-finance/P05.md",
+      "disciplines": [
+        "research"
+      ],
+      "areas": [
+        "*"
+      ]
+    },
+    {
+      "title": "Pilot kararları, deneme sonuçları ve sınırlar",
+      "path": "examples/rebirth-finance/PILOT.md",
+      "disciplines": [
+        "decisions",
+        "quality",
+        "status",
+        "research"
+      ],
+      "areas": [
+        "*"
+      ]
+    },
+    {
+      "title": "Durum kuralı ve bağımlılıklar",
+      "path": "examples/rebirth-finance/capabilities/transfer-status/README.md",
+      "disciplines": [
+        "product",
+        "decisions",
+        "engineering"
+      ],
+      "areas": [
+        "*"
+      ]
+    },
+    {
+      "title": "Özet bağlantısının sözleşmesi",
+      "path": "examples/rebirth-finance/P04.md",
+      "disciplines": [
+        "engineering",
+        "decisions"
+      ],
+      "areas": [
+        "summary"
+      ]
+    },
+    {
+      "title": "Prototip ve test komutları",
+      "path": "examples/rebirth-finance/DEMO.md",
+      "disciplines": [
+        "status",
+        "engineering",
+        "quality"
+      ],
+      "areas": [
+        "*"
+      ]
+    },
+    {
+      "title": "Ortak işlem ekranı",
+      "path": "examples/rebirth-finance/index.html",
+      "disciplines": [
+        "engineering",
+        "design"
+      ],
+      "areas": [
+        "wallet",
+        "qr"
+      ]
+    },
+    {
+      "title": "Özet ekranı",
+      "path": "examples/rebirth-finance/ozet.html",
+      "disciplines": [
+        "engineering",
+        "design"
+      ],
+      "areas": [
+        "summary"
+      ]
+    },
+    {
+      "title": "Dahili sunum · Harici kullanım izni yok",
+      "path": "examples/rebirth-finance/tanitim.html",
+      "disciplines": [
+        "marketing",
+        "design"
+      ],
+      "areas": [
+        "wallet",
+        "qr"
+      ]
+    },
+    {
+      "title": "İki cihazlı sunum sahneleri",
+      "path": "examples/rebirth-finance/visuals/multi-device/transfer/RF-0042",
+      "disciplines": [
+        "marketing",
+        "visuals"
+      ],
+      "areas": [
+        "wallet",
+        "qr"
+      ]
+    },
+    {
+      "title": "Görsel kimlikleri",
+      "path": "examples/rebirth-finance/visuals/ids.json",
+      "disciplines": [
+        "visuals"
+      ],
+      "areas": [
+        "*"
+      ]
+    },
+    {
+      "title": "Ekranlar ve sunum · VIS dizini",
+      "path": "examples/rebirth-finance/visuals/index.json",
+      "disciplines": [
+        "visuals",
+        "marketing"
+      ],
+      "areas": [
+        "wallet",
+        "qr"
+      ]
+    },
+    {
+      "title": "Özetler · SUM dizini",
+      "path": "examples/rebirth-finance/visuals/summary.json",
+      "disciplines": [
+        "visuals"
+      ],
+      "areas": [
+        "summary"
+      ]
+    },
+    {
+      "title": "Yerleşim ve durum testleri",
+      "path": "examples/rebirth-finance/tests/check.py",
+      "disciplines": [
+        "quality"
+      ],
+      "areas": [
+        "wallet",
+        "qr"
+      ]
+    },
+    {
+      "title": "Özet giriş testleri",
+      "path": "examples/rebirth-finance/tests/ozet.py",
+      "disciplines": [
+        "quality"
+      ],
+      "areas": [
+        "summary"
+      ]
+    },
+    {
+      "title": "Uçtan uca kontrol",
+      "path": "examples/rebirth-finance/tests/p04.py",
+      "disciplines": [
+        "quality"
+      ],
+      "areas": [
+        "*"
+      ]
+    }
+  ],
+  "manifests": [
+    {
+      "path": "examples/rebirth-finance/visuals/index.json",
+      "root": "examples/rebirth-finance/",
+      "map": {
+        "wallet": [
+          "wallet"
+        ],
+        "qr": [
+          "qr"
+        ],
+        "summary": [
+          "summary"
+        ],
+        "wallet+qr": [
+          "wallet",
+          "qr"
+        ]
+      }
+    },
+    {
+      "path": "examples/rebirth-finance/visuals/summary.json",
+      "root": "examples/rebirth-finance/",
+      "map": {
+        "wallet": [
+          "wallet"
+        ],
+        "qr": [
+          "qr"
+        ],
+        "summary": [
+          "summary"
+        ],
+        "wallet+qr": [
+          "wallet",
+          "qr"
+        ]
+      }
+    }
+  ]
+}

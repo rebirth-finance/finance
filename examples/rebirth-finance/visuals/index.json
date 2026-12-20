@@ -1,0 +1,216 @@
+{
+  "product": "Rebirth Finance",
+  "revision": "T01.2",
+  "usage": "internal_review",
+  "maturity": "prototype",
+  "platform": "web",
+  "id_registry": "visuals/ids.json",
+  "assets": [
+    {
+      "id": "VIS-001",
+      "device": "mobile",
+      "platform": "web",
+      "surface": "wallet",
+      "scene": "RF-0042-pending",
+      "sample_record": "RF-0042",
+      "state": "pending",
+      "file": "visuals/mobile/transfer/wallet/pending.png",
+      "alt": "Cüzdan hareketi · ◷ Bekliyor"
+    },
+    {
+      "id": "VIS-002",
+      "device": "mobile",
+      "platform": "web",
+      "surface": "qr",
+      "scene": "RF-0042-pending",
+      "sample_record": "RF-0042",
+      "state": "pending",
+      "file": "visuals/mobile/transfer/qr/pending.png",
+      "alt": "QR ödeme sonucu · ◷ Bekliyor"
+    },
+    {
+      "id": "VIS-003",
+      "device": "mobile",
+      "platform": "web",
+      "surface": "wallet",
+      "scene": "RF-0042-completed",
+      "sample_record": "RF-0042",
+      "state": "completed",
+      "file": "visuals/mobile/transfer/wallet/completed.png",
+      "alt": "Cüzdan hareketi · ✓ Ödendi"
+    },
+    {
+      "id": "VIS-004",
+      "device": "mobile",
+      "platform": "web",
+      "surface": "qr",
+      "scene": "RF-0042-completed",
+      "sample_record": "RF-0042",
+      "state": "completed",
+      "file": "visuals/mobile/transfer/qr/completed.png",
+      "alt": "QR ödeme sonucu · ✓ Ödendi"
+    },
+    {
+      "id": "VIS-005",
+      "device": "mobile",
+      "platform": "web",
+      "surface": "wallet",
+      "scene": "RF-0042-failed",
+      "sample_record": "RF-0042",
+      "state": "failed",
+      "file": "visuals/mobile/transfer/wallet/failed.png",
+      "alt": "Cüzdan hareketi · × Başarısız"
+    },
+    {
+      "id": "VIS-006",
+      "device": "mobile",
+      "platform": "web",
+      "surface": "qr",
+      "scene": "RF-0042-failed",
+      "sample_record": "RF-0042",
+      "state": "failed",
+      "file": "visuals/mobile/transfer/qr/failed.png",
+      "alt": "QR ödeme sonucu · × Başarısız"
+    },
+    {
+      "id": "VIS-007",
+      "device": "mobile",
+      "platform": "web",
+      "surface": "wallet",
+      "scene": "RF-0042-other",
+      "sample_record": "RF-0042",
+      "state": "other",
+      "file": "visuals/mobile/transfer/wallet/other.png",
+      "alt": "Cüzdan hareketi · ? Durum doğrulanamadı"
+    },
+    {
+      "id": "VIS-008",
+      "device": "mobile",
+      "platform": "web",
+      "surface": "qr",
+      "scene": "RF-0042-other",
+      "sample_record": "RF-0042",
+      "state": "other",
+      "file": "visuals/mobile/transfer/qr/other.png",
+      "alt": "QR ödeme sonucu · ? Durum doğrulanamadı"
+    },
+    {
+      "id": "VIS-009",
+      "device": "desktop",
+      "platform": "web",
+      "surface": "wallet",
+      "scene": "RF-0042-pending",
+      "sample_record": "RF-0042",
+      "state": "pending",
+      "file": "visuals/desktop/transfer/wallet/pending.png",
+      "alt": "Cüzdan hareketi · ◷ Bekliyor"
+    },
+    {
+      "id": "VIS-010",
+      "device": "desktop",
+      "platform": "web",
+      "surface": "qr",
+      "scene": "RF-0042-pending",
+      "sample_record": "RF-0042",
+      "state": "pending",
+      "file": "visuals/desktop/transfer/qr/pending.png",
+      "alt": "QR ödeme sonucu · ◷ Bekliyor"
+    },
+    {
+      "id": "VIS-011",
+      "device": "desktop",
+      "platform": "web",
+      "surface": "wallet",
+      "scene": "RF-0042-completed",
+      "sample_record": "RF-0042",
+      "state": "completed",
+      "file": "visuals/desktop/transfer/wallet/completed.png",
+      "alt": "Cüzdan hareketi · ✓ Ödendi"
+    },
+    {
+      "id": "VIS-012",
+      "device": "desktop",
+      "platform": "web",
+      "surface": "qr",
+      "scene": "RF-0042-completed",
+      "sample_record": "RF-0042",
+      "state": "completed",
+      "file": "visuals/desktop/transfer/qr/completed.png",
+      "alt": "QR ödeme sonucu · ✓ Ödendi"
+    },
+    {
+      "id": "VIS-013",
+      "device": "desktop",
+      "platform": "web",
+      "surface": "wallet",
+      "scene": "RF-0042-failed",
+      "sample_record": "RF-0042",
+      "state": "failed",
+      "file": "visuals/desktop/transfer/wallet/failed.png",
+      "alt": "Cüzdan hareketi · × Başarısız"
+    },
+    {
+      "id": "VIS-014",
+      "device": "desktop",
+      "platform": "web",
+      "surface": "qr",
+      "scene": "RF-0042-failed",
+      "sample_record": "RF-0042",
+      "state": "failed",
+      "file": "visuals/desktop/transfer/qr/failed.png",
+      "alt": "QR ödeme sonucu · × Başarısız"
+    },
+    {
+      "id": "VIS-015",
+      "device": "desktop",
+      "platform": "web",
+      "surface": "wallet",
+      "scene": "RF-0042-other",
+      "sample_record": "RF-0042",
+      "state": "other",
+      "file": "visuals/desktop/transfer/wallet/other.png",
+      "alt": "Cüzdan hareketi · ? Durum doğrulanamadı"
+    },
+    {
+      "id": "VIS-016",
+      "device": "desktop",
+      "platform": "web",
+      "surface": "qr",
+      "scene": "RF-0042-other",
+      "sample_record": "RF-0042",
+      "state": "other",
+      "file": "visuals/desktop/transfer/qr/other.png",
+      "alt": "QR ödeme sonucu · ? Durum doğrulanamadı"
+    },
+    {
+      "id": "VIS-017",
+      "device": "multi-device",
+      "surface": "wallet+qr",
+      "scene": "RF-0042-two-device",
+      "sample_record": "RF-0042",
+      "step": 1,
+      "state": "pending",
+      "sources": [
+        "VIS-009",
+        "VIS-002"
+      ],
+      "file": "visuals/multi-device/transfer/RF-0042/1-pending.png",
+      "alt": "Adım 1 · Masaüstü cüzdan ve mobil QR · ◷ Bekliyor"
+    },
+    {
+      "id": "VIS-018",
+      "device": "multi-device",
+      "surface": "wallet+qr",
+      "scene": "RF-0042-two-device",
+      "sample_record": "RF-0042",
+      "step": 2,
+      "state": "completed",
+      "sources": [
+        "VIS-011",
+        "VIS-004"
+      ],
+      "file": "visuals/multi-device/transfer/RF-0042/2-completed.png",
+      "alt": "Adım 2 · Masaüstü cüzdan ve mobil QR · ✓ Ödendi"
+    }
+  ]
+}

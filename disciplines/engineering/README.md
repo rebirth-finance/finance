@@ -1,0 +1,23 @@
+<!-- workspace.py generated -->
+# Mühendislik
+
+[Başlangıç](../../README.md) · [Ürünler](../../products/README.md) · [Disiplinler](../README.md) · [Durum](../../workspace/STATUS.md) · [Kılavuz](../../workspace/GUIDE.md)
+
+Sözleşmeleri, kaynak kodu ve ortak bağımlılıkları incele. Değişiklikten etkilenen tüketicileri belirle.
+
+[Kayıt ve kabul ölçütleri](../../workspace/RECORDS.md)
+
+## Projeler
+
+Henüz kayıt yok.
+
+## Örnekler
+
+| Proje ve alan | Kaynak |
+| --- | --- |
+| [Rebirth Finance](../../products/rebirth-finance/README.md) / [Cüzdan](../../products/rebirth-finance/areas/wallet.md) · [QR ödeme](../../products/rebirth-finance/areas/qr.md) · [İşlem özeti](../../products/rebirth-finance/areas/summary.md) | [Durum kuralı ve bağımlılıklar](../../examples/rebirth-finance/capabilities/transfer-status/README.md) |
+| [Rebirth Finance](../../products/rebirth-finance/README.md) / [İşlem özeti](../../products/rebirth-finance/areas/summary.md) | [Özet bağlantısının sözleşmesi](../../examples/rebirth-finance/P04.md) |
+| [Rebirth Finance](../../products/rebirth-finance/README.md) / [Cüzdan](../../products/rebirth-finance/areas/wallet.md) · [QR ödeme](../../products/rebirth-finance/areas/qr.md) · [İşlem özeti](../../products/rebirth-finance/areas/summary.md) | [Prototip ve test komutları](../../examples/rebirth-finance/DEMO.md) |
+| [Rebirth Finance](../../products/rebirth-finance/README.md) / [Cüzdan](../../products/rebirth-finance/areas/wallet.md) · [QR ödeme](../../products/rebirth-finance/areas/qr.md) | [Ortak işlem ekranı](../../examples/rebirth-finance/index.html) |
+| [Rebirth Finance](../../products/rebirth-finance/README.md) / [İşlem özeti](../../products/rebirth-finance/areas/summary.md) | [Özet ekranı](../../examples/rebirth-finance/ozet.html) |
+

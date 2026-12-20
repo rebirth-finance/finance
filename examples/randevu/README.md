@@ -18,7 +18,7 @@ Hepsi geri alınabilir, ürün sahibi değiştirebilir.
 - D03 · 20 Aralık 2026 · **Sabit çalışma saatleri ve süreler.** 09.00–18.00, çeyrek saat adımı, her gün açık. Hizmet süreleri RULE-APT-001 içinde. Mola ve izin yok.
 - D04 · 20 Aralık 2026 · **Saat dilimi yok.** Tarih ve saat işletmenin yerel takvim değeri olarak tutulur (`YYYY-AA-GG`, `SS:DD`). Geçmiş tarih engellenmez, çünkü örnek sabit 11 Ocak 2027 verisiyle sınanır.
 - D05 · 20 Aralık 2026 · **Veri depo dışında.** Varsayılan veri dosyası geçici dizindedir ve sentetik üç randevuyla başlar. Testler her çalıştırmada yeni bir geçici dosya kullanır.
-- D08 · 20 Aralık 2026 · v1.2 · **İstek kimliği ve belirsiz sonuç** ([RULE-APT-003](../../products/randevu/business-rules/RULE-APT-003.md)). Yazma sonucu ile sonraki liste yenilemesi ayrı değerlendirilir. Yanıt kaybolursa istemci kesin ret göstermez, kaydı istek kimliğiyle salt okunur doğrular ve aynı işlemi kendiliğinden tekrar göndermez. Sunucu aynı kimliği ikinci kez uygulamaz. İstek kimliği `getRandomValues` ile üretilir, çünkü telefon yerel ağ adresinden açıldığında `randomUUID` bulunmayabilir. Bekleyen isteğin kimliği yalnız sayfa açıkken tutulur; sayfa yenilenirse kullanıcı programı kontrol etmelidir. (D06–D07 numaraları T02'de.)
+- D08 · 20 Aralık 2026 · v1.2 · **İstek kimliği ve belirsiz sonuç** ([RULE-APT-003](../../products/randevu/business-rules/RULE-APT-003.md)). Yazma sonucu ile sonraki liste yenilemesi ayrı değerlendirilir. Yanıt kaybolursa istemci kesin ret göstermez, kaydı istek kimliğiyle salt okunur doğrular ve aynı işlemi kendiliğinden tekrar göndermez. Doğrulamanın `404` sonucu "henüz sonuç yok" demektir; yazma gecikmiş olabileceği için "kaydedilmedi" denmez, sonuç belirsiz kalır. Her istek kimliği tam bir kez sonuçlanır: sunucu uygulamayı da kesin reddi de kimlikle kaydeder, aynı kimliği ikinci kez uygulamaz ve reddedilmiş isteğin geç kopyasını da reddeder. Bu son kısım PR #5 bağımsız tekrarından sonra eklendi. İstek kimliği `getRandomValues` ile üretilir, çünkü telefon yerel ağ adresinden açıldığında `randomUUID` bulunmayabilir. Bekleyen isteğin kimliği yalnız sayfa açıkken tutulur; sayfa yenilenirse kullanıcı programı kontrol etmelidir. (D06–D07 numaraları T02'de.)
 
 ## Çalıştırma
 
@@ -39,7 +39,8 @@ Kökten `python3 examples/randevu/tests/test_randevu.py` çalıştır. Gereken o
   - Yazma başarılı, liste yenilemesi kesik.
   - Sunucu yazdıktan sonra yanıt kayıp.
   - Yanıt kayıp ve doğrulama kesik; aynı bilgilerle yeniden gönderim.
-  - İstek sunucuya ulaşmamış.
+  - İstek sunucuya ulaşmamış: sonuç belirsiz kalır, kontrol ve aynı kimlikle yeniden gönderim sunulur.
+  - Geciken yazma (negatif kontrol): sunucu yazmayı kilitten önce bekletir, istemci bağlantısı kesilir, doğrulama `404` alır, liste yenilenir, sonra yazma uygulanır. Kesin ret gösterilmez; kontrol tek POST ile başarıyı doğrular. Geciken yazma sonunda reddedilirse ret kesin olarak gösterilir.
   - Kesin çakışma ve kesik yenileme.
   - Her birinde ekran mesajı, kalıcı kayıt ve POST sayısı birlikte doğrulanır.
   - Sunucuda aynı kimliğin ikinci kez uygulanmadığı da sınanır (10 eşzamanlı tekrar).

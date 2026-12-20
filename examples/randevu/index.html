@@ -83,11 +83,12 @@ async function write(url,payload){
  return {kind:'unknown'};
 }
 // Doğrulama salt okunurdur; aynı isteği yeniden göndermez.
+function outcome(v){return v.kind==='applied'?{kind:'ok',verified:true,body:{appointment:v.body.appointment}}:v}
 async function verify(rid){
  try{
   const r=await fetch('/api/requests/'+rid,{cache:'no-store'});
-  if(r.status===200)return {kind:'applied',body:await r.json()};
-  if(r.status===404)return {kind:'absent'};
+  if(r.status===200){const b=await r.json();return b.status==='rejected'?{kind:'rejected',body:b}:{kind:'applied',body:b}}
+  if(r.status===404)return {kind:'absent'};   // sorgu anında sonuç yok: istek gecikmiş olabilir, kesin ret değildir
  }catch(e){}
  return {kind:'unknown'};
 }
@@ -127,7 +128,7 @@ async function settle(result){
  }else if(result.kind==='rejected'){
   highlight=result.body.conflict?{[result.body.conflict]:'conflict'}:{};say('error',result.body.message);pending=null;
  }else if(result.kind==='absent'){
-  say('error','Randevu kaydedilmedi: sunucuda bu isteğe ait kayıt yok. Aynı isteği yeniden gönderebilirsin; çift kayıt oluşmaz.',[['resend','Aynı isteği yeniden gönder',()=>submit(pending)]]);
+  say('unknown','Henüz doğrulanamadı: sunucuda bu isteğin sonucu şu an görünmüyor. İstek gecikmiş olabilir; kaydedilmediğini varsayma. Durumu kontrol et. Gerekirse aynı isteği yeniden gönderebilirsin, iki kez uygulanmaz.',[['check','Durumu kontrol et',()=>check(pending)],['resend','Aynı isteği yeniden gönder',()=>submit(pending)]]);
  }else{
   say('unknown','Sonuç doğrulanamadı: istek sunucuya ulaşmış olabilir. Yeniden göndermeden önce durumu kontrol et.',[['check','Durumu kontrol et',()=>check(pending)]]);
  }
@@ -136,14 +137,13 @@ async function settle(result){
 }
 async function check(req){
  $('followup').querySelectorAll('button').forEach(b=>b.disabled=true);
- const v=await verify(req.rid);
- await settle(v.kind==='applied'?{kind:'ok',verified:true,body:{appointment:v.body.appointment}}:v);
+ await settle(outcome(await verify(req.rid)));
 }
 async function submit(req){
  pending=req;$('submit').disabled=true;$('followup').querySelectorAll('button').forEach(b=>b.disabled=true);
  try{
   let result=await write('/api/appointments',Object.assign({request_id:req.rid},req.data));
-  if(result.kind==='unknown'){say('unknown','Yanıt alınamadı. Kayıt sunucudan kontrol ediliyor…');const v=await verify(req.rid);result=v.kind==='applied'?{kind:'ok',verified:true,body:{appointment:v.body.appointment}}:v}
+  if(result.kind==='unknown'){say('unknown','Yanıt alınamadı. Kayıt sunucudan kontrol ediliyor…');result=outcome(await verify(req.rid))}
   await settle(result);
  }finally{$('submit').disabled=false}
 }

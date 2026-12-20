@@ -1,6 +1,10 @@
 # 04 · Tek promptla X yapma
 
-**Çalışma sürümü v1.3 · Referans v1.0 · 20 Aralık 2026**
+**Çalışma sürümü v1.4 · Referans v1.0 · 21 Aralık 2026**
+
+## Eksik kaynak bildirimini sınama
+
+“Ürün kataloğu kayıp” denirse önce hedef commit'i sabitle. Kökten `git ls-tree -r REV -- products` ve `git show REV:products/KIMLIK/catalog.json` ile doğrula. REV ve KIMLIK yerine gerçek sürüm ve ürün kimliğini koy. Git erişimi yoksa aynı sürümün doğrudan dosya ve dizin bağlantılarını dene. Bir iç sunum dosyasının bulunması ürün kaydının yokluğunu kanıtlamaz. Eksik erişimle sonuç üretme, doğrulanabilen bağımsız işlere devam et.
 
 ## Yazma içeren görevde kabul örneği
 

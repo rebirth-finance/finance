@@ -48,7 +48,8 @@ Kökten `python3 examples/randevu/tests/test_randevu.py` çalıştır. Gereken o
   - Geciken yazma (negatif kontrol): sunucu yazmayı kilitten önce bekletir, istemci bağlantısı kesilir, doğrulama `404` alır, liste yenilenir, sonra yazma uygulanır. Kesin ret gösterilmez; kontrol tek POST ile başarıyı doğrular. Geciken yazma sonunda reddedilirse ret kesin olarak gösterilir. Oluşturma ve taşıma için ayrı ayrı sınanır; taşımada özet "Son bilinen" kalır.
   - Kesin çakışma ve kesik yenileme.
   - Her birinde ekran mesajı, kalıcı kayıt ve POST sayısı birlikte doğrulanır.
-  - İlk sonuç ve güncel program ayrımı: uygulanmış bir isteğin kontrolü veya aynı kimlikle tekrarı, randevu sonradan başka bir istekle değiştiyse ilk sonucu ve güncel saati ayrı gösterir. Program geriye sarılmaz. Taşıma ve oluşturma ardından taşıma için iki genişlikte sınanır.
+  - İlk sonuç ve güncel program ayrımı: uygulanmış bir isteğin kontrolü veya aynı kimlikle tekrarı, randevu sonradan başka bir istekle değiştiyse ilk sonucu ve güncel saati ayrı gösterir. Program geriye sarılmaz. Taşıma ve oluşturma ardından taşıma için iki genişlikte sınanır. Önceki sürümün kayıtlarında (ilk sonuç anlık görüntüsü yok) ilk sonuç uydurulmaz: işlemin uygulandığı ve ayrıntının saklanmadığı söylenir, güncel kayıt ayrıca gösterilir. Oluşturma + kontrol ve taşıma + tekrar için iki genişlikte, iki eski kayıt biçimi için sunucuda sınanır.
+  - Görsel karelerinden önce her gönderimin kendi sonucu beklenir: mesajda müşteri ve saat, programda satır, hazır form. İkinci yanıt geciktirilerek eski başarı mesajının kanıt sayılmadığı da sınanır.
   - Değiştirmede ayrıca bayat ekran reddi sınanır. Başarılı taşımada yeni saat yanıttan gösterilir; belirsiz durumda "eski saatte kaldı" denmez.
   - Sunucuda aynı kimliğin ikinci kez uygulanmadığı da sınanır: oluşturmada 10 eşzamanlı tekrar; değiştirmede `from` bayat görünse de tekrarın ilk sonucu döndürmesi.
 

@@ -142,6 +142,16 @@ def only_request_added(before, after, rid):
     assert new[rid]['status'] == 'rejected'
 
 
+def as_previous_version(data, rid, drop_status=False):
+    """Test hazırlığı: istek kaydını önceki sürümün yazdığı biçime çevirir (ilk sonuç anlık görüntüsü yok)."""
+    stored = json.loads(data.read_text())
+    entry = stored['requests'][rid]
+    entry.pop('result')
+    if drop_status:
+        entry.pop('status')
+    data.write_text(json.dumps(stored, ensure_ascii=False, indent=2))
+
+
 class delayed_write:
     """Sunucudaki yazmayı kilit alınmadan önce bekletir. forward(), tarayıcının POST gövdesini tek seferde
     sunucuya iletir, işleyiciye girildiğini görünce tarayıcı bağlantısını keser."""
@@ -345,6 +355,15 @@ def fill(page, customer, staff, service, time, date='2027-01-11'):
     page.click('#submit')
 
 
+def expect_created(page, customer, staff, staff_name, span, timeout=5000):
+    """Bu gönderimin kendi sonucunu bekler: mesajda bu müşteri ve saat, programda bu satır, form yeni girişe hazır.
+    Yalnız data-kind=ok beklemek önceki gönderimin başarı mesajıyla geçebilir."""
+    expect(page.locator('#message')).to_have_text(f'Randevu oluşturuldu: {customer} · {staff_name} · {span}', timeout=timeout)
+    expect(page.locator(f'[data-staff={staff}] li', has_text=customer)).to_contain_text(span, timeout=timeout)
+    expect(page.locator('#submit')).to_be_enabled(timeout=timeout)
+    expect(page.locator('#customer')).to_have_value('', timeout=timeout)
+
+
 def check_labels(page):
     expect(page.locator('#prototype')).to_have_text('Prototip')
     expect(page.locator('#synthetic')).to_have_text('Sentetik veri')
@@ -364,8 +383,7 @@ with running() as (base, data), sync_playwright() as pw:
         check_labels(p)
     # Telefonda oluştur
     fill(phone, 'Zeynep Arslan', 'deniz', 'kesim', '11:00')
-    expect(phone.locator('#message')).to_have_attribute('data-kind', 'ok')
-    expect(phone.locator('#message')).to_contain_text('Deniz Aydın · 11.00–11.30')
+    expect_created(phone, 'Zeynep Arslan', 'deniz', 'Deniz Aydın', '11.00–11.30')
     expect(phone.locator('[data-staff=deniz] li.new')).to_contain_text('11.00–11.30Zeynep Arslan · Saç kesimi')
     expect(phone.locator('#customer')).to_have_value('')
     check_labels(phone)
@@ -377,13 +395,28 @@ with running() as (base, data), sync_playwright() as pw:
     expect(desk.locator('[data-staff=deniz] li')).to_have_count(1)
     expect(desk.locator('[data-staff=deniz] li.conflict')).to_contain_text('Zeynep Arslan')
     expect(desk.locator('#customer')).to_have_value('Burak Koç')          # form bilgisi kaybolmaz
+    expect(desk.locator('#submit')).to_be_enabled()
     check_labels(desk)
     shots['desktop-conflict'] = desk.screenshot(full_page=True)
     # Bitişik saat ve farklı personel kabul edilir
     fill(desk, 'Burak Koç', 'deniz', 'sakal', '11:30')
-    expect(desk.locator('#message')).to_have_attribute('data-kind', 'ok')
-    fill(desk, 'Ece Kurt', 'mert', 'kesim', '11:00')
-    expect(desk.locator('#message')).to_have_attribute('data-kind', 'ok')
+    expect_created(desk, 'Burak Koç', 'deniz', 'Deniz Aydın', '11.30–11.45')
+    # Negatif kontrol: ikinci yanıt sunucuda bekletilir. Yalnız data-kind=ok beklemek Burak'ın eski mesajıyla geçer;
+    # bu, Ece'nin kaydına kanıt sayılamaz. Gönderime özgü bekleme yanıt gelene kadar geçmemeli.
+    with delayed_write('create') as hold:
+        fill(desk, 'Ece Kurt', 'mert', 'kesim', '11:00')
+        assert hold.entered.wait(5)
+        expect(desk.locator('#message')).to_have_attribute('data-kind', 'ok')          # zayıf bekleme geçiyor
+        assert desk.locator('#message').inner_text().startswith('Randevu oluşturuldu: Burak Koç')
+        expect(desk.locator('#submit')).to_be_disabled()
+        try:
+            expect_created(desk, 'Ece Kurt', 'mert', 'Mert Demir', '11.00–11.30', timeout=1200)
+        except AssertionError:
+            pass
+        else:
+            raise RuntimeError('eski başarı mesajı Ece için kanıt sayıldı')
+        hold.release()
+    expect_created(desk, 'Ece Kurt', 'mert', 'Mert Demir', '11.00–11.30')
     shots['desktop-created'] = desk.screenshot(full_page=True)
     # Telefon yenilenince masaüstündeki kayıtları görür, ardından çakışma telefonda da reddedilir
     phone.reload()
@@ -414,7 +447,7 @@ with running() as (base, data), sync_playwright() as pw:
             raise RuntimeError('arayüz negatif kontrolü yakalanmadı: ' + mutation)
         page.set_default_timeout(5000)
         page.reload()
-    print('tarayıcı:', browser.version, '· 390 ve 1366 aynı sunucu: oluşturma, çapraz cihaz çakışma reddi, bitişik ve farklı personel, 3 arayüz negatif kontrolü geçti')
+    print('tarayıcı:', browser.version, '· 390 ve 1366 aynı sunucu: oluşturma, çapraz cihaz çakışma reddi, bitişik ve farklı personel, gönderime özgü bekleme (geciken ikinci yanıtta eski mesaj kanıt sayılmaz), 3 arayüz negatif kontrolü geçti')
     browser.close()
 
 
@@ -494,7 +527,7 @@ with running() as (base, data), sync_playwright() as pw:
     phone.reload()
     expect(phone.locator('[data-staff=ayse] li')).to_have_count(1)
     fill(phone, 'Nazlı Er', 'ayse', 'kesim', '16:00')
-    expect(phone.locator('#message')).to_have_attribute('data-kind', 'ok')     # Selin 12 Ocak'a taşındı, 16.00 boş
+    expect_created(phone, 'Nazlı Er', 'ayse', 'Ayşe Kaya', '16.00–16.30')         # Selin 12 Ocak'a taşındı, 16.00 boş
     stored = json.loads(data.read_text())['appointments']
     assert schedule.consistent(stored) and next(a for a in stored if a['id'] == 'A-003')['date'] == '2027-01-12'
     print('değiştirme tarayıcısı: telefonda taşıma, masaüstünde bayat ve çakışma reddi (randevular aynı, seçim korunur), başka güne taşıma, vazgeç, 1 negatif kontrol geçti')
@@ -860,6 +893,42 @@ def uncertain_edit(width):
         expect(msg).to_have_text('Randevu kaydedildi (yanıt kaybolmuştu, kayıt sunucudan doğrulandı): Kaan Öz · Deniz Aydın · 15.00–15.30 Güncel programda: 11.01.2027 16.00–16.30 (sonradan başka bir değişiklik uygulandı).')
         expect(page.locator(f'[data-staff=deniz] li[data-id="{kaan["id"]}"]')).to_contain_text('16.00–16.30')
         assert len([a for a in json.loads(data.read_text())['appointments'] if a['customer'] == 'Kaan Öz']) == 1
+        # L · Önceki sürümün kaydı, oluşturma + kontrol: ilk sonuç saklanmamış; uydurulmaz, güncel kayıt ayrıca gösterilir
+        with delayed_write('create') as hold:
+            page.route('**/api/appointments', hold.forward(base))
+            fill(page, 'Lale Su', 'deniz', 'kesim', '17:00')
+            expect(msg).to_contain_text('Henüz doğrulanamadı')
+            hold.release()
+            page.unroute('**/api/appointments')
+        stored = json.loads(data.read_text())
+        lale = next(a for a in stored['appointments'] if a['customer'] == 'Lale Su')
+        lale_rid = next(k for k, v in stored['requests'].items() if v.get('appointment') == lale['id'] and v['kind'] == 'create')
+        as_previous_version(data, lale_rid)
+        assert call(base, f"/api/appointments/{lale['id']}/reschedule", dict(request_id='ikinci-istemci-4', date='2027-01-11', time='17:30', **{'from': dict(date='2027-01-11', time='17:00')}))[0] == 200
+        before = data.read_bytes()
+        page.click('#check')
+        expect(msg).to_have_text('Randevu kaydedilmiş (yanıt kaybolmuştu, kayıt sunucudan doğrulandı). İlk işlemin ayrıntısı bu kayıtta saklanmamış. Güncel programda: Lale Su · Deniz Aydın · Saç kesimi · 11.01.2027 17.30–18.00.')
+        expect(page.locator(f'[data-staff=deniz] li[data-id="{lale["id"]}"]')).to_contain_text('17.30–18.00')
+        assert data.read_bytes() == before                                     # kontrol yazmaz
+        assert '17.00–17.30' not in msg.inner_text()                           # ilk sonuç uydurulmaz
+        # M · Önceki sürümün kaydı, taşıma + aynı kimlikle tekrar: yeniden uygulanmaz, program geri sarılmaz
+        assert rec('A-001')['time'] == '12:00'
+        n = len(posts)
+        with delayed_write('reschedule') as hold:
+            page.route('**/reschedule', hold.forward(base))
+            edit(page, 'A-001', '2027-01-11', '14:00')
+            expect(emsg).to_contain_text('Henüz doğrulanamadı')
+            hold.release()
+            page.unroute('**/reschedule')
+        as_previous_version(data, json.loads(posts[-1])['request_id'])
+        assert call(base, '/api/appointments/A-001/reschedule', dict(request_id='ikinci-istemci-5', date='2027-01-11', time='16:00', **{'from': dict(date='2027-01-11', time='14:00')}))[0] == 200
+        before = data.read_bytes()
+        page.click('#editResend')
+        expect(msg).to_have_text('Bu değişiklik zaten uygulanmıştı, yeniden uygulanmadı. İlk işlemin ayrıntısı bu kayıtta saklanmamış. Güncel programda: Elif Şahin · Ayşe Kaya · Saç boyama · 11.01.2027 16.00–17.30.')
+        expect(page.locator('[data-staff=ayse] li[data-id="A-001"]')).to_contain_text('16.00–17.30')
+        assert data.read_bytes() == before and rec('A-001')['time'] == '16:00' and len(posts) == n + 2
+        assert '14.00–15.30' not in msg.inner_text()
+        check_labels(page)
         assert schedule.consistent(json.loads(data.read_text())['appointments'])
         browser.close()
 
@@ -869,11 +938,11 @@ for width in (390, 1366):
     try:
         uncertain_edit(width)
     except Exception as e:
-        failures[width] = f'{type(e).__name__}: {str(e).splitlines()[0][:300] if str(e) else ""}'
+        failures[width] = f'{type(e).__name__}: {" | ".join(l for l in str(e).splitlines() if "Expected" in l or "Actual" in l or "Received" in l)[:600] or str(e).splitlines()[0][:300]}'
 for width, error in failures.items():
     print(f'belirsiz değiştirme {width} px BAŞARISIZ · {error}')
 assert not failures, 'belirsiz değiştirme senaryoları başarısız'
-print('belirsiz değiştirme: 390 ve 1366 px · başarılı taşıma + kesik yenileme, taşıma sonrası kayıp yanıt, kayıp yanıt + kesik doğrulama ve aynı kimlikle tekrar, ulaşmayan istek (belirsiz kalır), kesin çakışma + kesik yenileme, bayat ekran, geciken taşıma (negatif kontrol), geciken ret, ilk sonuç ile güncel programın ayrımı (kontrol, aynı kimlikle tekrar, oluşturma ardından taşıma) geçti')
+print('belirsiz değiştirme: 390 ve 1366 px · başarılı taşıma + kesik yenileme, taşıma sonrası kayıp yanıt, kayıp yanıt + kesik doğrulama ve aynı kimlikle tekrar, ulaşmayan istek (belirsiz kalır), kesin çakışma + kesik yenileme, bayat ekran, geciken taşıma (negatif kontrol), geciken ret, ilk sonuç ile güncel programın ayrımı (kontrol, aynı kimlikle tekrar, oluşturma ardından taşıma), önceki sürümün kaydında ilk sonuç uydurulmaz (oluşturma+kontrol, taşıma+tekrar) geçti')
 
 
 # --- 10. Değiştirmede tekrar koruması (sunucu) ---
@@ -909,7 +978,23 @@ with running() as (base, data):
     assert v['appointment']['time'] == '09:00' and v['current']['time'] == '09:30'
     st, again = call(base, '/api/appointments', dict(request_id='mk-0001-aaaa', customer='Sonra Taşınan', staff='deniz', service='kesim', date='2027-01-11', time='09:00'))
     assert st == 200 and again['appointment']['time'] == '09:00' and again['current']['time'] == '09:30'
-print('değiştirme tekrar koruması: bayat görünen tekrar ilk sonucu döndürür, kimlik başka randevuda reddedilir, kimlikli ret yalnız requests alanına kaydedilir ve geç kopyası da reddedilir, ilk sonuç ile güncel kayıt ayrı döner (taşıma ve oluşturma ardından taşıma) geçti')
+    # Önceki sürümün kayıtları: #5 biçimi (status var, ilk sonuç yok) ve daha eski biçim (status de yok)
+    prev = []
+    for k, (rid, drop) in enumerate([('eski-0001-aaaa', False), ('eski-0002-bbbb', True)]):
+        body_c = dict(request_id=rid, customer=f'Eski Kayıt {k}', staff='mert', service='kesim', date='2027-01-13', time=f'1{k}:00')
+        st, made = call(base, '/api/appointments', body_c)
+        assert st == 201
+        as_previous_version(data, rid, drop_status=drop)
+        assert call(base, f"/api/appointments/{made['appointment']['id']}/reschedule", dict(request_id=f'sonra-000{k}-xx', date='2027-01-13', time=f'1{k + 5}:00', **{'from': dict(date='2027-01-13', time=f'1{k}:00')}))[0] == 200
+        prev.append((rid, body_c, f'1{k + 5}:00'))
+    raw = data.read_bytes()
+    for rid, body_c, now in prev:
+        st, v = call(base, '/api/requests/' + rid)
+        assert st == 200 and v['status'] == 'applied' and v['appointment'] is None and v['result_known'] is False and v['current']['time'] == now, v
+        st, again = call(base, '/api/appointments', body_c)
+        assert st == 200 and again['replayed'] and again['appointment'] is None and again['result_known'] is False and again['current']['time'] == now
+        assert data.read_bytes() == raw                                                      # kontrol ve tekrar yazmaz
+print('değiştirme tekrar koruması: bayat görünen tekrar ilk sonucu döndürür, kimlik başka randevuda reddedilir, kimlikli ret yalnız requests alanına kaydedilir ve geç kopyası da reddedilir, ilk sonuç ile güncel kayıt ayrı döner (taşıma ve oluşturma ardından taşıma), önceki sürümün iki kayıt biçiminde ilk sonuç uydurulmaz ve tekrar yazmaz geçti')
 
 if capture:
     capture.mkdir(parents=True)

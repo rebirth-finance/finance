@@ -95,12 +95,20 @@ async function write(url,payload){
  try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})}
  catch(e){return {kind:'unknown'}}
  let body=null;try{body=await r.json()}catch(e){}
- if(r.ok&&body&&body.appointment)return {kind:'ok',body};
+ if(r.ok&&body&&'appointment' in body)return {kind:'ok',body};   // eski kayıtta ilk sonuç null olabilir; yine de uygulanmış yanıttır
  if(r.status>=400&&r.status<500&&body&&body.message)return {kind:'rejected',body};
  return {kind:'unknown'};
 }
 // Doğrulama salt okunurdur; aynı isteği yeniden göndermez.
-function outcome(v){return v.kind==='applied'?{kind:'ok',verified:true,body:{appointment:v.body.appointment,current:v.body.current}}:v}
+function outcome(v){return v.kind==='applied'?{kind:'ok',verified:true,body:{appointment:v.body.appointment,current:v.body.current,result_known:v.body.result_known}}:v}
+// Önceki sürümün kaydında ilk sonucun ayrıntısı yoksa uydurulmaz: uygulandığı söylenir, güncel kayıt ayrıca gösterilir.
+function unknownFirst(kind,body,verified){
+ const head=kind==='create'
+  ?(verified?'Randevu kaydedilmiş (yanıt kaybolmuştu, kayıt sunucudan doğrulandı).':'Bu istek zaten uygulanmıştı, yeni kayıt oluşmadı.')
+  :(verified?'Değişiklik uygulanmış (yanıt kaybolmuştu, kayıt sunucudan doğrulandı).':'Bu değişiklik zaten uygulanmıştı, yeniden uygulanmadı.');
+ const cur=body.current;
+ return head+' İlk işlemin ayrıntısı bu kayıtta saklanmamış.'+(cur?' Güncel programda: '+label(cur)+'.':' Bu randevu güncel programda bulunamadı.');
+}
 // İlk işlemin sonucu ile güncel kayıt farklı olabilir (sonradan başka bir değişiklik): mesaj ilk sonucu, program güncel kaydı gösterir.
 function later(first,current){
  if(current===null)return ' Bu randevu güncel programda bulunamadı.';
@@ -149,6 +157,7 @@ async function settle(result){
  if(result.kind==='ok'){
   const a=result.body.appointment,cur=result.body.current===undefined?a:result.body.current;
   if(cur){upsert(cur);highlight={[cur.id]:'new'}}
+  if(!a){say('ok',unknownFirst('create',result.body,result.verified));$('customer').value='';pending=null;render();await refresh();return}
   say('ok',(result.verified?'Randevu kaydedildi (yanıt kaybolmuştu, kayıt sunucudan doğrulandı): ':result.body.replayed?'Bu istek zaten kaydedilmişti, yeni kayıt oluşmadı: ':'Randevu oluşturuldu: ')+created(a)+later(a,cur));
   $('customer').value='';pending=null;
  }else if(result.kind==='rejected'){
@@ -187,6 +196,7 @@ async function settleEdit(result,req){
  if(result.kind==='ok'){
   const a=result.body.appointment,cur=result.body.current===undefined?a:result.body.current;
   closeEdit();if(cur){upsert(cur);$('date').value=cur.date;highlight={[cur.id]:'new'}}
+  if(!a){say('ok',unknownFirst('reschedule',result.body,result.verified));render();await refresh();return}
   say('ok',(result.verified?'Randevu taşındı (yanıt kaybolmuştu, kayıt sunucudan doğrulandı): ':result.body.replayed?'Bu değişiklik zaten kaydedilmişti: ':'Randevu taşındı: ')+label(a)+later(a,cur));
   render();await refresh();return;
  }

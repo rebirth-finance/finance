@@ -1,3 +1,43 @@
+# Son pilot denetimi · Çalışma standardı v1.4
+
+21 Aralık 2026 · ChatGPT · [Görev #11](https://github.com/rebirth-finance/finance/issues/11) · [Başlangıç](https://github.com/rebirth-finance/finance/commit/da881986c196b38d40ea0dded1c984235426a4c2) · [Denetlenen sürüm](https://github.com/rebirth-finance/finance/commit/afaae58d621dfa4a9fb854582c71fe0fee5a2228) · [PR kontrolü](https://github.com/rebirth-finance/finance/actions/runs/50682133583)
+
+**Karar** · Pilot dönemi kapandı. Gerçek projelerde v1.4 ile çalışmaya başla. Yedi hedef sınanan kapsamda karşılandı. Metinlerin anlamı ve karşılaştırılabilir teslim ölçümleri için iki hedef kısmi kaldı. Bu değerlendirme ürünlerin canlı kullanım onayını içermez.
+
+## İlk beş belgeyle karşılaştırma
+
+| Özgün kaynak | Gözlem ve kabul sınırı |
+|---|---|
+| [01 · Problem](../docs/v1.0/01_problem_nedir.md) | 19 Aralık arşivinin beş aslı bayt düzeyinde aynı. Dokuz hedef satırı korundu. Son pilotta ürün sahibi başka ajanın raporunu taşımadan özelliği istedi. |
+| [02 · Çözüm](../docs/v1.0/02_cozum_nedir.md) | Dosya yolu ve sürüm doğrulanıyor. Kısmi erişim yokluk kanıtı sayılmıyor. Ajanın çalıştırdığı test, bağlı koşu ve yazar beyanı ayrılıyor. Bu kuralların uygulanması hâlâ ajanın sorumluluğunda. |
+| [03 · Mimari](../docs/v1.0/03_calisma_ortami_mimarisi.md) | Ana dalda iki örnek, 25 sayfa ve 1.310 yerel başvuru. Hem ürün hem disiplin bağlantıları sınandı. Örneksiz başlangıç testi kılavuzdaki örneğe bağımlı bağlantıyı yakaladı. Düzeltmeden sonra örnekler çıkarılarak yeni taslak eklendi. 17 sayfa ve 298 başvuru geçti. Ürün testi olmayan taslak açıkça bildirildi. [Beş PR ve sürümleri](STATUS.md) korundu. |
+| [04 · Tek talep](../docs/v1.0/04_tek_promptla_x_yapma.md) | [#9](https://github.com/rebirth-finance/finance/pull/9) üzerinde yerel liste, [#10](https://github.com/rebirth-finance/finance/pull/10) üzerinde adet özelliği var. Ayrı kopyalarda 8/8 ve 10/10 birim testi ile iki genişlikte tarayıcı testleri tekrar geçti. |
+| [05 · Üç kural](../docs/v1.0/05_vibe_coding_3_kural.md) | Model devri çalıştı. Kontrol kapsamı görünür. Sonuçları farklı görevlerin sürelerini kıyaslayarak hız iddiasına dönüştürmedik. |
+
+## P01–P09 karşılaştırması
+
+| Hedef | Hüküm | Dayanak |
+|---|---|---|
+| P01 · Özerklik | Karşılandı | Son liste devrinde teknik yönlendirme ve elle rapor aktarımı 0. Kullanıcı iki görevi başlattı. Önceki kuaför turlarındaki elle aktarım tarihsel sapma olarak kalır. |
+| P02 · Devamlılık | Karşılandı | [Finance T01.2](../examples/rebirth-finance/PILOT.md) geçmişsiz oturumun ilk doğrulanmış katkısını kaydediyor. Bu denetim o deneyi tekrarlamadı. |
+| P03 · Karar doğruluğu | Karşılandı | Sergide iki cihazda 38 ekran ve 58 doğrudan kontrol geçti. Okul grubu değişikliğini bir gün öne çekince 31 Aralık sayacı 0 / 3 yerine 0 / 5 oldu. Ürün testi reddetti. |
+| P04 · Paralellik | Karşılandı | Önceki iki dalın birleşik Finance akışı 390 ve 1366 px’te 16/16 geçti. Eksik QR ve yanlış başarı gösterimi reddedildi. Ardışık liste PR’ları paralellik kanıtı sayılmadı. |
+| P05 · Keşif | Karşılandı | VIS-002’den SUM-005, VIS-017 ve iç kataloğa, RULE-SEC-001’den ekransız kapasite alanına ve iki görsele ulaşıldı. |
+| P06 · Görsel deneyim | Karşılandı | Finance sahneleri ayrı oturumda [tanıtımda](../examples/rebirth-finance/tanitim.html) kullanıldı. Finance 36 ve Sergi 2 asıl ya da türevi doğrulandı. #9’da mobil ve masaüstünde piksel farkı vardı. #10’da iki güncel kare bayt düzeyinde aynı. Bunlar iç kullanım örnekleri. |
+| P07 · Güncellik | Kısmen karşılandı | Tarih değişikliği ART-01, ART-02 ve katalog için inceleme gerektirdi. Eksik kanıt reddedildi. Geçici kopyada yanlış README açıklaması dizin kontrolünü geçti. Kritik iddiaları kapsam, sürüm ve kullanıcı sonucuyla ayrıca karşılaştır. |
+| P08 · Taşınabilirlik | Karşılandı | Sektör deneyi Sergi ve listeyle, model devri Claude’dan ChatGPT’ye #9 → #10 ile gözlendi. Tam yalıtılmış karşılaştırma yapılmadı. |
+| P09 · Hız ve kalite | Kısmen karşılandı | #9 için yazar 252 sn ve 6.682 sn kurulum beklemesi bildirdi. #10 günlüğünde hazırlık sonrası ilk çalışan deneme 45,775 sn. Başlangıçlar ve kapsam farklı. Kabul sonrası hata gözlemi yok. İlk gerçek projelerde benzer risk ve kapsamı aynı başlangıç, kabul ve gözlem aralığıyla karşılaştır. |
+
+## Kapanış kararı ve kalan risk
+
+Ürün sahibinin hatırlatması gereken teknik adımları azaltmak için mevcut iki giriş ve tek görev kaydı korunuyor. Pilot dalları aktif iş listesinden çıktı. El ile rapor aktarma önceki turlarda yaşandı, son devirde tekrarlanmadı. Ajanlar kendiliğinden birbirini başlatmıyor. CI birleştirme yetkisi vermez. Gerçek üründe ilk davranış değişikliğinde eski veriyi ve bağlı anlatımı tekrar sına. Yalnız karşılaştırılabilir görevlerle hız hükmü ver.
+
+## Tekrar koşulları
+
+[Çalıştırma kılavuzu](GUIDE.md) · Linux x86_64, Chromium 149.0.7827.0, Playwright 1.62.0. [PR #12](https://github.com/rebirth-finance/finance/pull/12) ve [ilk ana dal koşusu](https://github.com/rebirth-finance/finance/actions/runs/50682334709) başarılıydı. Günlük incelemesinde ayrı dizin dosyalarından gelen Finance karelerinin yeniden üretime alınmadığı görüldü. Bu iki koşu o kareleri kanıtlamaz. Denetlenen sürümde ortak katalog okuyucusu kullanıldı ve eksik kareyi reddeden test eklendi. [Genişletilmiş ana dal koşusu](https://github.com/rebirth-finance/finance/actions/runs/50682475875) ve yerel tools/ci.py ile kontrol edildi. Özel hata denemeleri ayrı kopyalarda yapıldı. Dallar kapanış sonrasında uzak commit kimlikleriyle karşılaştırıldı. Kuaförün son düzeltmelerine yeni bir kabul verilmedi. Bu denetim kaydı incelenen teslimden sonra eklendi.
+
+---
+
 # Beşinci denetim · Çalışma standardı v1.3
 
 20 Aralık 2026 · [Görev #8](https://github.com/rebirth-finance/finance/issues/8) · [Başlangıç](https://github.com/rebirth-finance/finance/commit/65f2144e2c4be76055331f8d388c8ee9a54813c2) · [Denetlenen teslim](https://github.com/rebirth-finance/finance/commit/867a941e5641095062c714938ce874cf60e3c9bd) · ChatGPT · Linux x86_64, Playwright 1.62, Chromium 149.0.7827.0

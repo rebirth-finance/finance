@@ -60,27 +60,45 @@ class Store:
             return self._read()['appointments']
 
     def _replay(self, data, rid, kind, target, payload):
-        """Bu kimlik daha önce uygulandıysa (True, randevu) döner; farklı içerikle tekrar kullanıldıysa reddeder."""
+        """Her istek kimliği tam bir kez sonuçlanır (RULE-APT-003).
+
+        Daha önce uygulandıysa (True, randevu) döner. Daha önce kesin reddedildiyse aynı reddi yeniden verir;
+        böylece geciken bir kopya, reddedilmiş bir isteği sonradan uygulayamaz. Farklı içerikle kullanılırsa reddeder.
+        """
         done = data.get('requests', {}).get(rid) if rid else None
         if not done:
             return False, None
         if done['fingerprint'] != fingerprint(kind, target, payload):
             raise schedule.Rejected('request_reused', 'Bu istek kimliği başka bir işlem için kullanılmış.')
+        if done.get('status') == 'rejected':
+            raise schedule.Rejected(done['code'], done['message'], done.get('conflict'))
         return True, next(a for a in data['appointments'] if a['id'] == done['appointment'])
 
     def _remember(self, data, rid, kind, target, payload, appt):
         if rid:
-            data.setdefault('requests', {})[rid] = dict(kind=kind, appointment=appt['id'], fingerprint=fingerprint(kind, target, payload))
+            data.setdefault('requests', {})[rid] = dict(status='applied', kind=kind, appointment=appt['id'], fingerprint=fingerprint(kind, target, payload))
+
+    def _settle(self, data, rid, kind, target, payload, apply):
+        """Kuralı uygular. Kesin ret, istek kimliğiyle birlikte kaydedilir; randevu listesi değişmez."""
+        try:
+            return apply()
+        except schedule.Rejected as e:
+            if rid:
+                data.setdefault('requests', {})[rid] = dict(status='rejected', kind=kind, code=e.code, message=e.message,
+                                                            conflict=e.conflict, fingerprint=fingerprint(kind, target, payload))
+                self._write(data)
+            raise
 
     def create(self, body):
+        rid, payload = request_key(body)
         with self.lock:
-            rid, payload = request_key(body)
             data = self._read()
             replayed, appt = self._replay(data, rid, 'create', None, payload)
             if replayed:
                 return appt, True
             new_id = f"A-{data['next']:03d}"
-            appointments, appt = schedule.create(data['appointments'], payload, new_id)
+            appointments, appt = self._settle(data, rid, 'create', None, payload,
+                                              lambda: schedule.create(data['appointments'], payload, new_id))
             assert schedule.consistent(appointments)
             data.update(next=data['next'] + 1, appointments=appointments)
             self._remember(data, rid, 'create', None, payload, appt)
@@ -88,7 +106,10 @@ class Store:
             return appt, False
 
     def request(self, rid):
-        """Salt okunur: istek uygulandıysa randevunun güncel hâlini döner, uygulanmadıysa None."""
+        """Salt okunur. Uygulandıysa randevunun güncel hâlini, kesin reddedildiyse nedenini döner.
+
+        None, sorgu anında bu kimlikle sonuçlanmış bir istek olmadığını gösterir; istek gecikmiş olabilir.
+        """
         if not REQUEST_ID.fullmatch(rid or ''):
             raise schedule.Rejected('input', 'Geçersiz istek kimliği.')
         with self.lock:
@@ -96,18 +117,21 @@ class Store:
             done = data.get('requests', {}).get(rid)
             if not done:
                 return None
+            if done.get('status') == 'rejected':
+                return dict(status='rejected', kind=done['kind'], code=done['code'], message=done['message'], conflict=done.get('conflict'))
             appt = next((a for a in data['appointments'] if a['id'] == done['appointment']), None)
             return dict(status='applied', kind=done['kind'], appointment=appt)
 
     def reschedule(self, appt_id, body):
-        """RULE-APT-002. Aynı istek kimliğiyle tekrar ikinci kez taşımaz, ilk sonucu döndürür (RULE-APT-003)."""
+        """RULE-APT-002. Aynı istek kimliğiyle tekrar ikinci kez taşımaz, ilk sonucu döndürür; ret de kimlikle kaydedilir (RULE-APT-003)."""
+        rid, payload = request_key(body)
         with self.lock:
-            rid, payload = request_key(body)
             data = self._read()
             replayed, appt = self._replay(data, rid, 'reschedule', appt_id, payload)
             if replayed:
                 return appt, True
-            appointments, appt = schedule.reschedule(data['appointments'], appt_id, payload)
+            appointments, appt = self._settle(data, rid, 'reschedule', appt_id, payload,
+                                              lambda: schedule.reschedule(data['appointments'], appt_id, payload))
             assert schedule.consistent(appointments)
             data['appointments'] = appointments
             self._remember(data, rid, 'reschedule', appt_id, payload, appt)
@@ -150,7 +174,7 @@ def handler(store):
                     found = store.request(self.path[len('/api/requests/'):])
                 except schedule.Rejected as e:
                     return self.send(422, dict(code=e.code, message=e.message))
-                return self.send(200, found) if found else self.send(404, dict(status='unknown', message='Bu istek sunucuda uygulanmamış.'))
+                return self.send(200, found) if found else self.send(404, dict(status='pending', message='Bu istek sorgu anında sonuçlanmamış; gecikmiş olabilir.'))
             if self.path == '/api/state':
                 return self.send(200, dict(
                     staff=schedule.STAFF, services={k: dict(name=n, minutes=m) for k, (n, m) in schedule.SERVICES.items()},

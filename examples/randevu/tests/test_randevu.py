@@ -128,6 +128,53 @@ def call(base, path, data=GET):
         return e.code, json.loads(e.read())
 
 
+def appointments_of(data):
+    stored = json.loads(data.read_text())
+    return stored['next'], stored['appointments']
+
+
+class delayed_write:
+    """Sunucudaki yazmayı kilit alınmadan önce bekletir. forward(), tarayıcının POST gövdesini tek seferde
+    sunucuya iletir, işleyiciye girildiğini görünce tarayıcı bağlantısını keser."""
+    def __init__(self, method):
+        self.method, self.gate, self.entered, self.threads = method, threading.Event(), threading.Event(), []
+
+    def __enter__(self):
+        self.original = getattr(server.Store, self.method)
+        hold = self
+        def waiting(store, *args):
+            hold.entered.set()
+            hold.gate.wait(15)
+            return hold.original(store, *args)
+        setattr(server.Store, self.method, waiting)
+        return self
+
+    def forward(self, base):
+        def handle(route):
+            body, url = json.loads(route.request.post_data), route.request.url
+            def send():   # tarayıcının gövdesi tek seferde; sunucu bekletirken zaman aşımına düşmesin
+                req = urllib.request.Request(url, data=json.dumps(body).encode(), method='POST', headers={'Content-Type': 'application/json'})
+                try:
+                    urllib.request.urlopen(req, timeout=30).read()
+                except urllib.error.HTTPError:
+                    pass            # geciken ret: sonucu doğrulama okur
+            t = threading.Thread(target=send, daemon=True)
+            t.start(); self.threads.append(t)
+            assert self.entered.wait(5), 'sunucu işleyicisine girilmedi'
+            route.abort('connectionreset')
+        return handle
+
+    def release(self):
+        self.gate.set()
+        for t in self.threads:
+            t.join(10)
+
+    def __exit__(self, *exc):
+        self.gate.set()
+        setattr(server.Store, self.method, self.original)
+        return False
+
+
 with running() as (base, data):
     st, body = call(base, '/api/state')
     assert st == 200 and len(body['appointments']) == 3 and schedule.consistent(body['appointments'])
@@ -395,14 +442,14 @@ with running() as (base, data), sync_playwright() as pw:
     expect(phone.locator('[data-staff=ayse] li')).to_have_count(2)
     check_labels(phone)
     shots['mobile-rescheduled'] = phone.screenshot(full_page=True)
-    after_phone = data.read_bytes()
+    after_phone = appointments_of(data)
     # Masaüstü eski ekranla aynı randevuyu değiştirmeye çalışır: bayat, değişmez
     expect(desk.locator('[data-staff=ayse] li[data-id="A-003"]')).to_contain_text('14.30')
     edit(desk, 'A-003', '2027-01-11', '15:00')
     edit_error(desk, 'başka bir yerde değişti')
     expect(desk.locator('#editSummary')).to_contain_text('16.00–16.30')
     expect(desk.locator('[data-staff=ayse] li[data-id="A-003"]')).to_contain_text('16.00–16.30')
-    assert data.read_bytes() == after_phone
+    assert appointments_of(data) == after_phone
     # Güncel bilgiyle çakışan saate taşıma: reddedilir, randevu 16.00'da kalır
     desk.select_option('#editTime', '10:30'); desk.click('#save')
     edit_error(desk, 'Bu saat dolu: Ayşe Kaya · 11.01.2027 · 10.00–11.30. Randevu eski saatinde kaldı.')
@@ -410,7 +457,7 @@ with running() as (base, data), sync_playwright() as pw:
     expect(desk.locator('[data-staff=ayse] li[data-id="A-003"]')).to_contain_text('16.00–16.30')
     expect(desk.locator('#editDate')).to_have_value('2027-01-11')
     expect(desk.locator('#editTime')).to_have_value('10:30')               # kullanıcının seçimi korunur
-    assert data.read_bytes() == after_phone
+    assert appointments_of(data) == after_phone
     check_labels(desk)
     shots['desktop-reschedule-conflict'] = desk.screenshot(full_page=True)
     # Negatif kontrol: hata mesajı gizlenirse denetim düşmeli
@@ -445,6 +492,7 @@ with running() as (base, data), sync_playwright() as pw:
     browser.close()
 # --- 7. Belirsiz yazma sonucu · oluşturma (v1.2 · AGENTS 9, docs/04) · 390 ve 1366 ---
 # Yalnız ekran ve kalıcı kayıt üzerinden sınar; eski kodda da çalıştırılabilir.
+
 def uncertain(width):
     with running() as (base, data), sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
@@ -507,28 +555,65 @@ def uncertain(width):
         assert json.loads(posts[-1])['request_id'] == json.loads(posts[-2])['request_id']
         page.unroute('**/api/requests/**')
 
-        # D · İstek sunucuya hiç ulaşmadı: doğrulama 'yok' der, aynı istek güvenle yeniden gönderilir
+        # D · İstek sunucuya hiç ulaşmadı: 404 yalnız 'henüz sonuç yok' demektir; kesin ret gösterilmez
         page.route('**/api/appointments', lambda route: route.abort())
         before = data.read_bytes(); n = len(posts)
         fill(page, 'Dila Er', 'ayse', 'kesim', '17:00')
-        expect(msg).to_have_attribute('data-kind', 'error')
-        expect(msg).to_contain_text('Randevu kaydedilmedi: sunucuda bu isteğe ait kayıt yok')
+        expect(msg).to_have_attribute('data-kind', 'unknown')
+        expect(msg).to_contain_text('Henüz doğrulanamadı')
+        assert 'kaydedilmedi' not in msg.inner_text().replace('kaydedilmediğini varsayma', '')
+        expect(page.locator('#check')).to_be_visible(); expect(page.locator('#resend')).to_be_visible()
         assert data.read_bytes() == before
         page.unroute('**/api/appointments')
-        page.click('#resend')
+        page.click('#check')                                    # hâlâ sonuç yok: yine belirsiz, POST yok
+        expect(msg).to_contain_text('Henüz doğrulanamadı')
+        assert len(posts) == n + 1
+        page.click('#resend')                                   # aynı kimlikle güvenli yeniden gönderim
         expect(msg).to_have_text('Randevu oluşturuldu: Dila Er · Ayşe Kaya · 17.00–17.30')
         assert len(named('Dila Er')) == 1 and len(posts) == n + 2
+        assert json.loads(posts[-1])['request_id'] == json.loads(posts[-2])['request_id']
 
         # E · Kesin çakışma reddi korunur; liste yenilenemese de ret mesajı değişmez
         page.route('**/api/state', lambda route: route.abort())
-        before = data.read_bytes()
+        before = appointments_of(data)
         fill(page, 'Ege Tan', 'ayse', 'sakal', '16:15')
         expect(msg).to_have_attribute('data-kind', 'error')
         expect(msg).to_have_text('Bu saat dolu: Ayşe Kaya · 11.01.2027 · 16.00–16.30. Başka saat veya personel seç.')
         expect(page.locator('#sync')).to_be_visible()
-        assert data.read_bytes() == before
+        assert appointments_of(data) == before                  # ret kimlikle kaydedilir, randevular değişmez
         check_labels(page)
         page.unroute('**/api/state')
+        # G · Geciken yazma (negatif kontrol): sunucu işleyiciye girdi ama kilitten önce bekliyor, istemci bağlantısı kesildi.
+        # Doğrulama 404 alır ve liste yenilenir; ardından yazma uygulanır. Ekranda kesin ret kalmamalı, kontrol tek POST ile doğrular.
+        n = len(posts)
+        with delayed_write('create') as hold:
+            page.route('**/api/appointments', hold.forward(base))
+            fill(page, 'Gül Ay', 'mert', 'kesim', '17:00')
+            expect(msg).to_have_attribute('data-kind', 'unknown')
+            expect(msg).to_contain_text('Henüz doğrulanamadı')
+            expect(page.locator('#sync')).to_be_hidden()                       # liste yenilemesi tamamlandı
+            assert named('Gül Ay') == [] and hold.entered.is_set()
+            hold.release()
+            assert len(named('Gül Ay')) == 1                                    # ilk yazma şimdi uygulandı
+            assert 'kaydedilmedi' not in msg.inner_text().replace('kaydedilmediğini varsayma', '')
+            expect(msg).to_have_attribute('data-kind', 'unknown')
+            page.unroute('**/api/appointments')
+        page.click('#check')
+        expect(msg).to_have_text('Randevu kaydedildi (yanıt kaybolmuştu, kayıt sunucudan doğrulandı): Gül Ay · Mert Demir · 17.00–17.30')
+        assert len(posts) == n + 1 and len(named('Gül Ay')) == 1
+        check_labels(page)
+        # H · Geciken yazma sonunda kesin reddedilir: kontrol reddi kesin olarak gösterir, kayıt oluşmaz
+        n = len(posts); before = appointments_of(data)
+        with delayed_write('create') as hold:
+            page.route('**/api/appointments', hold.forward(base))
+            fill(page, 'Hale Su', 'mert', 'sakal', '17:15')
+            expect(msg).to_contain_text('Henüz doğrulanamadı')
+            hold.release()
+            page.unroute('**/api/appointments')
+        page.click('#check')
+        expect(msg).to_have_attribute('data-kind', 'error')
+        expect(msg).to_have_text('Bu saat dolu: Mert Demir · 11.01.2027 · 17.00–17.30. Başka saat veya personel seç.')
+        assert appointments_of(data) == before and len(posts) == n + 1
         assert schedule.consistent(stored())
         browser.close()
 
@@ -542,7 +627,7 @@ for width in (390, 1366):
 for width, error in failures.items():
     print(f'belirsiz yazma {width} px BAŞARISIZ · {error}')
 assert not failures, 'belirsiz yazma senaryoları başarısız'
-print('belirsiz yazma: 390 ve 1366 px · başarılı yazma + kesik yenileme, yazma sonrası kayıp yanıt, kayıp yanıt + kesik doğrulama ve aynı kimlikle tekrar, ulaşmayan istek, kesin çakışma + kesik yenileme geçti')
+print('belirsiz yazma: 390 ve 1366 px · başarılı yazma + kesik yenileme, yazma sonrası kayıp yanıt, kayıp yanıt + kesik doğrulama ve aynı kimlikle tekrar, ulaşmayan istek (belirsiz kalır), kesin çakışma + kesik yenileme, geciken yazma (negatif kontrol) ve geciken ret geçti')
 
 
 # --- 8. Tekrar koruması ve salt okunur doğrulama (sunucu) ---
@@ -557,8 +642,17 @@ with running() as (base, data):
     st, r = call(base, '/api/requests/rid-0001-aaaa')
     assert st == 200 and r['status'] == 'applied' and r['appointment'] == r1['appointment']
     assert call(base, '/api/requests/rid-yok-00000')[0] == 404 and call(base, '/api/requests/x')[0] == 422
-    st, r = call(base, '/api/appointments', dict(body, request_id='rid-0002-bbbb'))           # çakışma: kaydedilmez
-    assert st == 409 and call(base, '/api/requests/rid-0002-bbbb')[0] == 404 and data.read_bytes() == raw
+    st, r = call(base, '/api/appointments', dict(body, request_id='rid-0002-bbbb'))           # çakışma: ret kimlikle kaydedilir
+    assert st == 409 and appointments_of(data) == (json.loads(raw)['next'], json.loads(raw)['appointments'])
+    st, v = call(base, '/api/requests/rid-0002-bbbb')
+    assert st == 200 and v['status'] == 'rejected' and v['code'] == 'conflict' and v['conflict'] == r['conflict']
+    # Geç gelen kopya: engel kalksa bile reddedilmiş istek sonradan uygulanmaz
+    stored = json.loads(data.read_text())                                                   # test hazırlığı: engeli kaldır
+    stored['appointments'] = [a for a in stored['appointments'] if a['id'] != r['conflict']]
+    data.write_text(json.dumps(stored, ensure_ascii=False))
+    st, again = call(base, '/api/appointments', dict(body, request_id='rid-0002-bbbb'))
+    assert st == 409 and again['code'] == 'conflict' and appointments_of(data)[1] == stored['appointments']
+    raw = data.read_bytes()
     assert call(base, '/api/appointments', dict(body, request_id='bad id!'))[0] == 422
     results = []                                                                             # aynı kimlikle 10 eşzamanlı tekrar
     same = dict(body, request_id='rid-0003-cccc', time='12:00')
@@ -566,7 +660,7 @@ with running() as (base, data):
     [t.start() for t in threads]; [t.join() for t in threads]
     assert sorted(s for s, _ in results) == [200] * 9 + [201] and len({r['appointment']['id'] for _, r in results}) == 1
     assert len([a for a in json.loads(data.read_text())['appointments'] if a['time'] == '12:00' and a['staff'] == 'deniz']) == 1
-print('tekrar koruması: aynı kimlik tek kayıt, farklı içerik reddi, salt okunur doğrulama, reddedilen istek iz bırakmaz, 10 eşzamanlı tekrar tek kayıt geçti')
+print('tekrar koruması: aynı kimlik tek kayıt, farklı içerik reddi, salt okunur doğrulama, reddedilen istek kimlikle kesin ret olarak kalır ve geç kopyası da reddedilir, 10 eşzamanlı tekrar tek kayıt geçti')
 
 
 # --- 9. Belirsiz yazma sonucu · değiştirme (v1.2, PR #6 incelemesi) · 390 ve 1366 ---
@@ -627,34 +721,76 @@ def uncertain_edit(width):
         assert rec('A-003')['time'] == '16:30'
         page.unroute('**/api/requests/**')
 
-        # D · İstek sunucuya ulaşmadı: 'kaydedilmedi' doğrulanmış bilgidir, aynı istek güvenle yeniden gönderilir
+        # D · İstek sunucuya ulaşmadı: 404 'henüz sonuç yok'tur; kesin ret ve 'eski saatte kaldı' gösterilmez
         page.route('**/reschedule', lambda route: route.abort())
         before = data.read_bytes(); n = len(posts)
         edit(page, 'A-003', '2027-01-11', '17:00')
-        expect(emsg).to_have_attribute('data-kind', 'error')
-        expect(emsg).to_contain_text('Değişiklik kaydedilmedi: sunucuda bu isteğe ait kayıt yok')
+        expect(emsg).to_have_attribute('data-kind', 'unknown')
+        expect(emsg).to_contain_text('Henüz doğrulanamadı')
+        expect(page.locator('#editSummary')).to_contain_text('Son bilinen: Selin Yıldız')
+        assert 'kaydedilmedi' not in emsg.inner_text()
+        expect(page.locator('#editCheck')).to_be_visible(); expect(page.locator('#editResend')).to_be_visible()
         assert data.read_bytes() == before
         page.unroute('**/reschedule')
+        page.click('#editCheck')                               # hâlâ sonuç yok: belirsiz, POST yok
+        expect(emsg).to_contain_text('Henüz doğrulanamadı')
+        assert len(posts) == n + 1
         page.click('#editResend')
         expect(msg).to_have_text('Randevu taşındı: Selin Yıldız · Ayşe Kaya · Saç kesimi · 11.01.2027 17.00–17.30')
         assert rec('A-003')['time'] == '17:00' and len(posts) == n + 2
+        assert json.loads(posts[-1])['request_id'] == json.loads(posts[-2])['request_id']
 
         # E · Kesin çakışma reddi: randevu eski yerinde kalır, ret mesajı liste yenilenemese de korunur
         page.route('**/api/state', lambda route: route.abort())
-        before = data.read_bytes()
+        before = appointments_of(data)
         edit(page, 'A-003', '2027-01-11', '12:30')
         edit_error(page, 'Bu saat dolu: Ayşe Kaya · 11.01.2027 · 12.00–13.30. Randevu eski saatinde kaldı.')
         expect(page.locator('#sync')).to_be_visible()
-        assert data.read_bytes() == before and rec('A-003')['time'] == '17:00'
+        assert appointments_of(data) == before and rec('A-003')['time'] == '17:00'
         page.unroute('**/api/state')
         # F · Bayat ekran reddi korunur: kayıt başka yerde değişir, bu ekrandan gönderilen eski bilgi ezilmez
         page.click('#cancel')
         call(base, '/api/appointments/A-003/reschedule', dict(date='2027-01-11', time='09:00', **{'from': dict(date='2027-01-11', time='17:00')}))
-        before = data.read_bytes()
+        before = appointments_of(data)
         edit(page, 'A-003', '2027-01-11', '17:30')
         edit_error(page, 'başka bir yerde değişti')
         expect(page.locator('#editSummary')).to_contain_text('09.00–09.30')
-        assert data.read_bytes() == before and rec('A-003')['time'] == '09:00'
+        assert appointments_of(data) == before and rec('A-003')['time'] == '09:00'
+        page.click('#cancel')
+        # G · Geciken taşıma (negatif kontrol): sunucu işleyiciye girdi ama kilitten önce bekliyor, bağlantı kesildi.
+        # Doğrulama 404, liste yenilenir; sonra taşıma uygulanır. Kesin ret kalmamalı, özet 'Son bilinen', kontrol tek POST ile doğrular.
+        n = len(posts)
+        with delayed_write('reschedule') as hold:
+            page.route('**/reschedule', hold.forward(base))
+            edit(page, 'A-002', '2027-01-11', '11:00')
+            expect(emsg).to_have_attribute('data-kind', 'unknown')
+            expect(emsg).to_contain_text('Henüz doğrulanamadı')
+            expect(page.locator('#editSummary')).to_contain_text('Son bilinen: Can Öztürk')
+            expect(page.locator('#sync')).to_be_hidden()
+            assert rec('A-002')['time'] == '15:00' and hold.entered.is_set()
+            hold.release()
+            assert rec('A-002')['time'] == '11:00'                              # ilk taşıma şimdi uygulandı
+            assert 'kaydedilmedi' not in emsg.inner_text() and 'eski saatinde kaldı' not in emsg.inner_text()
+            expect(page.locator('#editSummary')).to_contain_text('Son bilinen')
+            page.unroute('**/reschedule')
+        page.click('#editCheck')
+        expect(msg).to_have_text('Randevu taşındı (yanıt kaybolmuştu, kayıt sunucudan doğrulandı): Can Öztürk · Mert Demir · Saç kesimi · 11.01.2027 11.00–11.30')
+        assert len(posts) == n + 1
+        check_labels(page)
+        # H · Geciken taşıma sonunda kesin reddedilir (başka bir istek araya girer): kontrol reddi kesin gösterir
+        n = len(posts)
+        with delayed_write('reschedule') as hold:
+            page.route('**/reschedule', hold.forward(base))
+            edit(page, 'A-002', '2027-01-11', '13:00')
+            expect(emsg).to_contain_text('Henüz doğrulanamadı')
+            page.unroute('**/reschedule')
+            assert call(base, '/api/appointments', dict(customer='Araya Giren', staff='mert', service='kesim', date='2027-01-11', time='13:00'))[0] == 201
+            hold.release()
+        before = appointments_of(data)
+        page.click('#editCheck')
+        expect(emsg).to_have_attribute('data-kind', 'error')
+        expect(emsg).to_have_text('Bu saat dolu: Mert Demir · 11.01.2027 · 13.00–13.30. Randevu eski saatinde kaldı.')
+        assert appointments_of(data) == before and rec('A-002')['time'] == '11:00' and len(posts) == n + 1
         assert schedule.consistent(json.loads(data.read_text())['appointments'])
         browser.close()
 
@@ -668,7 +804,7 @@ for width in (390, 1366):
 for width, error in failures.items():
     print(f'belirsiz değiştirme {width} px BAŞARISIZ · {error}')
 assert not failures, 'belirsiz değiştirme senaryoları başarısız'
-print('belirsiz değiştirme: 390 ve 1366 px · başarılı taşıma + kesik yenileme, taşıma sonrası kayıp yanıt, kayıp yanıt + kesik doğrulama ve aynı kimlikle tekrar, ulaşmayan istek, kesin çakışma + kesik yenileme, bayat ekran geçti')
+print('belirsiz değiştirme: 390 ve 1366 px · başarılı taşıma + kesik yenileme, taşıma sonrası kayıp yanıt, kayıp yanıt + kesik doğrulama ve aynı kimlikle tekrar, ulaşmayan istek (belirsiz kalır), kesin çakışma + kesik yenileme, bayat ekran, geciken taşıma (negatif kontrol) ve geciken ret geçti')
 
 
 # --- 10. Değiştirmede tekrar koruması (sunucu) ---
@@ -683,8 +819,12 @@ with running() as (base, data):
     assert st == 422 and r['code'] == 'request_reused' and data.read_bytes() == raw   # aynı kimlik başka randevu için
     assert call(base, '/api/requests/mv-0001-aaaa')[1]['kind'] == 'reschedule'
     st, r = call(base, '/api/appointments/A-001/reschedule', dict(request_id='mv-0002-bbbb', date='2027-01-11', time='14:00', **{'from': dict(date='2027-01-11', time='12:00')}))
-    assert st == 409 and r['code'] == 'conflict' and call(base, '/api/requests/mv-0002-bbbb')[0] == 404 and data.read_bytes() == raw
-print('değiştirme tekrar koruması: bayat görünen tekrar ilk sonucu döndürür, kimlik başka randevuda reddedilir, reddedilen istek iz bırakmaz geçti')
+    assert st == 409 and r['code'] == 'conflict' and appointments_of(data)[1] == json.loads(raw)['appointments']
+    st, v = call(base, '/api/requests/mv-0002-bbbb')
+    assert st == 200 and v['status'] == 'rejected' and v['kind'] == 'reschedule' and v['code'] == 'conflict'
+    st, again = call(base, '/api/appointments/A-001/reschedule', dict(request_id='mv-0002-bbbb', date='2027-01-11', time='14:00', **{'from': dict(date='2027-01-11', time='12:00')}))
+    assert st == 409 and again['code'] == 'conflict'                         # geç kopya aynı reddi alır
+print('değiştirme tekrar koruması: bayat görünen tekrar ilk sonucu döndürür, kimlik başka randevuda reddedilir, reddedilen değişiklik kimlikle kesin ret olarak kalır ve geç kopyası da reddedilir geçti')
 
 if capture:
     capture.mkdir(parents=True)

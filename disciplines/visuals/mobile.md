@@ -7,7 +7,7 @@ Ayrıntı için görüntüyü aç. Kullanım izni ürün kaydından gelir.
 
 | Ön izleme | Proje ve görsel | Kullanım · Bağlı asıllar |
 | --- | --- | --- |
-| ![Yeniden açılan liste · 3 ürün · 2 alındı](../../examples/alisveris-listesi/visuals/mobile/list.png) | [Alışveriş listesi](../../products/alisveris-listesi/README.md) · [LST-01 · Yeniden açılan liste · 3 ürün · 2 alındı](../../examples/alisveris-listesi/visuals/mobile/list.png) | internal_review  |
+| ![Adetleriyle yeniden açılan liste · 3 ürün · 2 alındı](../../examples/alisveris-listesi/visuals/mobile/list.png) | [Alışveriş listesi](../../products/alisveris-listesi/README.md) · [LST-01 · Adetleriyle yeniden açılan liste · 3 ürün · 2 alındı](../../examples/alisveris-listesi/visuals/mobile/list.png) | internal_review  |
 | ![Cüzdan hareketi · ◷ Bekliyor](../../examples/rebirth-finance/visuals/mobile/transfer/wallet/pending.png) | [Rebirth Finance](../../products/rebirth-finance/README.md) · [VIS-001 · Cüzdan hareketi · ◷ Bekliyor](../../examples/rebirth-finance/visuals/mobile/transfer/wallet/pending.png) | internal_review  |
 | ![QR ödeme sonucu · ◷ Bekliyor](../../examples/rebirth-finance/visuals/mobile/transfer/qr/pending.png) | [Rebirth Finance](../../products/rebirth-finance/README.md) · [VIS-002 · QR ödeme sonucu · ◷ Bekliyor](../../examples/rebirth-finance/visuals/mobile/transfer/qr/pending.png) | internal_review  |
 | ![Cüzdan hareketi · ✓ Ödendi](../../examples/rebirth-finance/visuals/mobile/transfer/wallet/completed.png) | [Rebirth Finance](../../products/rebirth-finance/README.md) · [VIS-003 · Cüzdan hareketi · ✓ Ödendi](../../examples/rebirth-finance/visuals/mobile/transfer/wallet/completed.png) | internal_review  |
@@ -27,4 +27,4 @@ Ayrıntı için görüntüyü aç. Kullanım izni ürün kaydından gelir.
 | ![İşlem özeti · Bağlantı doğrulanamadı · Durum doğrulanamadı](../../examples/rebirth-finance/visuals/mobile/summary/invalid/other-id.png) | [Rebirth Finance](../../products/rebirth-finance/README.md) · [SUM-009 · İşlem özeti · Bağlantı doğrulanamadı · Durum doğrulanamadı](../../examples/rebirth-finance/visuals/mobile/summary/invalid/other-id.png) | internal_review  |
 | ![İki dalga · Okul grubu · 1 Ocak 2027 · 1 / 5](../../examples/sergi/mobile.png) | [Biçimler · Sergi rehberi](../../products/sergi/README.md) · [ART-01 · İki dalga · Okul grubu · 1 Ocak 2027 · 1 / 5](../../examples/sergi/mobile.png) | internal_review  |
 
-Görünüm sürümü · 82dffaafd536
+Görünüm sürümü · fcd929160432

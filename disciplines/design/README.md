@@ -15,7 +15,7 @@ Henüz kayıt yok.
 
 | Proje ve alan | Kaynak |
 | --- | --- |
-| [Alışveriş listesi](../../products/alisveris-listesi/README.md) / [Liste](../../products/alisveris-listesi/areas/list.md) | [L01–L04 · Kapsam, kararlar ve doğrulama](../../examples/alisveris-listesi/README.md) |
+| [Alışveriş listesi](../../products/alisveris-listesi/README.md) / [Liste](../../products/alisveris-listesi/areas/list.md) | [L01–L05 · Kapsam, kararlar ve doğrulama](../../examples/alisveris-listesi/README.md) |
 | [Alışveriş listesi](../../products/alisveris-listesi/README.md) / [Liste](../../products/alisveris-listesi/areas/list.md) | [Liste ekranı](../../examples/alisveris-listesi/index.html) |
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [Cüzdan](../../products/rebirth-finance/areas/wallet.md) | [Cüzdan · Kapsam ve sahneler](../../examples/rebirth-finance/products/wallet/README.md) |
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [QR ödeme](../../products/rebirth-finance/areas/qr.md) | [QR ödeme · Kapsam ve sahneler](../../examples/rebirth-finance/products/qr-payment/README.md) |
@@ -27,4 +27,4 @@ Henüz kayıt yok.
 | [Biçimler · Sergi rehberi](../../products/sergi/README.md) / [Eser rehberi](../../products/sergi/areas/guide.md) | [Tek eser seçimi](../../examples/sergi/index.html) |
 
 
-Görünüm sürümü · e8aeb923ca7e
+Görünüm sürümü · 963231221d52

@@ -30,7 +30,16 @@ with sync_playwright() as pw:
         expect(page.locator('#summary')).to_have_text('')
 
         box = page.get_by_label('Ürün adı')
+        quantity = page.locator('#quantity')
+        box.fill('Geçersiz')
+        for value in ['', '0', '-1', '1.5', '1000']:
+            quantity.fill(value)
+            page.click('#add button')
+            assert not names(page)
+        quantity.fill('1')
         for item in ['Süt', 'Tam buğday ekmeği', 'Yumurta (10 adet)', 'Domates']:
+            expect(quantity).to_have_value('1')
+            quantity.fill(str({'Süt':2, 'Domates':5}.get(item,1)))
             box.fill(item)
             box.press('Enter')
         expect(box).to_have_value('')
@@ -46,6 +55,11 @@ with sync_playwright() as pw:
         expect(page.locator('#summary')).to_have_text('3 ürün · 2 alındı')
         expect(page.locator('#status')).to_have_text('')
 
+        page.get_by_role('button', name='Azalt: Domates').click()
+        page.get_by_role('button', name='Artır: Tam buğday ekmeği').click()
+        page.get_by_role('button', name='Azalt: Tam buğday ekmeği').click()
+        expect(page.get_by_role('button', name='Azalt: Tam buğday ekmeği')).to_be_disabled()
+
         # Sayfayı kapatıp yeniden açınca aynı liste ve işaretler gelir.
         page.close()
         page = context.new_page()
@@ -54,6 +68,10 @@ with sync_playwright() as pw:
         assert page.locator('#items input').evaluate_all('a=>a.map(i=>i.checked)') == [True, False, True]
         expect(page.locator('#summary')).to_have_text('3 ürün · 2 alındı')
 
+        expect(page.locator('.stepper b')).to_have_text(['2','1','4'])
+        assert page.evaluate("k=>JSON.parse(localStorage[k]).items.map(i=>i.quantity)", KEY) == [2,1,4]
+        expect(page.locator('#name')).to_have_value('')
+        expect(page.locator('#quantity')).to_have_value('1')
         if shots:
             # Odak ve geçiş efektleri kareye girmesin: aynı kaynak her çekimde aynı kareyi verir.
             page.mouse.move(0, 0)
@@ -70,6 +88,8 @@ with sync_playwright() as pw:
         # İkinci sekme: değişiklik ilk sekmede görünür, eski ekran diğerini ezmez.
         other = context.new_page()
         other.goto(url)
+        other.get_by_role('button', name='Artır: Domates').click()
+        expect(page.locator('.stepper b')).to_have_text(['2','1','5'])
         other.get_by_label('Ürün adı').fill('Peynir')
         other.get_by_role('button', name='Ekle').click()
         other.get_by_role('button', name='Sil: Süt').click()
@@ -86,10 +106,15 @@ with sync_playwright() as pw:
         # Yazma reddedilirse ekran son kaydı gösterir ve kullanıcı bilgilendirilir.
         before = page.evaluate('k=>localStorage.getItem(k)', KEY)
         page.evaluate("()=>{Storage.prototype.setItem=function(){throw new DOMException('dolu','QuotaExceededError')}}")
+        page.get_by_role('button', name='Artır: Domates').click()
+        expect(page.locator('#status')).to_contain_text('kaydedilemedi')
+        expect(page.locator('.stepper b').nth(1)).to_have_text('5')
+        page.locator('#quantity').fill('3')
         page.get_by_label('Ürün adı').fill('Kahve')
         page.get_by_role('button', name='Ekle').click()
         expect(page.locator('#status')).to_contain_text('Değişiklik kaydedilemedi')
         expect(page.get_by_label('Ürün adı')).to_have_value('Kahve')
+        expect(page.locator('#quantity')).to_have_value('3')
         page.get_by_label('Domates', exact=True).click()
         expect(page.get_by_label('Domates', exact=True)).to_be_checked()
         assert names(page) == ['Tam buğday ekmeği', 'Domates', 'Peynir', 'Zeytin', 'Çay']

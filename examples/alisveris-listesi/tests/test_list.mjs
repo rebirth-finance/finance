@@ -101,3 +101,28 @@ test('v1 kaydındaki eksik alanlar güvenle okunur', () => {
   const raw = JSON.stringify({ version: 1, items: [{ id: 'a', name: 'Süt' }, { id: 'b', name: '' }, null, { id: 'c', name: 'Çay', done: 'evet' }, { id: 'd', name: 'Un', done: true }] });
   assert.deepEqual(names(L.read(memory({ [L.KEY]: raw })).items), ['Süt', 'Çay', 'Un✓']);
 });
+
+test('Eski v1 kayıt okunurken değişmez, işaret ve sıra korunur', () => {
+  const raw = JSON.stringify({version:1,items:[{id:'a',name:'Süt',done:true}]});
+  const s = memory({[L.KEY]:raw});
+  assert.equal(L.read(s).items[0].quantity, 1);
+  assert.equal(s.getItem(L.KEY),raw);
+  L.add(s,'Süt','b',4);
+  L.adjust(s,'a',1);
+  assert.deepEqual(L.read(s).items.map(i=>[i.id,i.quantity,i.done]),[['a',2,true],['b',4,false]]);
+  L.setDone(s,'b',true);
+  assert.equal(L.adjust(s,'b',-1).items[1].quantity,3);
+});
+
+test('Sınır, geçersiz miktar ve silinmiş satır yazmayı engeller', () => {
+  const s = memory();
+  for (const q of [0,-1,1.2,1000,NaN,null,'2']) assert.equal(L.add(s,'Un','x',q).error,'quantity');
+  assert.equal(s.getItem(L.KEY),null);
+  L.add(s,'Un','x',999);
+  L.add(s,'Çay','y');
+  const before = s.getItem(L.KEY);
+  assert.equal(L.adjust(s,'x',1).error,'quantity');
+  assert.equal(L.adjust(s,'y',-1).error,'quantity');
+  assert.equal(L.adjust(s,'z',1).error,'missing');
+  assert.equal(s.getItem(L.KEY),before);
+});

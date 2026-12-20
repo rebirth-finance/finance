@@ -1,13 +1,13 @@
 {
   "name": "Alışveriş listesi",
   "stage": "Prototip",
-  "purpose": "Tek kişinin alışveriş listesini bu tarayıcıda tutması. Dahili, sentetik örnek.",
+  "purpose": "Tek kişinin alışveriş listesini adetleriyle bu tarayıcıda tutması. Dahili, sentetik örnek.",
   "areas": {
     "list": "Liste"
   },
   "records": [
     {
-      "title": "L01–L04 · Kapsam, kararlar ve doğrulama",
+      "title": "L01–L05 · Kapsam, kararlar ve doğrulama",
       "path": "examples/alisveris-listesi/README.md",
       "areas": [
         "list"
@@ -93,7 +93,7 @@
       ]
     },
     {
-      "title": "Yeniden açılan liste · 3 ürün · 2 alındı",
+      "title": "Adetleriyle yeniden açılan liste · 3 ürün · 2 alındı",
       "path": "examples/alisveris-listesi/visuals/mobile/list.png",
       "areas": [
         "list"
@@ -113,7 +113,7 @@
       ]
     },
     {
-      "title": "Yeniden açılan liste · 3 ürün · 2 alındı",
+      "title": "Adetleriyle yeniden açılan liste · 3 ürün · 2 alındı",
       "path": "examples/alisveris-listesi/visuals/desktop/list.png",
       "areas": [
         "list"

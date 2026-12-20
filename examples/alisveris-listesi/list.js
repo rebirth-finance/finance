@@ -6,6 +6,8 @@
   const VERSION = 1;
   const MAX_NAME = 80;
 
+  const validQuantity = q => Number.isSafeInteger(q) && q >= 1 && q <= 999;
+
   // Kayıt her işlemden önce yeniden okunur. Ekran yalnız kalıcı kayıttaki listeyi gösterir.
   function read(storage) {
     let raw;
@@ -16,7 +18,7 @@
       if (!data || data.version !== VERSION || !Array.isArray(data.items)) throw new Error('format');
       const items = data.items
         .filter(i => i && typeof i.id === 'string' && typeof i.name === 'string' && i.name.trim())
-        .map(i => ({ id: i.id, name: i.name, done: i.done === true }));
+        .map(i => ({ id: i.id, name: i.name, done: i.done === true, quantity: validQuantity(i.quantity) ? i.quantity : 1 }));
       return { items, raw };
     } catch (e) {
       return { items: [], raw, error: 'unreadable' };
@@ -42,9 +44,24 @@
     return String(name == null ? '' : name).replace(/\s+/g, ' ').trim().slice(0, MAX_NAME);
   }
 
-  function add(storage, name, id) {
+  function add(storage, name, id, quantity = 1) {
     const clean = cleanName(name);
-    return change(storage, items => clean ? { items: items.concat({ id, name: clean, done: false }) } : { error: 'empty' });
+    return change(storage, items => {
+      if (!clean) return { error: 'empty' };
+      if (!validQuantity(quantity)) return { error: 'quantity' };
+      return { items: items.concat({ id, name: clean, done: false, quantity }) };
+    });
+  }
+
+  // Bir adımı ekrandaki eski değere değil, son kaydedilmiş adede uygula.
+  function adjust(storage, id, delta) {
+    return change(storage, items => {
+      const item = items.find(i => i.id === id);
+      if (!item) return { error: 'missing' };
+      if (![1, -1].includes(delta) || !validQuantity(item.quantity + delta)) return { error: 'quantity' };
+      item.quantity += delta;
+      return { items };
+    });
   }
 
   // İstenen son durum açıkça verilir. Eski ekrandan gelen tekrar, diğer pencerenin işaretini tersine çevirmez.
@@ -66,7 +83,7 @@
     return Date.now().toString(36) + Math.random().toString(36).slice(2);
   }
 
-  const api = { KEY, BACKUP, VERSION, MAX_NAME, read, add, setDone, remove, newId, cleanName };
+  const api = { KEY, BACKUP, VERSION, MAX_NAME, read, add, adjust, setDone, remove, newId, cleanName };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.ShoppingList = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

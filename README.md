@@ -15,6 +15,7 @@
 
 | Proje | Kapsam | Ürün alanları |
 | --- | --- | --- |
+| [Kuaför Nil · Randevu](products/randevu/README.md) | Prototip | [Randevu oluşturma](products/randevu/areas/booking.md) · [Çakışma denetimi · Ekransız](products/randevu/areas/conflict.md) |
 | [Rebirth Finance](products/rebirth-finance/README.md) | Dahili prototip | [Cüzdan](products/rebirth-finance/areas/wallet.md) · [QR ödeme](products/rebirth-finance/areas/qr.md) · [İşlem özeti](products/rebirth-finance/areas/summary.md) |
 | [Biçimler · Sergi rehberi](products/sergi/README.md) | Prototip | [Eser rehberi](products/sergi/areas/guide.md) · [Seçki sınırı · Ekransız](products/sergi/areas/capacity.md) |
 
@@ -41,4 +42,4 @@
 
 [Başlangıç v1.0](docs/v1.0/01_problem_nedir.md) · [Denetim](workspace/AUDIT.md) · [İlk hedefler](docs/01_problem_nedir.md) · [Çözüm](docs/02_cozum_nedir.md) · [Mimari](docs/03_calisma_ortami_mimarisi.md) · [Tek prompt örnekleri](docs/04_tek_promptla_x_yapma.md) · [Sonuç ölçümü](docs/05_vibe_coding_3_kural.md) · [Yeni proje](docs/_template/README.md) · [Ajan talimatları](AGENTS.md) · [Kayıt örnekleri](workspace/RECORDS.md)
 
-Görünüm sürümü · a9de06a82487
+Görünüm sürümü · bcd75c00d596

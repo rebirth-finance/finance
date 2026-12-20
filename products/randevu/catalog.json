@@ -1,0 +1,188 @@
+{
+  "name": "Kuaför Nil · Randevu",
+  "stage": "Prototip",
+  "purpose": "Küçük bir işletmenin personel randevularını masaüstü ve telefondan oluşturması, aynı personelde çakışmanın engellenmesi. Dahili, sentetik veri.",
+  "example": true,
+  "areas": {
+    "booking": "Randevu oluşturma",
+    "conflict": "Çakışma denetimi · Ekransız"
+  },
+  "records": [
+    {
+      "title": "Kapsam, kararlar D01–D05, çalıştırma ve doğrulama",
+      "path": "examples/randevu/README.md",
+      "disciplines": [
+        "product",
+        "decisions",
+        "design",
+        "engineering",
+        "roadmap",
+        "status"
+      ],
+      "areas": [
+        "*"
+      ]
+    },
+    {
+      "title": "Randevu ekranı · masaüstü ve telefon",
+      "path": "examples/randevu/index.html",
+      "disciplines": [
+        "design",
+        "engineering"
+      ],
+      "areas": [
+        "booking"
+      ]
+    },
+    {
+      "title": "Yerel sunucu ve tek kilitli kayıt",
+      "path": "examples/randevu/server.py",
+      "disciplines": [
+        "engineering"
+      ],
+      "areas": [
+        "booking",
+        "conflict"
+      ]
+    },
+    {
+      "title": "Çakışma kuralı ve girdi doğrulama",
+      "path": "examples/randevu/schedule.py",
+      "disciplines": [
+        "engineering"
+      ],
+      "areas": [
+        "conflict"
+      ]
+    },
+    {
+      "title": "Kural, sunucu, eşzamanlılık ve iki cihaz testi",
+      "path": "examples/randevu/tests/test_randevu.py",
+      "disciplines": [
+        "quality"
+      ],
+      "areas": [
+        "*"
+      ]
+    },
+    {
+      "title": "Aynı personelde çakışan randevu yok",
+      "path": "products/randevu/business-rules/RULE-APT-001.md",
+      "disciplines": [
+        "business-rules",
+        "quality"
+      ],
+      "areas": [
+        "booking",
+        "conflict"
+      ],
+      "rule_id": "RULE-APT-001",
+      "tests": [
+        "examples/randevu/tests/test_randevu.py"
+      ]
+    },
+    {
+      "title": "Kayıtlı programda çakışma olmaz",
+      "path": "products/randevu/invariants/INV-APT-001.md",
+      "disciplines": [
+        "invariants",
+        "quality"
+      ],
+      "areas": [
+        "booking",
+        "conflict"
+      ],
+      "rule_id": "INV-APT-001",
+      "tests": [
+        "examples/randevu/tests/test_randevu.py"
+      ]
+    },
+    {
+      "title": "Telefonda randevu oluşturuldu · Deniz Aydın 11.00–11.30",
+      "path": "examples/randevu/visuals/mobile/created.png",
+      "disciplines": [
+        "visuals"
+      ],
+      "areas": [
+        "booking"
+      ],
+      "asset": "APT-01",
+      "device": "mobile",
+      "usage": "internal_review",
+      "sources": [],
+      "inputs": [
+        "examples/randevu/index.html",
+        "examples/randevu/server.py",
+        "examples/randevu/schedule.py",
+        "products/randevu/business-rules/RULE-APT-001.md",
+        "products/randevu/invariants/INV-APT-001.md"
+      ]
+    },
+    {
+      "title": "Masaüstünde çakışma reddi · Deniz Aydın 11.15",
+      "path": "examples/randevu/visuals/desktop/conflict.png",
+      "disciplines": [
+        "visuals"
+      ],
+      "areas": [
+        "booking",
+        "conflict"
+      ],
+      "asset": "APT-02",
+      "device": "desktop",
+      "usage": "internal_review",
+      "sources": [],
+      "inputs": [
+        "examples/randevu/index.html",
+        "examples/randevu/server.py",
+        "examples/randevu/schedule.py",
+        "products/randevu/business-rules/RULE-APT-001.md",
+        "products/randevu/invariants/INV-APT-001.md"
+      ]
+    },
+    {
+      "title": "Masaüstünde bitişik ve farklı personel randevuları",
+      "path": "examples/randevu/visuals/desktop/created.png",
+      "disciplines": [
+        "visuals"
+      ],
+      "areas": [
+        "booking",
+        "conflict"
+      ],
+      "asset": "APT-03",
+      "device": "desktop",
+      "usage": "internal_review",
+      "sources": [],
+      "inputs": [
+        "examples/randevu/index.html",
+        "examples/randevu/server.py",
+        "examples/randevu/schedule.py",
+        "products/randevu/business-rules/RULE-APT-001.md",
+        "products/randevu/invariants/INV-APT-001.md"
+      ]
+    },
+    {
+      "title": "Telefonda çakışma reddi · Mert Demir 10.00",
+      "path": "examples/randevu/visuals/mobile/conflict.png",
+      "disciplines": [
+        "visuals"
+      ],
+      "areas": [
+        "booking",
+        "conflict"
+      ],
+      "asset": "APT-04",
+      "device": "mobile",
+      "usage": "internal_review",
+      "sources": [],
+      "inputs": [
+        "examples/randevu/index.html",
+        "examples/randevu/server.py",
+        "examples/randevu/schedule.py",
+        "products/randevu/business-rules/RULE-APT-001.md",
+        "products/randevu/invariants/INV-APT-001.md"
+      ]
+    }
+  ]
+}

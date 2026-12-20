@@ -1,0 +1,95 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuaför Nil · Randevular · Prototip</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f2ee;color:#2a2622;font:16px/1.45 system-ui,Arial,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:16px clamp(16px,4vw,40px);background:#fff;border-bottom:1px solid #e6dfd6}
+header strong{font-size:20px;letter-spacing:-.4px}header strong span{color:#8a5a3c}
+.tags{display:flex;gap:6px;flex-wrap:wrap}.tags span{background:#fbe9d0;color:#6b3f12;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:600}
+main{max-width:1120px;margin:24px auto;padding:0 clamp(16px,4vw,40px);display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:28px;align-items:start}
+h1{font-size:22px;margin:0 0 14px}h2{font-size:18px;margin:0}
+form,.day{background:#fff;border-radius:18px;padding:22px;box-shadow:0 6px 24px #3a2a1a0d}
+label{display:block;font-size:13px;font-weight:600;color:#5d544b;margin:12px 0 5px}
+input,select{width:100%;font:inherit;padding:10px 12px;border:1px solid #cfc4b8;border-radius:10px;background:#fff;color:inherit}
+input:focus,select:focus,button:focus-visible{outline:2px solid #8a5a3c;outline-offset:1px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;font-weight:600;border:none;border-radius:12px;padding:12px 16px;cursor:pointer;background:#8a5a3c;color:#fff;width:100%;margin-top:18px}
+button:disabled{opacity:.6;cursor:wait}
+#message{margin-top:14px;border-radius:12px;padding:12px 14px;font-size:14px}
+#message[data-kind=ok]{background:#def5e5;color:#17552c}#message[data-kind=error]{background:#fde2e0;color:#80231b}
+#message:empty{display:none}
+.dayhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}.dayhead span{color:#6d645b;font-size:14px}
+.staff{border-top:1px solid #eee6dc;padding:14px 0 6px}.staff h3{font-size:15px;margin:0 0 8px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{display:flex;justify-content:space-between;gap:10px;background:#f8f4ef;border-radius:10px;padding:10px 12px;font-size:14px;border:2px solid transparent}
+li b{white-space:nowrap}li.new{border-color:#2f8a4a}li.conflict{border-color:#c0392b}
+.empty{color:#857b70;font-size:14px}
+footer{max-width:1120px;margin:8px auto 28px;padding:0 clamp(16px,4vw,40px);color:#6d645b;font-size:12px}
+@media(max-width:760px){main{grid-template-columns:1fr;margin:16px auto;gap:18px}form,.day{padding:18px}}
+</style>
+<header><strong>Kuaför <span>Nil</span> · Randevular</strong><span class="tags"><span id="prototype">Prototip</span><span id="synthetic">Sentetik veri</span></span></header>
+<main>
+<form id="create" novalidate>
+ <h1>Yeni randevu</h1>
+ <label for="customer">Müşteri adı</label><input id="customer" name="customer" autocomplete="off" maxlength="60" required>
+ <label for="staff">Personel</label><select id="staff" name="staff" required></select>
+ <label for="service">Hizmet</label><select id="service" name="service" required></select>
+ <div class="pair"><div><label for="date">Tarih</label><input id="date" name="date" type="date" required value="2027-01-11"></div>
+ <div><label for="time">Saat</label><select id="time" name="time" required></select></div></div>
+ <button id="submit" type="submit">Randevu oluştur</button>
+ <div id="message" role="status" aria-live="polite"></div>
+</form>
+<section class="day" aria-labelledby="dayTitle"><div class="dayhead"><h2 id="dayTitle">Günün programı</h2><span id="dayLabel"></span></div><div id="schedule"></div></section>
+</main>
+<footer>Örnek işletme ve kişiler sentetiktir. Randevular yerel örnek sunucusunda tutulur; aynı personel için çakışma denetimini sunucu yapar.</footer>
+<script>
+const $=id=>document.getElementById(id);
+let state=null,highlight={};
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const dot=t=>t.replace(':','.');
+function end(a){const [h,m]=a.time.split(':').map(Number);return hm(h*60+m+state.services[a.service].minutes)}
+async function load(){
+ const r=await fetch('/api/state',{cache:'no-store'});state=await r.json();
+ if(!$('staff').options.length){
+  for(const [k,v] of Object.entries(state.staff))$('staff').add(new Option(v,k));
+  for(const [k,v] of Object.entries(state.services))$('service').add(new Option(v.name+' · '+v.minutes+' dk',k));
+  for(let m=state.hours.open;m<state.hours.close;m+=state.hours.step)$('time').add(new Option(dot(hm(m)),hm(m)));
+ }
+ render();
+}
+function render(){
+ const date=$('date').value;
+ $('dayLabel').textContent=date?new Date(date+'T12:00').toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
+ const box=$('schedule');box.replaceChildren();
+ for(const [k,name] of Object.entries(state.staff)){
+  const sec=document.createElement('div');sec.className='staff';sec.dataset.staff=k;
+  sec.append(Object.assign(document.createElement('h3'),{textContent:name}));
+  const items=state.appointments.filter(a=>a.staff===k&&a.date===date).sort((a,b)=>a.time.localeCompare(b.time));
+  if(!items.length){sec.append(Object.assign(document.createElement('p'),{className:'empty',textContent:'Randevu yok'}))}
+  else{const ul=document.createElement('ul');
+   for(const a of items){const li=document.createElement('li');li.dataset.id=a.id;
+    if(highlight[a.id])li.className=highlight[a.id];
+    li.append(Object.assign(document.createElement('b'),{textContent:dot(a.time)+'–'+dot(end(a))}),Object.assign(document.createElement('span'),{textContent:a.customer+' · '+state.services[a.service].name}));
+    ul.append(li)}
+   sec.append(ul)}
+  box.append(sec);
+ }
+}
+function say(kind,text){$('message').dataset.kind=kind;$('message').textContent=text}
+$('date').addEventListener('change',()=>{highlight={};render()});
+$('create').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const data=Object.fromEntries(new FormData(e.target));
+ if(!data.customer.trim()){say('error','Müşteri adı gerekli.');$('customer').focus();return}
+ $('submit').disabled=true;
+ try{
+  const r=await fetch('/api/appointments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  const body=await r.json();
+  await load();
+  if(r.ok){highlight={[body.appointment.id]:'new'};say('ok','Randevu oluşturuldu: '+body.appointment.customer+' · '+state.staff[body.appointment.staff]+' · '+dot(body.appointment.time)+'–'+dot(end(body.appointment)));$('customer').value=''}
+  else{highlight=body.conflict?{[body.conflict]:'conflict'}:{};say('error',body.message)}
+  render();
+ }catch(err){say('error','Sunucuya ulaşılamadı. Randevu kaydedilmedi.')}
+ finally{$('submit').disabled=false}
+});
+load().catch(()=>say('error','Sunucuya ulaşılamadı. Sayfayı server.py ile açın.'));
+</script></html>

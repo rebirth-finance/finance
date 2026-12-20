@@ -1,0 +1,260 @@
+"""Randevu örneği testleri. Kökten: python3 examples/randevu/tests/test_randevu.py
+
+Varsayılan çalıştırma salt okunurdur: veri geçici dizinde, depo dosyaları değişmez.
+--capture DİZİN yalnız aday görüntüleri depo dışındaki yeni bir dizine yazar.
+Tarayıcı için Playwright ve Chromium gerekir; CHROMIUM_PATH isteğe bağlı.
+"""
+import json, os, sys, tempfile, threading, urllib.request, urllib.error
+from pathlib import Path
+from contextlib import contextmanager
+
+HERE = Path(__file__).resolve().parents[1]
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(HERE))
+sys.dont_write_bytecode = True
+import schedule, server
+
+capture = None
+if '--capture' in sys.argv:
+    capture = Path(sys.argv[sys.argv.index('--capture') + 1]).resolve()
+    if capture.is_relative_to(ROOT) or capture.exists():
+        raise SystemExit('--capture için depo dışında yeni bir dizin ver.')
+
+
+def appt(staff='ayse', service='kesim', date='2027-01-11', time='10:00', id='X', customer='Test'):
+    return dict(id=id, customer=customer, staff=staff, service=service, date=date, time=time)
+
+
+def rejects(code, fn, *args):
+    try:
+        fn(*args)
+    except schedule.Rejected as e:
+        assert e.code == code, (code, e.code, e.message)
+        return e
+    raise AssertionError(f'reddedilmedi: {code} {args}')
+
+
+# --- 1. Ekransız kural (RULE-APT-001) ---
+def unit(s):
+    a = appt(time='10:00')                                   # 10.00–10.30
+    assert s.overlaps(a, appt(time='10:15', service='sakal'))  # içeride
+    assert s.overlaps(a, appt(time='09:45'))                 # 09.45–10.15 kesişir
+    assert s.overlaps(appt(service='boya', time='10:00'), appt(time='11:00'))  # uzun hizmet kapsar
+    assert not s.overlaps(a, appt(time='10:30'))             # bitiş = başlangıç: çakışma değil
+    assert not s.overlaps(a, appt(time='09:30'))             # 09.30–10.00 bitişik
+    assert not s.overlaps(a, appt(staff='mert'))             # farklı personel
+    assert not s.overlaps(a, appt(date='2027-01-12'))        # farklı gün
+    base = [appt(id='A-1')]
+    before = json.dumps(base)
+    rejects('conflict', s.create, base, dict(appt(time='10:15', service='sakal')), 'A-2')
+    assert json.dumps(base) == before                        # girdi listesi değişmez
+    after, made = s.create(base, appt(time='10:30'), 'A-2')
+    assert len(after) == 2 and made['id'] == 'A-2' and len(base) == 1 and s.consistent(after)
+    assert not s.consistent(base + [appt(id='A-9', time='10:15', service='sakal')])
+    for code, bad in [('customer', dict(customer='  ')), ('customer', dict(customer='x' * 61)), ('staff', dict(staff='zeynep')),
+                      ('service', dict(service='manikür')), ('date', dict(date='2027-02-30')), ('date', dict(date='11.01.2027')),
+                      ('time', dict(time='10:10')), ('time', dict(time='9:00')), ('time', dict(time='24:00')),
+                      ('hours', dict(time='08:45')), ('hours', dict(time='17:45')), ('hours', dict(service='boya', time='16:45'))]:
+        rejects(code, s.create, [], dict(appt(), **bad), 'A-1')
+    assert s.create([], appt(service='boya', time='16:30'), 'A-1')[1]['time'] == '16:30'   # 18.00'de biter
+    rejects('input', s.normalize, None)
+
+
+unit(schedule)
+print('kural: sınırlar, bitişik aralık, farklı personel/gün, 12 geçersiz girdi geçti')
+
+# Negatif kontroller: bozuk kural sürümleri testi düşürmeli.
+class Mutant:
+    def __init__(self, overlaps):
+        for k in dir(schedule):
+            if not k.startswith('__'):
+                setattr(self, k, getattr(schedule, k))
+        self.overlaps = overlaps
+        self.conflict_with = lambda lst, ap, ignore=None: next((o for o in lst if o['id'] != ignore and self.overlaps(o, ap)), None)
+        self.create = lambda lst, data, nid: Mutant._create(self, lst, data, nid)
+        self.consistent = lambda lst: all(not self.overlaps(a, b) for i, a in enumerate(lst) for b in lst[i + 1:])
+
+    @staticmethod
+    def _create(m, lst, data, nid):
+        ap = schedule.normalize(data)
+        other = m.conflict_with(lst, ap)
+        if other:
+            raise schedule.Rejected('conflict', 'dolu', other['id'])
+        return lst + [dict(ap, id=nid)], dict(ap, id=nid)
+
+
+def closed(a, b):  # bitişik aralığı da çakışma sayar
+    (s1, e1), (s2, e2) = schedule.interval(a), schedule.interval(b)
+    return a['staff'] == b['staff'] and a['date'] == b['date'] and s1 <= e2 and s2 <= e1
+def any_staff(a, b):  # personeli yok sayar
+    (s1, e1), (s2, e2) = schedule.interval(a), schedule.interval(b)
+    return a['date'] == b['date'] and s1 < e2 and s2 < e1
+def start_only(a, b):  # yalnız başlangıç saatini karşılaştırır
+    return a['staff'] == b['staff'] and a['date'] == b['date'] and a['time'] == b['time']
+def any_day(a, b):  # günü yok sayar
+    (s1, e1), (s2, e2) = schedule.interval(a), schedule.interval(b)
+    return a['staff'] == b['staff'] and s1 < e2 and s2 < e1
+for mutant in [closed, any_staff, start_only, any_day, lambda a, b: False]:
+    try:
+        unit(Mutant(mutant))
+    except AssertionError:
+        continue
+    raise RuntimeError('negatif kontrol yakalanmadı: ' + getattr(mutant, '__name__', 'kontrolsüz'))
+print('kural: 5 bozuk kural sürümü yakalandı')
+
+
+# --- 2. Sunucu ve kalıcılık (INV-APT-001) ---
+@contextmanager
+def running():
+    with tempfile.TemporaryDirectory() as tmp:
+        srv = server.serve(0, '127.0.0.1', Path(tmp) / 'data.json')
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        try:
+            yield f'http://127.0.0.1:{srv.server_address[1]}', Path(tmp) / 'data.json'
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+
+GET = object()
+def call(base, path, data=GET):
+    req = urllib.request.Request(base + path, method='GET' if data is GET else 'POST',
+                                 data=None if data is GET else json.dumps(data).encode(), headers={'Content-Type': 'application/json'})
+    try:
+        with urllib.request.urlopen(req, timeout=5) as r:
+            return r.status, json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        return e.code, json.loads(e.read())
+
+
+with running() as (base, data):
+    st, body = call(base, '/api/state')
+    assert st == 200 and len(body['appointments']) == 3 and schedule.consistent(body['appointments'])
+    raw = data.read_bytes()
+    st, body = call(base, '/api/appointments', dict(customer='Ayla', staff='ayse', service='kesim', date='2027-01-11', time='11:00'))
+    assert st == 409 and body['code'] == 'conflict' and body['conflict'] == 'A-001' and 'Ayşe Kaya' in body['message'], body
+    assert data.read_bytes() == raw                          # ret dosyayı değiştirmez
+    for bad in [dict(customer='', staff='ayse', service='kesim', date='2027-01-11', time='12:00'), 'metin', None]:
+        st, body = call(base, '/api/appointments', bad)
+        assert st == 422 and data.read_bytes() == raw, (bad, st, body)
+    req = urllib.request.Request(base + '/api/appointments', method='POST', data=b'{bozuk', headers={'Content-Type': 'application/json'})
+    try:
+        urllib.request.urlopen(req, timeout=5); raise AssertionError('bozuk JSON kabul edildi')
+    except urllib.error.HTTPError as e:
+        assert e.code == 422 and data.read_bytes() == raw
+    st, body = call(base, '/api/appointments', dict(customer='Ayla', staff='ayse', service='kesim', date='2027-01-11', time='11:30'))
+    assert st == 201 and body['appointment']['id'] == 'A-004'   # boya 10.00–11.30 ile bitişik
+    st, body = call(base, '/api/appointments', dict(customer='Ayla', staff='deniz', service='kesim', date='2027-01-11', time='10:00'))
+    assert st == 201                                          # farklı personel aynı saat
+    # Eşzamanlı 12 istek aynı boş aralığa: yalnız biri kabul edilir.
+    results = []
+    def race(i):
+        results.append(call(base, '/api/appointments', dict(customer=f'Yarış {i}', staff='mert', service='kesim', date='2027-01-12', time='13:00')))
+    threads = [threading.Thread(target=race, args=(i,)) for i in range(12)]
+    [t.start() for t in threads]; [t.join() for t in threads]
+    assert sorted(s for s, _ in results) == [201] + [409] * 11, [s for s, _ in results]
+    stored = json.loads(data.read_text())['appointments']
+    assert schedule.consistent(stored) and len(stored) == 6 and len({a['id'] for a in stored}) == 6
+print('sunucu: çakışma 409, geçersiz 422, ret sonrası dosya bayt bayt aynı, 12 eşzamanlı istekte tek kabul geçti')
+
+
+# --- 3. Tarayıcı: telefon ve masaüstü aynı sunucuda ---
+from playwright.sync_api import sync_playwright, expect
+
+LAYOUT = '''w=>{const bad=[];  // w: cihazın CSS genişliği; mobil öykünmede innerWidth içerikle büyüyebilir
+ if(innerWidth>w+0.5||document.documentElement.scrollWidth>w)bad.push('yatay kaydırma');
+ for(const e of document.querySelectorAll('header,form,section.day,input,select,button,li,#message:not(:empty)')){
+  const b=e.getBoundingClientRect(); if(b.width<=0||b.left<-0.5||b.right>w+0.5)bad.push(e.id||e.tagName)}
+ const f=document.querySelector('form').getBoundingClientRect(),d=document.querySelector('section.day').getBoundingClientRect();
+ if(f.left<d.right&&d.left<f.right&&f.top<d.bottom&&d.top<f.bottom)bad.push('çakışan bloklar');
+ return bad}'''
+
+
+def fill(page, customer, staff, service, time, date='2027-01-11'):
+    page.fill('#customer', customer)
+    page.select_option('#staff', staff)
+    page.select_option('#service', service)
+    page.fill('#date', date)
+    page.locator('#date').dispatch_event('change')
+    page.select_option('#time', time)
+    page.click('#submit')
+
+
+def check_labels(page):
+    expect(page.locator('#prototype')).to_have_text('Prototip')
+    expect(page.locator('#synthetic')).to_have_text('Sentetik veri')
+    w = page.viewport_size['width']
+    assert not page.evaluate(LAYOUT, w), page.evaluate(LAYOUT, w)
+
+
+shots = {}
+with running() as (base, data), sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
+    phone = browser.new_context(viewport=dict(width=390, height=844), is_mobile=True, has_touch=True, locale='tr-TR').new_page()
+    desk = browser.new_context(viewport=dict(width=1366, height=900), locale='tr-TR').new_page()
+    for p in (phone, desk):
+        p.set_default_timeout(5000)
+        p.goto(base + '/')
+        expect(p.locator('[data-staff=ayse] li')).to_have_count(2)
+        check_labels(p)
+    # Telefonda oluştur
+    fill(phone, 'Zeynep Arslan', 'deniz', 'kesim', '11:00')
+    expect(phone.locator('#message')).to_have_attribute('data-kind', 'ok')
+    expect(phone.locator('#message')).to_contain_text('Deniz Aydın · 11.00–11.30')
+    expect(phone.locator('[data-staff=deniz] li.new')).to_have_text('11.00–11.30Zeynep Arslan · Saç kesimi')
+    expect(phone.locator('#customer')).to_have_value('')
+    check_labels(phone)
+    shots['mobile-created'] = phone.screenshot(full_page=True)
+    # Masaüstünde aynı personele çakışan saat: reddedilir, mevcut randevu korunur
+    fill(desk, 'Burak Koç', 'deniz', 'sakal', '11:15')
+    expect(desk.locator('#message')).to_have_attribute('data-kind', 'error')
+    expect(desk.locator('#message')).to_have_text('Bu saat dolu: Deniz Aydın · 11.01.2027 · 11.00–11.30. Başka saat veya personel seç.')
+    expect(desk.locator('[data-staff=deniz] li')).to_have_count(1)
+    expect(desk.locator('[data-staff=deniz] li.conflict')).to_contain_text('Zeynep Arslan')
+    expect(desk.locator('#customer')).to_have_value('Burak Koç')          # form bilgisi kaybolmaz
+    check_labels(desk)
+    shots['desktop-conflict'] = desk.screenshot(full_page=True)
+    # Bitişik saat ve farklı personel kabul edilir
+    fill(desk, 'Burak Koç', 'deniz', 'sakal', '11:30')
+    expect(desk.locator('#message')).to_have_attribute('data-kind', 'ok')
+    fill(desk, 'Ece Kurt', 'mert', 'kesim', '11:00')
+    expect(desk.locator('#message')).to_have_attribute('data-kind', 'ok')
+    shots['desktop-created'] = desk.screenshot(full_page=True)
+    # Telefon yenilenince masaüstündeki kayıtları görür, ardından çakışma telefonda da reddedilir
+    phone.reload()
+    expect(phone.locator('[data-staff=deniz] li')).to_have_count(2)
+    fill(phone, 'Kerem Aksoy', 'mert', 'boya', '10:00')
+    expect(phone.locator('#message')).to_have_attribute('data-kind', 'error')
+    expect(phone.locator('#message')).to_contain_text('Mert Demir · 11.01.2027 · 10.00–10.30')
+    check_labels(phone)
+    shots['mobile-conflict'] = phone.screenshot(full_page=True)
+    # İstemci doğrulaması ve başka gün
+    fill(phone, '   ', 'ayse', 'kesim', '12:00')
+    expect(phone.locator('#message')).to_have_text('Müşteri adı gerekli.')
+    phone.fill('#date', '2027-01-12'); phone.locator('#date').dispatch_event('change')
+    expect(phone.locator('.empty')).to_have_count(3)
+    stored = json.loads(data.read_text())['appointments']
+    assert len(stored) == 6 and schedule.consistent(stored)
+    # Negatif kontroller: arayüz hataları denetimi düşürmeli
+    for mutation in ['document.getElementById("synthetic").remove()', 'document.querySelector("main").style.minWidth="900px"',
+                     'document.querySelector("main").style.display="block";document.querySelector("section.day").style.marginTop="-300px"']:
+        desk.evaluate(mutation) if 'minWidth' not in mutation else phone.evaluate(mutation)
+        page = phone if 'minWidth' in mutation else desk
+        try:
+            page.set_default_timeout(1000)
+            check_labels(page)
+        except AssertionError:
+            pass
+        else:
+            raise RuntimeError('arayüz negatif kontrolü yakalanmadı: ' + mutation)
+        page.set_default_timeout(5000)
+        page.reload()
+    print('tarayıcı:', browser.version, '· 390 ve 1366 aynı sunucu: oluşturma, çapraz cihaz çakışma reddi, bitişik ve farklı personel, 3 arayüz negatif kontrolü geçti')
+    browser.close()
+
+if capture:
+    capture.mkdir(parents=True)
+    for name, png in shots.items():
+        (capture / f'{name}.png').write_bytes(png)
+    print('aday görüntüler:', capture)

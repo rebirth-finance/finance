@@ -19,6 +19,9 @@ Henüz kayıt yok.
 
 | Proje ve alan | Kaynak |
 | --- | --- |
+| [Kuaför Nil · Randevu](../../products/randevu/README.md) / [Randevu oluşturma](../../products/randevu/areas/booking.md) · [Çakışma denetimi · Ekransız](../../products/randevu/areas/conflict.md) | [Kural, sunucu, eşzamanlılık ve iki cihaz testi](../../examples/randevu/tests/test_randevu.py) |
+| [Kuaför Nil · Randevu](../../products/randevu/README.md) / [Randevu oluşturma](../../products/randevu/areas/booking.md) · [Çakışma denetimi · Ekransız](../../products/randevu/areas/conflict.md) | [RULE-APT-001 · Aynı personelde çakışan randevu yok](../../products/randevu/business-rules/RULE-APT-001.md) |
+| [Kuaför Nil · Randevu](../../products/randevu/README.md) / [Randevu oluşturma](../../products/randevu/areas/booking.md) · [Çakışma denetimi · Ekransız](../../products/randevu/areas/conflict.md) | [INV-APT-001 · Kayıtlı programda çakışma olmaz](../../products/randevu/invariants/INV-APT-001.md) |
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [Cüzdan](../../products/rebirth-finance/areas/wallet.md) · [QR ödeme](../../products/rebirth-finance/areas/qr.md) · [İşlem özeti](../../products/rebirth-finance/areas/summary.md) | [Pilot kararları, deneme sonuçları ve sınırlar](../../examples/rebirth-finance/PILOT.md) |
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [Cüzdan](../../products/rebirth-finance/areas/wallet.md) · [QR ödeme](../../products/rebirth-finance/areas/qr.md) · [İşlem özeti](../../products/rebirth-finance/areas/summary.md) | [Prototip ve test komutları](../../examples/rebirth-finance/DEMO.md) |
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [Cüzdan](../../products/rebirth-finance/areas/wallet.md) · [QR ödeme](../../products/rebirth-finance/areas/qr.md) | [Yerleşim ve durum testleri](../../examples/rebirth-finance/tests/check.py) |
@@ -32,4 +35,4 @@ Henüz kayıt yok.
 | [Biçimler · Sergi rehberi](../../products/sergi/README.md) / [Eser rehberi](../../products/sergi/areas/guide.md) · [Seçki sınırı · Ekransız](../../products/sergi/areas/capacity.md) | [RULE-SEC-001 · Seçki sayacının üst sınırı](../../products/sergi/business-rules/RULE-SEC-001.md) |
 
 
-Görünüm sürümü · f9d979bcf7a0
+Görünüm sürümü · ac53877293e9

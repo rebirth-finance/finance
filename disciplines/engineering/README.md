@@ -15,6 +15,10 @@ Henüz kayıt yok.
 
 | Proje ve alan | Kaynak |
 | --- | --- |
+| [Kuaför Nil · Randevu](../../products/randevu/README.md) / [Randevu oluşturma](../../products/randevu/areas/booking.md) · [Çakışma denetimi · Ekransız](../../products/randevu/areas/conflict.md) | [Kapsam, kararlar D01–D05, çalıştırma ve doğrulama](../../examples/randevu/README.md) |
+| [Kuaför Nil · Randevu](../../products/randevu/README.md) / [Randevu oluşturma](../../products/randevu/areas/booking.md) | [Randevu ekranı · masaüstü ve telefon](../../examples/randevu/index.html) |
+| [Kuaför Nil · Randevu](../../products/randevu/README.md) / [Randevu oluşturma](../../products/randevu/areas/booking.md) · [Çakışma denetimi · Ekransız](../../products/randevu/areas/conflict.md) | [Yerel sunucu ve tek kilitli kayıt](../../examples/randevu/server.py) |
+| [Kuaför Nil · Randevu](../../products/randevu/README.md) / [Çakışma denetimi · Ekransız](../../products/randevu/areas/conflict.md) | [Çakışma kuralı ve girdi doğrulama](../../examples/randevu/schedule.py) |
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [Cüzdan](../../products/rebirth-finance/areas/wallet.md) · [QR ödeme](../../products/rebirth-finance/areas/qr.md) · [İşlem özeti](../../products/rebirth-finance/areas/summary.md) | [Durum kuralı ve bağımlılıklar](../../examples/rebirth-finance/capabilities/transfer-status/README.md) |
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [İşlem özeti](../../products/rebirth-finance/areas/summary.md) | [Özet bağlantısının sözleşmesi](../../examples/rebirth-finance/P04.md) |
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [Cüzdan](../../products/rebirth-finance/areas/wallet.md) · [QR ödeme](../../products/rebirth-finance/areas/qr.md) · [İşlem özeti](../../products/rebirth-finance/areas/summary.md) | [Prototip ve test komutları](../../examples/rebirth-finance/DEMO.md) |
@@ -24,4 +28,4 @@ Henüz kayıt yok.
 | [Biçimler · Sergi rehberi](../../products/sergi/README.md) / [Seçki sınırı · Ekransız](../../products/sergi/areas/capacity.md) | [Grup ve gün hesabı](../../examples/sergi/policy.js) |
 
 
-Görünüm sürümü · c390c5c9e33d
+Görünüm sürümü · 6d9f5118c7c1

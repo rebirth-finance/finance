@@ -3,6 +3,8 @@ from pathlib import Path
 from urllib.parse import quote, unquote
 import json, re, sys, os
 from hashlib import sha256
+sys.dont_write_bytecode = True
+from impact import impact, inherited_areas
 from evidence import verify_media, check_rules
 problems = []
 review = {}
@@ -111,6 +113,7 @@ def read_catalog(file):
             if ids[key].get('blocked'):
                 r['blocked']=True
                 problems.append(r['path']+' ← '+key)
+    inherited_areas(ids)
     data['ids']=ids
     return pid,data
 def use(r):
@@ -219,6 +222,12 @@ def check():
             count+=1
     print(len(pages),'sayfa,',count,'yerel bağlantı ve görsel,',len(projects),'proje')
 if __name__=='__main__':
+    if len(sys.argv)==4 and sys.argv[1]=='impact':
+        pid=slug(sys.argv[2])
+        path=Path('products')/pid/'catalog.json'
+        require(path.is_file(),pid)
+        print(json.dumps(impact(pid,read_catalog(path)[1],sys.argv[3]),ensure_ascii=False,indent=2))
+        sys.exit(1 if problems else 0)
     if len(sys.argv)==4 and sys.argv[1]=='new':
         path=Path('products')/slug(sys.argv[2])
         path.mkdir(exist_ok=False)
@@ -229,7 +238,7 @@ if __name__=='__main__':
         require((Path('products')/pid/'catalog.json').is_file(),pid)
         review[pid]=sys.argv[3:]
     elif sys.argv[1:] not in [['check'],['build']]:
-        sys.exit('workspace.py build | check | review kimlik ID... | new kimlik "Proje adı"')
+        sys.exit('workspace.py build | check | impact proje ID | review kimlik ID... | new kimlik "Proje adı"')
     Path('products').mkdir(exist_ok=True)
     for folder in Path('products').iterdir():
         if folder.is_dir() and any((folder/sub).is_dir() for sub in ('business-rules','invariants')):

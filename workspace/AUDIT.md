@@ -41,4 +41,4 @@ GitHub ana dalı bu commit'e ulaştı. GitHub ile yerel ağacın kimliği aynıy
 
 **Görsel farkı.** Tarayıcı testlerinin ürettiği üç JSON kayıtlı sürümle aynı çıktı. Bu ortamda tekrar oluşturulan 36 PNG'nin baytları farklıydı. Kontrol beklenildiği gibi 36 kaydı incelemeye aldı. GitHub’daki asıllar değiştirilmedi. Görüntülerin aynı pikselleri ürettiğini varsayma.
 
-**Sıradaki kabul.** [#2](https://github.com/rebirth-finance/finance/issues/2) için başlangıç a1fadf292c23d006df3fab42a39ed8079caf6fe9. Bağımsız oturumu bu raporu okumadan görevin metninden başlat. P01, P05, P08 ve P09 için açık kanıtları aynı görevde tut. Mevcut denetim geçmişi gören tek modelle yapıldı.
+**Tarihsel düzeltme · 20 Aralık 2026.** #2'nin ilk sürümünde bu sayfa ayrı bir başlangıç öneriyordu. İki model görevi aldıkları sıradaki ana dalı kullandı. Tek dosya farkı bu rapordu. Gerçek başlangıç sonradan [görev gövdesine](https://github.com/rebirth-finance/finance/issues/2) işlendi. İlk deneydeki yönlendirme ve zamanlama sınırlamaları geçerlidir.

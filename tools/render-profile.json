@@ -1,0 +1,9 @@
+{
+  "os": "Linux",
+  "arch": "x86_64",
+  "chromium": "149.0.7827.0",
+  "playwright": "1.62.0",
+  "font_probe": "1433ae0f52ef5d6960b0cfd5f2a887764560ac54f1c9db0ee23529212643a259",
+  "locale": "en-US@posix",
+  "dpr": 1
+}

@@ -16,14 +16,14 @@ button{background:#214b41;color:white;border:none;padding:13px 18px;font:inherit
 <footer><span id="context"></span><span>Yalnız bu sayfada · Yenilemede sıfırlanır</span></footer></main>
 <script src="policy.js"></script><script>
 const q=new URLSearchParams(location.search), group=q.get('group')==='school'?'school':'visitor';
-const date=q.get('date')||'2026-12-20';
-const valid=/^\d{4}-\d\d-\d\d$/.test(date)&&Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date;
+const date=q.get('date')??'2026-12-20';
+const capacity=limit(group,date),valid=capacity!==null;
 const btn=document.querySelector('button'), out=document.querySelector('output');
 let chosen=false;
 function show(){
   btn.disabled=!valid;
   btn.textContent=chosen?'Seçkiden çıkar':'Seçkime ekle';
-  out.textContent=valid?'Seçkim · '+(chosen?'1':'0')+' / '+limit(group,date):'Tarih doğrulanamadı';
+  out.textContent=valid?'Seçkim · '+(chosen?'1':'0')+' / '+capacity:'Tarih doğrulanamadı';
   document.querySelector('#context').textContent=(group==='school'?'Okul grubu':'Ziyaretçi')+' · '+(valid?date:'—');
 }
 btn.onclick=()=>{chosen=!chosen;show()};show();

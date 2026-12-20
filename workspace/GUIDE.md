@@ -87,3 +87,33 @@ Yürüyen iş için tek bir GitHub görevi veya PR kullan. Yeni hedef geldiğind
 | … | … | … | … | … | … | … | … |
 
 Aynı görevde iki ajan çalışırsa ortak kaynağı birleştir, üretilen dizinleri yeniden oluştur ve Git’te yalnız çözülen yolları işaretle. Birleşik sürümde testleri tekrarla. Özet veya sohbete taşıma görevini ürün sahibine verme.
+## Bir değişikliğin etkisini bul
+
+Kökten `python3 tools/workspace.py impact PROJE KİMLİK` çalıştır. Son parametre görsel kimliği, iş kuralı, değişmez veya katalogdaki tam dosya yolu olabilir. Örneğin bir görsel kimliğinden başlayan sorgu önce ona bağlı özet ve kompozisyonları, ardından bunları kullanan sayfaları izler. Alan kartında sources ilişkisi üzerinden gelen kayıtlar da görünür.
+
+JSON sonucunda edges kayıtlı ilişkileri, inputs kaynakları, consumers kullanan dosyaları, related_rules ilgili alanın kurallarını ve tests bağlı testleri gösterir. assets içindeki usage ve review değerlerini kontrol et. search_hints kodda aranan metin ve kimliklerin satırlarıdır. Arama eşleşmesi yalnız ipucudur. Ortak dosyayı değiştireceksen dosya yolu ile de sorgula. Bir görüntünün değişmesi aynı sayfada kullanılan her görüntüyü otomatik olarak eskitmez.
+
+## Görsel üretimi ve farklar
+
+Örneklerde varsayılan testler kaynağı, PNG veya JSON dosyalarını yenilemez. `--capture` yalnız aday üretimi içindir. Tarayıcı testi için Python 3.10+, Playwright 1.62.0 ve Chromium kullan. Görsel karşılaştırması ve araç deneyleri için Pillow 13.0.0 da gerekir. Üretim profili [render-profile.json](../tools/render-profile.json) içinde sabittir. Referans ortam Linux x86_64, @sparticuz/chromium 149.0.0 paketinin 149.0.7827.0 tarayıcısı, cihaz ölçeği 1. CHROMIUM_PATH tarayıcı yürütülebilir dosyasına işaret eder. Profilin font_probe değeri Türkçe karakterlerin ve simgelerin normal ve kalın yazıdaki çizimini ölçer. Sürüm eşleşse bile yazı tipi farklıysa inceleme gerekir.
+
+1. Kökten `python3 tools/visuals.py PROJE /tmp/yeni-aday` çalıştır. Desteklenen örnekler rebirth-finance ve sergi. Çıktı dizini yeni ve depo dışında olmalı. Her ürün için ayrı dizin kullan.
+2. Profil uyuşmazsa normal üretim durur. `--diagnose` ile karşılaştırma yapılabilir, fakat çıkış hatalı kalır. Farkı gizlemek için profili değiştirme. Onaylı profil değişikliğinde her iki örneği yeni profilde yeniden üret ve test et.
+3. report.json içindeki identical bayt eşitliğini, encoding_only eşit pikselleri gösterir. Eksik, boyutu değişmiş, pikseli farklı veya kayıt verisi farklı çıktılar inceleme gerektirir. diff altında beyaz pikseller farkları gösterir. candidate kopyasında sonucu görsel olarak incele.
+4. Doğrulanan asılları ve gerekli kayıtları seçerek taşı. review işlemi ayrı kalır. Tekrar üretimde aynı görünümü ve değişmemiş kimlikleri doğrula. Geçmişi göremeyen oturuma ölçüm öncesi sonuçları verme.
+
+## Görev sürümü ve bağımsız inceleme
+
+GitHub issue veya PR gövdesinde tek bir `Başlangıç commit'i: <40 küçük onaltılık karakter>` satırı bulunur. Bu satır başlangıcı belirler. Ajan görev açarken güncel SHA’yı GitHub’dan alır. Eksikse önce kaydı tamamlar. Çelişkili satır varsa sürüm netleşene kadar ölçüme başlamaz. Sığ klonda eksik sürüm için `git fetch origin TAM_SHA`, başka bir dal için `git fetch origin refs/heads/DAL:refs/remotes/origin/DAL` kullan.
+
+Koordinatör yalnız tarafsız görev gövdesini /tmp/gorev.txt dosyasına aktarır. Önceki cevap, ipucu, yorum veya denetim bağlantısı eklemez. Git klonunda `python3 tools/task.py packet /tmp/inceleme /tmp/gorev.txt` çalıştırır. Paket sabit sürümden çıkar, çalışma ağacındaki ek dosyaları ve Git geçmişini almaz. Önceki değerlendirme ve durum sayfaları nötr yer tutucu olur. Ürün kararları, testler ve birincil kanıtlar korunur. Yeni model yalnız paketi, yeni oturumu ve aynı tarafsız talebi alır. GitHub veya önceki sohbete erişimi olan oturumu kör deney olarak kaydetme. Paket bir erişim denetimi sağlamaz. Sonuçları birbirine göstermeden iki ayrı kayda al, ardından karşılaştırıp göreve yaz.
+
+Her model ve her alt görev için ayrı günlük kullan. Paket içinde ilk komutta TASK.md, gerçek klonda temiz ve sabit HEAD ile birlikte /tmp/gorev.txt kullan.
+
+```sh
+python3 tools/task.py start /tmp/oturum.json TASK.md MODEL
+python3 tools/task.py first /tmp/oturum.json "İlk kullanılabilir sonuç ve test kanıtı"
+python3 tools/task.py report /tmp/oturum.json
+```
+
+Olay gerçekleştiğinde first yerine wait, resume, fix, guide (teknik yönlendirme), relay (elle mesaj taşıma), accept veya escaped (kabul sonrası hata) kullan. Açıklama zorunludur. Araç UTC saati, ilk sonuca kadar geçen süreyi, kapanmış beklemeleri ve olay sayılarını hesaplar. İlk saat ajanın işe başladığı andır. Talebin gönderim saati farklıysa ayrıca kaydet. Sonucu aynı GitHub görevine geçir. Gözlem yoksa hata sayısı bilinmiyor olarak kalır. İki modelin farklı test kapsamlarını hız kıyasına dönüştürme.

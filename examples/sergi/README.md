@@ -9,7 +9,7 @@
 - S01 · 20 Aralık 2026 · Deney varsayımı. Kısa rota için tüm gruplarda ortak üst sınır. [İş kuralı](../../products/sergi/business-rules/RULE-SEC-001.md) geçerli değerleri tutar.
 - S02 · 20 Aralık 2026 · Deney varsayımı. Daha uzun okul rotası için 1 Ocak 2027 dahil yalnız okul grubunda S01 yerine geçer. Diğer ziyaretçilerde ve önceki günlerde S01 yürürlükte kalır. Bu iki seçim gerçek ürün taahhüdü oluşturmaz.
 
-[Ekransız hesaplama](policy.js) doğrulanmış ISO günü ve grup alır. [Ekran](index.html) tarihi doğrular ve sonucu seçim sayacında kullanır. 20 Aralık varsayılanı değişmez. Gelecek durumunu görmek için adresin sonuna `?group=school&date=2027-01-01` ekle. Seçkime ekle düğmesine bas. [Değişmez](../../products/sergi/invariants/INV-SEC-001.md) ve [test](tests/test_guide.py) iki kapsamı birlikte korur. Sonraki değişiklikte yardım metnini, iki cihazın görselini ve [iç kataloğu](catalog.html) yeniden incele.
+[Ekransız hesaplama](policy.js) ISO gününü ve grubu alır. Takvimde olmayan, boş veya biçimi hatalı gün için null döner. Eksik tarih parametresinde ekran örnek günü kullanır. Yalnız school okul grubudur. [Ekran](index.html) tarihi doğrular ve sonucu seçim sayacında kullanır. 20 Aralık varsayılanı değişmez. Gelecek durumunu görmek için adresin sonuna `?group=school&date=2027-01-01` ekle. Seçkime ekle düğmesine bas. [Değişmez](../../products/sergi/invariants/INV-SEC-001.md) ve [test](tests/test_guide.py) iki kapsamı birlikte korur. Sonraki değişiklikte yardım metnini, iki cihazın görselini ve [iç kataloğu](catalog.html) yeniden incele.
 
 ## Tasarım ve kanıt
 

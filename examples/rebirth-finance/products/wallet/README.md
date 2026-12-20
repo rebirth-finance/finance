@@ -13,3 +13,5 @@
 | ![Cüzdan masaüstü](../../visuals/desktop/transfer/wallet/pending.png) | ![Cüzdan mobil](../../visuals/mobile/transfer/wallet/pending.png) |
 
 [İşlem özetine](../transaction-summary/) ve [iki cihazlı sunuma](../../visuals/multi-device/transfer/RF-0042/) bağlıdır. Gerçek para hareketi yoktur. Harici tanıtım izni verilmemiştir. Bu örnek için bağımsız Ar-Ge veya pazarlama onayı kaydedilmedi.
+
+[Özet geçişini dene](../../DEMO.md) · Yerel uygulamayı `index.html?p04=1` ile açıp ilgili görünümü seç ve “İşlem özetini aç” bağlantısını izle. Bağlı özetler alan kartında cihazlarına göre yer alır.

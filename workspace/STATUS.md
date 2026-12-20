@@ -5,11 +5,12 @@
 **20 Aralık 2026 · Çalışma ortamı**  
 Amaç, aynı asıllara ürün ve disiplin üzerinden ulaşmak ve teknik koordinasyonu ajanlara bırakmak. Örnekleri geliştirme talimatı yok. Ürün sahibinin yeni açık görevi önceliklidir.
 
-## Sıradaki bağımsız iş
+## Görev ve başlangıç
 
-[GitHub görev #2](https://github.com/rebirth-finance/finance/issues/2) bağımsız keşif, devir ve ölçüm içindir. Sonucu doğrudan göreve kaydet. Örneklerin bulunmadığı yeni bir depoda bu eski deney uygulanmaz. O deponun kendi görevini kullan.
+Tek başlangıç kaynağı aktif GitHub görevinin gövdesindeki tam commit satırıdır. Durum ve denetim belgelerinde verilen önceki sürümler tarihsel kanıttır. [Sürüm sabitleme ve ölçüm](GUIDE.md) · [#2 sonuçları](https://github.com/rebirth-finance/finance/issues/2) · [#3 düzeltme ve kabul](https://github.com/rebirth-finance/finance/issues/3)
 
-- Başlangıç sürümü için görevin işaret ettiği commit'i veya görevi aldığın andaki ana dalı sabitle. Giriş saati, model, kapsam ve kabul koşulunu kaydet.
+Önceki deneyi tekrarlarken koordinatör tarafsız görev metniyle ayrı paket hazırlar. İnceleyene geçmiş yorumları aktarma. Yeni depoya geçerken önceki deneyleri aktif görev kabul etme.
+
 - İlk kullanılabilir çıktıyı, test komutunu ve sonucu bağla. Bekleme, teknik yönlendirme, düzeltme ve kabul sonrası hataları ayrı izle. Ölçülmeyeni sıfır yazma.
 - Kesintide erişilebilir dal, son kanıt, ilk açık adım ve yetki gerektiren kararı bırak. Başka ajan gerekiyorsa aynı görevi kullansın. Bağımsız inceleme yoksa açıkça belirt.
 

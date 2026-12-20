@@ -3,6 +3,17 @@ from pathlib import Path
 import json, os, re
 from urllib.parse import urlencode
 from playwright.sync_api import sync_playwright, Error as BrowserError
+import argparse
+parser=argparse.ArgumentParser()
+parser.add_argument('--capture',action='store_true',help='Yalnız ayrı kopyada görüntüleri ve dizinleri yenile')
+capture=parser.parse_args().capture
+
+def manifest(path, text):
+    if capture:
+        path.write_text(text,encoding='utf8')
+    elif json.loads(path.read_text(encoding='utf8')) != json.loads(text):
+        raise AssertionError('Görsel kaydı eskimiş: '+str(path))
+
 root=Path(__file__).resolve().parents[1]
 SUMMARY=root/'visuals/summary.json'
 VIS=json.loads((root/'visuals/ids.json').read_text())
@@ -85,14 +96,14 @@ with sync_playwright() as engine:
             shot={'pending':'pending','completed':'completed','failed':'failed','refunded':'other'}.get(state)
             if shot:
                 path=f'visuals/{device}/summary/{view}/{shot}.png'
-                (root/path).parent.mkdir(parents=True,exist_ok=True); page.screenshot(path=root/path,full_page=True)
+                if capture: (root/path).parent.mkdir(parents=True,exist_ok=True); page.screenshot(path=root/path,full_page=True)
                 assets.append(dict(id=assign(registry,f'RF-0042/{device}/web/summary/{view}/{shot}'),device=device,platform='web',surface='summary',view=view,state=shot,sample_record='RF-0042',query='?'+query,
                     sources=[VIS[f'RF-0042/{device}/web/{view}/{shot}']],file=path,alt=f'İşlem özeti · {SOURCE[view]} · {STATUS.get(state,UNKNOWN)}'))
         for name,query in INVALID.items():
             page.goto(url(query)); check_invalid(page); counts['invalid']+=1
             if name=='other-id':
                 path=f'visuals/{device}/summary/invalid/other-id.png'
-                (root/path).parent.mkdir(parents=True,exist_ok=True); page.screenshot(path=root/path,full_page=True)
+                if capture: (root/path).parent.mkdir(parents=True,exist_ok=True); page.screenshot(path=root/path,full_page=True)
                 assets.append(dict(id=assign(registry,f'RF-0042/{device}/web/summary/invalid/other-id'),device=device,platform='web',surface='summary',view=None,state='invalid',sample_record='RF-0042',query='?'+query,
                     sources=[],file=path,alt='İşlem özeti · Bağlantı doğrulanamadı · '+UNKNOWN))
         # Negatif kontroller: testin bu hataları yakaladığını kanıtlar.
@@ -129,6 +140,6 @@ assert counts==dict(valid=2*len(VALID),invalid=2*len(INVALID),negative=28),count
 assert len({a['id'] for a in assets})==len(assets)==18
 for a in assets:
     for s in a['sources']: assert s in VIS.values(),'eksik kaynak '+s
-SUMMARY.write_text(json.dumps(dict(product='Rebirth Finance',revision='P04-B',usage='internal_review',maturity='prototype',platform='web',contract='ozet.html?id=RF-0042&state=<durum>&view=wallet|qr',
+manifest(SUMMARY,json.dumps(dict(product='Rebirth Finance',revision='P04-B',usage='internal_review',maturity='prototype',platform='web',contract='ozet.html?id=RF-0042&state=<durum>&view=wallet|qr',
     note='Kaynaklar visuals/ids.json içindeki VIS kimlikleridir; bu dosya onları değiştirmez.',ids=registry,assets=assets),ensure_ascii=False,indent=2)+'\n')
 print('summary',len(assets),'images, registry',len(registry))

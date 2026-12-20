@@ -16,7 +16,7 @@ Test sırası: `python tests/check.py`, `python tests/ozet.py`, `python tests/p0
 - [Karar, kapsam ve devir](PILOT.md)
 - [Görseller](visuals/index.json) ve [doğrulama](tests/check.py)
 
-Tarayıcı testleri için Python, Playwright ve Chromium gerekir. Kök dizinde `python tests/check.py` çalıştır. Test ekran görüntülerini ve dizini yeniler. Önceki sürümün görsellerini güncel sayma.
+Tarayıcı testleri için Python, Playwright ve Chromium gerekir. Komutları bu klasörden çalıştır. Varsayılan testler dosya yazmaz. Üretim ve karşılaştırma için [görsel kılavuzunu](../../workspace/GUIDE.md) izle. Önceki sürümün görsellerini güncel sayma.
 
 ## İki cihazlı iç tanıtım
 

@@ -1,6 +1,17 @@
 from pathlib import Path
 import json, os, re
 from playwright.sync_api import sync_playwright, Error as BrowserError
+import argparse
+parser=argparse.ArgumentParser()
+parser.add_argument('--capture',action='store_true',help='Yalnız ayrı kopyada görüntüleri ve dizinleri yenile')
+capture=parser.parse_args().capture
+
+def manifest(path, text):
+    if capture:
+        path.write_text(text,encoding='utf8')
+    elif json.loads(path.read_text(encoding='utf8')) != json.loads(text):
+        raise AssertionError('Görsel kaydı eskimiş: '+str(path))
+
 root=Path(__file__).resolve().parents[1]
 REGISTRY=root/'visuals/ids.json'
 
@@ -114,7 +125,7 @@ def walk(page,mutation=None,shots=None):
     for n,step in enumerate(['pending','completed','pending']):
         page.locator(f'nav button[data-step={step}]').click()
         sources=demo(page,step)
-        if shots is not None and n<2: shots.append((step,sources,page.screenshot(full_page=True)))
+        if shots is not None and n<2: shots.append((step,sources,page.screenshot(full_page=True) if capture else None))
 
 with sync_playwright() as engine:
     browser=engine.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
@@ -130,7 +141,7 @@ with sync_playwright() as engine:
                 assert p.locator('h3').inner_text()==title
                 check(p,label)
                 path=f'visuals/{device}/transfer/{view}/{key}.png'
-                p.screenshot(path=root/path,full_page=True)
+                if capture: p.screenshot(path=root/path,full_page=True)
                 assets.append(dict(id=assign(registry,original_key(device,view,key)),device=device,platform='web',surface=view,scene='RF-0042-'+key,sample_record='RF-0042',state=key,file=path,alt=title+' · '+label))
         p.reload()
         for mutation in ['document.querySelector("[data-view=qr]").remove()','document.querySelector("nav").remove()','document.querySelector("output").textContent="✓ Ödendi"']:
@@ -152,7 +163,7 @@ with sync_playwright() as engine:
     print('demo',len(WIDTHS),'widths x pending→completed→pending via buttons passed')
     for n,(step,sources,png) in enumerate(shots,1):
         path=f'visuals/multi-device/transfer/RF-0042/{n}-{step}.png'
-        (root/path).parent.mkdir(parents=True,exist_ok=True); (root/path).write_bytes(png)
+        if capture: (root/path).parent.mkdir(parents=True,exist_ok=True); (root/path).write_bytes(png)
         assets.append(dict(id=assign(registry,composition_key(n,step)),device='multi-device',surface='wallet+qr',scene='RF-0042-two-device',sample_record='RF-0042',step=n,state=step,sources=sources,file=path,alt=f'Adım {n} · Masaüstü cüzdan ve mobil QR · '+{a['id']:a for a in assets}[sources[0]]['alt'].split(' · ')[1]))
     negatives=[(1400,'document.querySelectorAll("nav button").forEach(b=>b.replaceWith(b.cloneNode(true)))'),
                (1400,'document.querySelector("#synthetic").textContent="Senaryo"'),
@@ -176,5 +187,5 @@ with sync_playwright() as engine:
     browser.close()
 validate(assets)
 assert len(assets)==len(registry) and {a['id'] for a in assets}==set(registry.values()),'kayıtta karşılığı olmayan görsel'
-REGISTRY.write_text(json.dumps(registry,ensure_ascii=False,indent=2)+'\n')
-(root/'visuals/index.json').write_text(json.dumps(dict(product='Rebirth Finance',revision='T01.2',usage='internal_review',maturity='prototype',platform='web',id_registry='visuals/ids.json',assets=assets),ensure_ascii=False,indent=2))
+manifest(REGISTRY,json.dumps(registry,ensure_ascii=False,indent=2)+'\n')
+manifest(root/'visuals/index.json',json.dumps(dict(product='Rebirth Finance',revision='T01.2',usage='internal_review',maturity='prototype',platform='web',id_registry='visuals/ids.json',assets=assets),ensure_ascii=False,indent=2))

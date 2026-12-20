@@ -34,7 +34,7 @@ Telefonda bilgisayarın yerel ağ adresi ve bağlantı noktası açılır. Kimli
 Kökten `python3 examples/randevu/tests/test_randevu.py` çalıştır. Gereken ortam Python 3.10+, Playwright ve Chromium; gerekirse CHROMIUM_PATH ver. Test salt okunurdur:
 
 - **Kural:** sınırlar ve 12 geçersiz girdi. Ayrıca 5 bozuk kural sürümünün (bitişiği çakışma sayan, personeli, günü veya süreyi yok sayan, denetimsiz) yakalandığı doğrulanır.
-- **Sunucu:** çakışma 409, geçersiz girdi 422. Ret sonrası veri dosyası bayt bayt aynı kalır. Aynı boş aralığa gelen 12 eşzamanlı istekte yalnız biri kabul edilir.
+- **Sunucu:** çakışma 409, geçersiz girdi 422. İstek kimliği taşımayan bir ret sonrasında veri dosyası bayt bayt aynı kalır. Kimlikli ilk ret randevulara ve sayaca dokunmaz; yalnız `requests` alanına o kimliğin ret kaydı eklenir, böylece geç gelen kopya da reddedilir ve kayıt yeniden açılışta okunur. Aynı reddin tekrarı dosyayı değiştirmez. Aynı boş aralığa gelen 12 eşzamanlı istekte yalnız biri kabul edilir.
 - **Belirsiz yazma (v1.2):** 390 ve 1366 px'te ayrı ayrı sınanır.
   - Yazma başarılı, liste yenilemesi kesik.
   - Sunucu yazdıktan sonra yanıt kayıp.
@@ -51,6 +51,8 @@ Aday görüntüler için ürün kökünden `python3 tests/test_randevu.py --capt
 ## Görseller
 
 `visuals/` altında APT-01–04 var: telefonda oluşturma, masaüstünde çakışma reddi, masaüstünde oluşturma ve telefonda çakışma reddi. Hepsi yalnız dahili inceleme içindir (`internal_review`), harici kullanım izni yok. Görüntüler test akışından alınmıştır ve sentetik veri içerir.
+
+**Devir · görsel kanıtın durumu (20 Aralık 2026).** APT görselleri referans profilde üretilmedi: Chrome 158 / Playwright 1.63 ile üretildiler. Benim makinemde `setup_render.sh` Chromium 149 ve Playwright 1.62'yi kurdu, ama `font_probe` referansla uyuşmuyor (`profile_match: false`). Bu makinede `visuals.py --diagnose` ile alınan adaylar kayıtlılarla `identical` çıktı; bu yalnız aynı uyumsuz ortamda değişiklik olmadığını gösterir. Bağımsız incelemeci referans ortamında (`profile_match: true`) T01 görsellerinde 2 masaüstü piksel ve 2 mobil boyut farkı, T02 görsellerinde 4 masaüstü piksel ve 3 mobil boyut farkı (+4 px yükseklik) buldu ([#5](https://github.com/rebirth-finance/finance/pull/5), [#6](https://github.com/rebirth-finance/finance/pull/6)). Bu farklar tek başına arayüz hatası göstermiyor. **Kayıtlı görseller referans profilde aynı çıkmıyor.** Profil uyuşmayan makineden referans değiştirilmedi. Açık iş: referans makinede `python3 tools/visuals.py randevu <boş-dizin>` ile yeniden üretmek ve incelemek.
 
 Bilinen sınır: tarih alanının görünen biçimi (`01/11/2027`) tarayıcının işletim sistemi diline bağlıdır. Sayfa dili ve test dili tr-TR olsa da bu ortamda ABD biçiminde görünür. Günlük program başlığı tarihi yazıyla gösterir.
 

@@ -156,7 +156,7 @@ with running() as (base, data):
     assert sorted(s for s, _ in results) == [201] + [409] * 11, [s for s, _ in results]
     stored = json.loads(data.read_text())['appointments']
     assert schedule.consistent(stored) and len(stored) == 6 and len({a['id'] for a in stored}) == 6
-print('sunucu: çakışma 409, geçersiz 422, ret sonrası dosya bayt bayt aynı, 12 eşzamanlı istekte tek kabul geçti')
+print('sunucu: çakışma 409, geçersiz 422, kimliksiz ret sonrası dosya bayt bayt aynı, 12 eşzamanlı istekte tek kabul geçti')
 
 
 # --- 3. Tarayıcı: telefon ve masaüstü aynı sunucuda ---
@@ -263,6 +263,15 @@ with running() as (base, data), sync_playwright() as pw:
 def appointments_of(data):
     stored = json.loads(data.read_text())
     return stored['next'], stored['appointments']
+
+
+def only_request_added(before, after, rid):
+    """Kimlikli ret: randevular, sayaç ve diğer her alan aynı; requests'e yalnız bu kimliğin ret kaydı eklenir."""
+    b, a = json.loads(before), json.loads(after)
+    assert {k: v for k, v in a.items() if k != 'requests'} == {k: v for k, v in b.items() if k != 'requests'}, 'ret randevuları değiştirdi'
+    old, new = b.get('requests', {}), a.get('requests', {})
+    assert set(new) - set(old) == {rid} and all(new[k] == old[k] for k in old), 'requests beklenmedik biçimde değişti'
+    assert new[rid]['status'] == 'rejected'
 
 
 class delayed_write:
@@ -382,12 +391,12 @@ def uncertain(width):
 
         # E · Kesin çakışma reddi korunur; liste yenilenemese de ret mesajı değişmez
         page.route('**/api/state', lambda route: route.abort())
-        before = appointments_of(data)
+        before = data.read_bytes()
         fill(page, 'Ege Tan', 'ayse', 'sakal', '16:15')
         expect(msg).to_have_attribute('data-kind', 'error')
         expect(msg).to_have_text('Bu saat dolu: Ayşe Kaya · 11.01.2027 · 16.00–16.30. Başka saat veya personel seç.')
         expect(page.locator('#sync')).to_be_visible()
-        assert appointments_of(data) == before                  # ret kimlikle kaydedilir, randevular değişmez
+        only_request_added(before, data.read_bytes(), json.loads(posts[-1])['request_id'])   # kimlikli ret: yalnız requests
         check_labels(page)
         page.unroute('**/api/state')
         # G · Geciken yazma (negatif kontrol): sunucu işleyiciye girdi ama kilitten önce bekliyor, istemci bağlantısı kesildi.
@@ -434,7 +443,7 @@ for width in (390, 1366):
 for width, error in failures.items():
     print(f'belirsiz yazma {width} px BAŞARISIZ · {error}')
 assert not failures, 'belirsiz yazma senaryoları başarısız'
-print('belirsiz yazma: 390 ve 1366 px · başarılı yazma + kesik yenileme, yazma sonrası kayıp yanıt, kayıp yanıt + kesik doğrulama ve aynı kimlikle tekrar, ulaşmayan istek (belirsiz kalır), kesin çakışma + kesik yenileme, geciken yazma (negatif kontrol) ve geciken ret geçti')
+print('belirsiz yazma: 390 ve 1366 px · başarılı yazma + kesik yenileme, yazma sonrası kayıp yanıt, kayıp yanıt + kesik doğrulama ve aynı kimlikle tekrar, ulaşmayan istek (belirsiz kalır), kesin çakışma + kesik yenileme (yalnız requests değişir), geciken yazma (negatif kontrol) ve geciken ret geçti')
 
 
 # --- 5. Tekrar koruması ve salt okunur doğrulama (sunucu) ---
@@ -450,7 +459,21 @@ with running() as (base, data):
     assert st == 200 and r['status'] == 'applied' and r['appointment'] == r1['appointment']
     assert call(base, '/api/requests/rid-yok-00000')[0] == 404 and call(base, '/api/requests/x')[0] == 422
     st, r = call(base, '/api/appointments', dict(body, request_id='rid-0002-bbbb'))           # çakışma: ret kimlikle kaydedilir
-    assert st == 409 and appointments_of(data) == (json.loads(raw)['next'], json.loads(raw)['appointments'])
+    assert st == 409
+    only_request_added(raw, data.read_bytes(), 'rid-0002-bbbb')                              # kimlikli ret: yalnız requests değişir
+    for bad in ('appointments', 'next'):                                                    # negatif kontrol: ret randevuya veya sayaca dokunursa yakalanır
+        broken = json.loads(data.read_bytes()); broken[bad] = broken[bad][:-1] if bad == 'appointments' else broken[bad] + 1
+        try:
+            only_request_added(raw, json.dumps(broken).encode(), 'rid-0002-bbbb')
+        except AssertionError:
+            continue
+        raise RuntimeError('yalnız-requests kontrolü yakalamadı: ' + bad)
+    raw = data.read_bytes()
+    st, r2 = call(base, '/api/appointments', dict(body, request_id='rid-0002-bbbb'))          # aynı reddin tekrarı hiçbir şey yazmaz
+    assert st == 409 and data.read_bytes() == raw
+    no_id = {k: v for k, v in body.items() if k != 'request_id'}
+    st, r3 = call(base, '/api/appointments', dict(no_id, customer='Kimliksiz'))               # kimliksiz ret: dosya bayt bayt aynı
+    assert st == 409 and data.read_bytes() == raw
     st, v = call(base, '/api/requests/rid-0002-bbbb')
     assert st == 200 and v['status'] == 'rejected' and v['code'] == 'conflict' and v['conflict'] == r['conflict']
     # Geç gelen kopya: engel kalksa bile reddedilmiş istek sonradan uygulanmaz
@@ -467,7 +490,7 @@ with running() as (base, data):
     [t.start() for t in threads]; [t.join() for t in threads]
     assert sorted(s for s, _ in results) == [200] * 9 + [201] and len({r['appointment']['id'] for _, r in results}) == 1
     assert len([a for a in json.loads(data.read_text())['appointments'] if a['time'] == '12:00' and a['staff'] == 'deniz']) == 1
-print('tekrar koruması: aynı kimlik tek kayıt, farklı içerik reddi, salt okunur doğrulama, reddedilen istek kimlikle kesin ret olarak kalır ve geç kopyası da reddedilir, 10 eşzamanlı tekrar tek kayıt geçti')
+print('tekrar koruması: aynı kimlik tek kayıt, farklı içerik reddi, salt okunur doğrulama, kimlikli ret yalnız requests alanına ret kaydı ekler (randevu ve sayaç aynı; 2 negatif kontrol), kimliksiz ret ve aynı reddin tekrarı dosyayı bayt bayt aynı bırakır, geç kopya da reddedilir, 10 eşzamanlı tekrar tek kayıt geçti')
 
 if capture:
     capture.mkdir(parents=True)

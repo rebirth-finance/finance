@@ -128,6 +128,62 @@ def call(base, path, data=GET):
         return e.code, json.loads(e.read())
 
 
+def appointments_of(data):
+    stored = json.loads(data.read_text())
+    return stored['next'], stored['appointments']
+
+
+def only_request_added(before, after, rid):
+    """Kimlikli ret: randevular, sayaç ve diğer her alan aynı; requests'e yalnız bu kimliğin ret kaydı eklenir."""
+    b, a = json.loads(before), json.loads(after)
+    assert {k: v for k, v in a.items() if k != 'requests'} == {k: v for k, v in b.items() if k != 'requests'}, 'ret randevuları değiştirdi'
+    old, new = b.get('requests', {}), a.get('requests', {})
+    assert set(new) - set(old) == {rid} and all(new[k] == old[k] for k in old), 'requests beklenmedik biçimde değişti'
+    assert new[rid]['status'] == 'rejected'
+
+
+class delayed_write:
+    """Sunucudaki yazmayı kilit alınmadan önce bekletir. forward(), tarayıcının POST gövdesini tek seferde
+    sunucuya iletir, işleyiciye girildiğini görünce tarayıcı bağlantısını keser."""
+    def __init__(self, method):
+        self.method, self.gate, self.entered, self.threads = method, threading.Event(), threading.Event(), []
+
+    def __enter__(self):
+        self.original = getattr(server.Store, self.method)
+        hold = self
+        def waiting(store, *args):
+            hold.entered.set()
+            hold.gate.wait(15)
+            return hold.original(store, *args)
+        setattr(server.Store, self.method, waiting)
+        return self
+
+    def forward(self, base):
+        def handle(route):
+            body, url = json.loads(route.request.post_data), route.request.url
+            def send():   # tarayıcının gövdesi tek seferde; sunucu bekletirken zaman aşımına düşmesin
+                req = urllib.request.Request(url, data=json.dumps(body).encode(), method='POST', headers={'Content-Type': 'application/json'})
+                try:
+                    urllib.request.urlopen(req, timeout=30).read()
+                except urllib.error.HTTPError:
+                    pass            # geciken ret: sonucu doğrulama okur
+            t = threading.Thread(target=send, daemon=True)
+            t.start(); self.threads.append(t)
+            assert self.entered.wait(5), 'sunucu işleyicisine girilmedi'
+            route.abort('connectionreset')
+        return handle
+
+    def release(self):
+        self.gate.set()
+        for t in self.threads:
+            t.join(10)
+
+    def __exit__(self, *exc):
+        self.gate.set()
+        setattr(server.Store, self.method, self.original)
+        return False
+
+
 with running() as (base, data):
     st, body = call(base, '/api/state')
     assert st == 200 and len(body['appointments']) == 3 and schedule.consistent(body['appointments'])
@@ -184,6 +240,15 @@ def fill(page, customer, staff, service, time, date='2027-01-11'):
     page.click('#submit')
 
 
+def expect_created(page, customer, staff, staff_name, span, timeout=5000):
+    """Bu gönderimin kendi sonucunu bekler: mesajda bu müşteri ve saat, programda bu satır, form yeni girişe hazır.
+    Yalnız data-kind=ok beklemek önceki gönderimin başarı mesajıyla geçebilir."""
+    expect(page.locator('#message')).to_have_text(f'Randevu oluşturuldu: {customer} · {staff_name} · {span}', timeout=timeout)
+    expect(page.locator(f'[data-staff={staff}] li', has_text=customer)).to_contain_text(span, timeout=timeout)
+    expect(page.locator('#submit')).to_be_enabled(timeout=timeout)
+    expect(page.locator('#customer')).to_have_value('', timeout=timeout)
+
+
 def check_labels(page):
     expect(page.locator('#prototype')).to_have_text('Prototip')
     expect(page.locator('#synthetic')).to_have_text('Sentetik veri')
@@ -203,8 +268,7 @@ with running() as (base, data), sync_playwright() as pw:
         check_labels(p)
     # Telefonda oluştur
     fill(phone, 'Zeynep Arslan', 'deniz', 'kesim', '11:00')
-    expect(phone.locator('#message')).to_have_attribute('data-kind', 'ok')
-    expect(phone.locator('#message')).to_contain_text('Deniz Aydın · 11.00–11.30')
+    expect_created(phone, 'Zeynep Arslan', 'deniz', 'Deniz Aydın', '11.00–11.30')
     expect(phone.locator('[data-staff=deniz] li.new')).to_have_text('11.00–11.30Zeynep Arslan · Saç kesimi')
     expect(phone.locator('#customer')).to_have_value('')
     check_labels(phone)
@@ -216,13 +280,28 @@ with running() as (base, data), sync_playwright() as pw:
     expect(desk.locator('[data-staff=deniz] li')).to_have_count(1)
     expect(desk.locator('[data-staff=deniz] li.conflict')).to_contain_text('Zeynep Arslan')
     expect(desk.locator('#customer')).to_have_value('Burak Koç')          # form bilgisi kaybolmaz
+    expect(desk.locator('#submit')).to_be_enabled()
     check_labels(desk)
     shots['desktop-conflict'] = desk.screenshot(full_page=True)
     # Bitişik saat ve farklı personel kabul edilir
     fill(desk, 'Burak Koç', 'deniz', 'sakal', '11:30')
-    expect(desk.locator('#message')).to_have_attribute('data-kind', 'ok')
-    fill(desk, 'Ece Kurt', 'mert', 'kesim', '11:00')
-    expect(desk.locator('#message')).to_have_attribute('data-kind', 'ok')
+    expect_created(desk, 'Burak Koç', 'deniz', 'Deniz Aydın', '11.30–11.45')
+    # Negatif kontrol: ikinci yanıt sunucuda bekletilir. Yalnız data-kind=ok beklemek Burak'ın eski mesajıyla geçer;
+    # bu, Ece'nin kaydına kanıt sayılamaz. Gönderime özgü bekleme yanıt gelene kadar geçmemeli.
+    with delayed_write('create') as hold:
+        fill(desk, 'Ece Kurt', 'mert', 'kesim', '11:00')
+        assert hold.entered.wait(5)
+        expect(desk.locator('#message')).to_have_attribute('data-kind', 'ok')          # zayıf bekleme geçiyor
+        assert desk.locator('#message').inner_text().startswith('Randevu oluşturuldu: Burak Koç')
+        expect(desk.locator('#submit')).to_be_disabled()
+        try:
+            expect_created(desk, 'Ece Kurt', 'mert', 'Mert Demir', '11.00–11.30', timeout=1200)
+        except AssertionError:
+            pass
+        else:
+            raise RuntimeError('eski başarı mesajı Ece için kanıt sayıldı')
+        hold.release()
+    expect_created(desk, 'Ece Kurt', 'mert', 'Mert Demir', '11.00–11.30')
     shots['desktop-created'] = desk.screenshot(full_page=True)
     # Telefon yenilenince masaüstündeki kayıtları görür, ardından çakışma telefonda da reddedilir
     phone.reload()
@@ -253,61 +332,12 @@ with running() as (base, data), sync_playwright() as pw:
             raise RuntimeError('arayüz negatif kontrolü yakalanmadı: ' + mutation)
         page.set_default_timeout(5000)
         page.reload()
-    print('tarayıcı:', browser.version, '· 390 ve 1366 aynı sunucu: oluşturma, çapraz cihaz çakışma reddi, bitişik ve farklı personel, 3 arayüz negatif kontrolü geçti')
+    print('tarayıcı:', browser.version, '· 390 ve 1366 aynı sunucu: oluşturma, çapraz cihaz çakışma reddi, bitişik ve farklı personel, gönderime özgü bekleme (geciken ikinci yanıtta eski mesaj kanıt sayılmaz), 3 arayüz negatif kontrolü geçti')
     browser.close()
 
 
 # --- 4. Belirsiz yazma sonucu (v1.2 · AGENTS 9, docs/04) · 390 ve 1366 ---
 # Yalnız ekran ve kalıcı kayıt üzerinden sınar; eski kodda da çalıştırılabilir.
-
-def appointments_of(data):
-    stored = json.loads(data.read_text())
-    return stored['next'], stored['appointments']
-
-
-def only_request_added(before, after, rid):
-    """Kimlikli ret: randevular, sayaç ve diğer her alan aynı; requests'e yalnız bu kimliğin ret kaydı eklenir."""
-    b, a = json.loads(before), json.loads(after)
-    assert {k: v for k, v in a.items() if k != 'requests'} == {k: v for k, v in b.items() if k != 'requests'}, 'ret randevuları değiştirdi'
-    old, new = b.get('requests', {}), a.get('requests', {})
-    assert set(new) - set(old) == {rid} and all(new[k] == old[k] for k in old), 'requests beklenmedik biçimde değişti'
-    assert new[rid]['status'] == 'rejected'
-
-
-class delayed_write:
-    """Sunucudaki yazmayı kilit alınmadan önce bekletir. forward(), tarayıcının POST gövdesini tek seferde
-    sunucuya iletir, işleyiciye girildiğini görünce tarayıcı bağlantısını keser."""
-    def __init__(self, method):
-        self.method, self.gate, self.entered, self.threads = method, threading.Event(), threading.Event(), []
-
-    def __enter__(self):
-        self.original = getattr(server.Store, self.method)
-        hold = self
-        def waiting(store, *args):
-            hold.entered.set()
-            hold.gate.wait(15)
-            return hold.original(store, *args)
-        setattr(server.Store, self.method, waiting)
-        return self
-
-    def forward(self, base):
-        def handle(route):
-            body, url = json.loads(route.request.post_data), route.request.url
-            t = threading.Thread(target=lambda: call(base, url[len(base):], body), daemon=True)
-            t.start(); self.threads.append(t)
-            assert self.entered.wait(5), 'sunucu işleyicisine girilmedi'
-            route.abort('connectionreset')
-        return handle
-
-    def release(self):
-        self.gate.set()
-        for t in self.threads:
-            t.join(10)
-
-    def __exit__(self, *exc):
-        self.gate.set()
-        setattr(server.Store, self.method, self.original)
-        return False
 
 def uncertain(width):
     with running() as (base, data), sync_playwright() as pw:

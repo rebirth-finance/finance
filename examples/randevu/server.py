@@ -72,11 +72,19 @@ class Store:
             raise schedule.Rejected('request_reused', 'Bu istek kimliği başka bir işlem için kullanılmış.')
         if done.get('status') == 'rejected':
             raise schedule.Rejected(done['code'], done['message'], done.get('conflict'))
-        return True, next(a for a in data['appointments'] if a['id'] == done['appointment'])
+        return True, self._result(data, done)
+
+    @staticmethod
+    def _result(data, done):
+        """İlk işlemin sonucu (uygulandığı andaki kayıt) ve randevunun güncel hâli ayrı döner.
+        Eski kayıtlarda anlık görüntü yoksa güncel kayıt kullanılır."""
+        current = next((a for a in data['appointments'] if a['id'] == done['appointment']), None)
+        return dict(result=done.get('result', current), current=current)
 
     def _remember(self, data, rid, kind, target, payload, appt):
         if rid:
-            data.setdefault('requests', {})[rid] = dict(status='applied', kind=kind, appointment=appt['id'], fingerprint=fingerprint(kind, target, payload))
+            data.setdefault('requests', {})[rid] = dict(status='applied', kind=kind, appointment=appt['id'], result=dict(appt),
+                                                        fingerprint=fingerprint(kind, target, payload))
 
     def _settle(self, data, rid, kind, target, payload, apply):
         """Kuralı uygular. Kesin ret, istek kimliğiyle birlikte kaydedilir; randevu listesi değişmez."""
@@ -93,9 +101,9 @@ class Store:
         rid, payload = request_key(body)
         with self.lock:
             data = self._read()
-            replayed, appt = self._replay(data, rid, 'create', None, payload)
+            replayed, outcome = self._replay(data, rid, 'create', None, payload)
             if replayed:
-                return appt, True
+                return outcome, True
             new_id = f"A-{data['next']:03d}"
             appointments, appt = self._settle(data, rid, 'create', None, payload,
                                               lambda: schedule.create(data['appointments'], payload, new_id))
@@ -103,7 +111,7 @@ class Store:
             data.update(next=data['next'] + 1, appointments=appointments)
             self._remember(data, rid, 'create', None, payload, appt)
             self._write(data)
-            return appt, False
+            return dict(result=appt, current=appt), False
 
     def request(self, rid):
         """Salt okunur. Uygulandıysa randevunun güncel hâlini, kesin reddedildiyse nedenini döner.
@@ -119,24 +127,24 @@ class Store:
                 return None
             if done.get('status') == 'rejected':
                 return dict(status='rejected', kind=done['kind'], code=done['code'], message=done['message'], conflict=done.get('conflict'))
-            appt = next((a for a in data['appointments'] if a['id'] == done['appointment']), None)
-            return dict(status='applied', kind=done['kind'], appointment=appt)
+            outcome = self._result(data, done)
+            return dict(status='applied', kind=done['kind'], appointment=outcome['result'], current=outcome['current'])
 
     def reschedule(self, appt_id, body):
         """RULE-APT-002. Aynı istek kimliğiyle tekrar ikinci kez taşımaz, ilk sonucu döndürür; ret de kimlikle kaydedilir (RULE-APT-003)."""
         rid, payload = request_key(body)
         with self.lock:
             data = self._read()
-            replayed, appt = self._replay(data, rid, 'reschedule', appt_id, payload)
+            replayed, outcome = self._replay(data, rid, 'reschedule', appt_id, payload)
             if replayed:
-                return appt, True
+                return outcome, True
             appointments, appt = self._settle(data, rid, 'reschedule', appt_id, payload,
                                               lambda: schedule.reschedule(data['appointments'], appt_id, payload))
             assert schedule.consistent(appointments)
             data['appointments'] = appointments
             self._remember(data, rid, 'reschedule', appt_id, payload, appt)
             self._write(data)
-            return appt, False
+            return dict(result=appt, current=appt), False
 
     def reset(self):
         with self.lock:
@@ -185,12 +193,12 @@ def handler(store):
         def do_POST(self):
             try:
                 if self.path == '/api/appointments':
-                    appt, replayed = store.create(self.body())
-                    return self.send(200 if replayed else 201, dict(appointment=appt, replayed=replayed))
+                    outcome, replayed = store.create(self.body())
+                    return self.send(200 if replayed else 201, dict(appointment=outcome['result'], current=outcome['current'], replayed=replayed))
                 parts = self.path.split('/')
                 if len(parts) == 5 and parts[:3] == ['', 'api', 'appointments'] and parts[4] == 'reschedule':
-                    appt, replayed = store.reschedule(parts[3], self.body())
-                    return self.send(200, dict(appointment=appt, replayed=replayed))
+                    outcome, replayed = store.reschedule(parts[3], self.body())
+                    return self.send(200, dict(appointment=outcome['result'], current=outcome['current'], replayed=replayed))
                 if self.path == '/api/reset':
                     store.reset()
                     return self.send(200, dict(ok=True))

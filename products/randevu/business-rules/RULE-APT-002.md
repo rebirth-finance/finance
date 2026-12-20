@@ -13,4 +13,4 @@ Mevcut bir randevunun yalnız tarihi ve saati değişebilir. Personel, hizmet ve
 | Randevu yok | Reddedilir (`not_found`). |
 | Çalışma saati, çeyrek saat, tarih kuralları ihlal ediliyor ya da personel veya hizmet değiştirilmek isteniyor | Reddedilir, kayıt dokunulmaz. |
 
-Her ret durumunda kayıtlı veri bayt düzeyinde aynı kalır. [Hesaplama](../../../examples/randevu/schedule.py) · [Sınır](../invariants/INV-APT-001.md)
+Her ret durumunda randevular ve sayaç değişmez. İstek kimliği taşımayan retlerde veri dosyası bayt düzeyinde aynı kalır. Kimlikli ilk rette yalnız `requests` alanına o kimliğin ret kaydı eklenir ([RULE-APT-003](RULE-APT-003.md)). [Hesaplama](../../../examples/randevu/schedule.py) · [Sınır](../invariants/INV-APT-001.md)

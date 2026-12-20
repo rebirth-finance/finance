@@ -19,7 +19,8 @@
 ## Doğrulama
 
 - Birim testi, kurulum gerektirmez: kökten `node --test examples/alisveris-listesi/tests/test_list.mjs`.
-- Tarayıcı testi: kökten Python, Playwright ve Chromium ile `python3 examples/alisveris-listesi/tests/test_alisveris_listesi.py`. Gerekirse CHROMIUM_PATH ver. Görsel adayları için `python3 tools/visuals.py alisveris-listesi /tmp/yeni-aday`.
+- Tarayıcı testi: `bash tools/setup_render.sh` ile kurulan ortamda kökten `python3 examples/alisveris-listesi/tests/test_alisveris_listesi.py`. 390 ve 1366 px genişlikte ekleme, işaretleme, silme, yeniden açma, iki sekme, yazma hatası ve okunamayan kayıt sınanır.
+- Görseller: LST-01 mobil ve LST-02 masaüstü, yeniden açılan liste sahnesi, yalnız iç değerlendirme. `python3 tools/visuals.py alisveris-listesi /tmp/yeni-aday` ile üretildi. İlk üretim ortamı Chromium 149.0.7827.0 ve Playwright 1.62.0 ile eşleşti, yazı tipi ölçümü (font_probe) referans profilden farklıydı. Bu yüzden `--diagnose` ile üretildi. Aynı ortamda iki ayrı üretim bayt bayt aynı çıktı. Referans makinede yeniden üretip karşılaştır.
 
 ## Durum
 

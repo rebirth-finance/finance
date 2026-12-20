@@ -55,9 +55,10 @@ with sync_playwright() as pw:
         expect(page.locator('#summary')).to_have_text('3 ürün · 2 alındı')
 
         if shots:
-            page.get_by_label('Ürün adı').fill('')
+            # Odak ve geçiş efektleri kareye girmesin: aynı kaynak her çekimde aynı kareyi verir.
             page.mouse.move(0, 0)
-            page.screenshot(path=shots / f'{device}-list.png', full_page=True)
+            assert page.evaluate('document.activeElement===document.body')
+            page.screenshot(path=shots / f'{device}-list.png', full_page=True, animations='disabled', caret='hide')
 
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         long_name = 'Çok uzun bir ürün adı ' * 6
@@ -84,7 +85,7 @@ with sync_playwright() as pw:
 
         # Yazma reddedilirse ekran son kaydı gösterir ve kullanıcı bilgilendirilir.
         before = page.evaluate('k=>localStorage.getItem(k)', KEY)
-        page.evaluate("Storage.prototype.setItem=function(){throw new DOMException('dolu','QuotaExceededError')}")
+        page.evaluate("()=>{Storage.prototype.setItem=function(){throw new DOMException('dolu','QuotaExceededError')}}")
         page.get_by_label('Ürün adı').fill('Kahve')
         page.get_by_role('button', name='Ekle').click()
         expect(page.locator('#status')).to_contain_text('Değişiklik kaydedilemedi')

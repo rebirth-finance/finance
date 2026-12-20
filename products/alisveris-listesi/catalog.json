@@ -1,6 +1,6 @@
 {
   "name": "Alışveriş listesi",
-  "stage": "Taslak",
+  "stage": "Prototip",
   "purpose": "Tek kişinin alışveriş listesini bu tarayıcıda tutması. Dahili, sentetik örnek.",
   "areas": {
     "list": "Liste"
@@ -90,6 +90,46 @@
       "tests": [
         "examples/alisveris-listesi/tests/test_list.mjs",
         "examples/alisveris-listesi/tests/test_alisveris_listesi.py"
+      ]
+    },
+    {
+      "title": "Yeniden açılan liste · 3 ürün · 2 alındı",
+      "path": "examples/alisveris-listesi/visuals/mobile/list.png",
+      "areas": [
+        "list"
+      ],
+      "disciplines": [
+        "visuals"
+      ],
+      "asset": "LST-01",
+      "device": "mobile",
+      "usage": "internal_review",
+      "sources": [],
+      "inputs": [
+        "examples/alisveris-listesi/index.html",
+        "examples/alisveris-listesi/list.js",
+        "products/alisveris-listesi/business-rules/RULE-LIST-001.md",
+        "products/alisveris-listesi/invariants/INV-LIST-001.md"
+      ]
+    },
+    {
+      "title": "Yeniden açılan liste · 3 ürün · 2 alındı",
+      "path": "examples/alisveris-listesi/visuals/desktop/list.png",
+      "areas": [
+        "list"
+      ],
+      "disciplines": [
+        "visuals"
+      ],
+      "asset": "LST-02",
+      "device": "desktop",
+      "usage": "internal_review",
+      "sources": [],
+      "inputs": [
+        "examples/alisveris-listesi/index.html",
+        "examples/alisveris-listesi/list.js",
+        "products/alisveris-listesi/business-rules/RULE-LIST-001.md",
+        "products/alisveris-listesi/invariants/INV-LIST-001.md"
       ]
     }
   ],

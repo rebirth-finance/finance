@@ -15,7 +15,7 @@
 
 | Proje | Kapsam | Ürün alanları |
 | --- | --- | --- |
-| [Alışveriş listesi](alisveris-listesi/README.md) | Taslak | [Liste](alisveris-listesi/areas/list.md) |
+| [Alışveriş listesi](alisveris-listesi/README.md) | Prototip | [Liste](alisveris-listesi/areas/list.md) |
 | [Rebirth Finance](rebirth-finance/README.md) | Dahili prototip | [Cüzdan](rebirth-finance/areas/wallet.md) · [QR ödeme](rebirth-finance/areas/qr.md) · [İşlem özeti](rebirth-finance/areas/summary.md) |
 | [Biçimler · Sergi rehberi](sergi/README.md) | Prototip | [Eser rehberi](sergi/areas/guide.md) · [Seçki sınırı · Ekransız](sergi/areas/capacity.md) |
 
@@ -42,4 +42,4 @@
 
 [Başlangıç v1.0](../docs/v1.0/01_problem_nedir.md) · [Denetim](../workspace/AUDIT.md) · [İlk hedefler](../docs/01_problem_nedir.md) · [Çözüm](../docs/02_cozum_nedir.md) · [Mimari](../docs/03_calisma_ortami_mimarisi.md) · [Tek prompt örnekleri](../docs/04_tek_promptla_x_yapma.md) · [Sonuç ölçümü](../docs/05_vibe_coding_3_kural.md) · [Yeni proje](../docs/_template/README.md) · [Ajan talimatları](../AGENTS.md) · [Kayıt örnekleri](../workspace/RECORDS.md)
 
-Görünüm sürümü · eb734180ad24
+Görünüm sürümü · 016e268c8316

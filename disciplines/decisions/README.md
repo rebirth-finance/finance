@@ -17,10 +17,11 @@ Henüz kayıt yok.
 
 | Proje ve alan | Kaynak |
 | --- | --- |
+| [Alışveriş listesi](../../products/alisveris-listesi/README.md) / [Liste](../../products/alisveris-listesi/areas/list.md) | [L01–L04 · Kapsam, kararlar ve doğrulama](../../examples/alisveris-listesi/README.md) |
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [Cüzdan](../../products/rebirth-finance/areas/wallet.md) · [QR ödeme](../../products/rebirth-finance/areas/qr.md) · [İşlem özeti](../../products/rebirth-finance/areas/summary.md) | [Pilot kararları, deneme sonuçları ve sınırlar](../../examples/rebirth-finance/PILOT.md) |
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [Cüzdan](../../products/rebirth-finance/areas/wallet.md) · [QR ödeme](../../products/rebirth-finance/areas/qr.md) · [İşlem özeti](../../products/rebirth-finance/areas/summary.md) | [Durum kuralı ve bağımlılıklar](../../examples/rebirth-finance/capabilities/transfer-status/README.md) |
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [İşlem özeti](../../products/rebirth-finance/areas/summary.md) | [Özet bağlantısının sözleşmesi](../../examples/rebirth-finance/P04.md) |
 | [Biçimler · Sergi rehberi](../../products/sergi/README.md) / [Eser rehberi](../../products/sergi/areas/guide.md) · [Seçki sınırı · Ekransız](../../products/sergi/areas/capacity.md) | [S01 ve S02 · Kapsam, tasarım seçenekleri ve devir](../../examples/sergi/README.md) |
 
 
-Görünüm sürümü · fa39e1f5d8fc
+Görünüm sürümü · f5311fca03cf

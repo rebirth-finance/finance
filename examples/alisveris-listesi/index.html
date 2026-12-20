@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alışveriş listesi</title>
+<style>
+  :root{--bg:#eef1ec;--card:#fff;--ink:#1d2621;--muted:#6b766f;--line:#e3e8e3;--accent:#1f6b52;--accent-soft:#e2efe8;--danger:#b4442f}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 10% -10%,#dfe9e1 0,transparent 60%),var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{width:min(100% - 32px,560px);margin:48px auto}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:20px}
+  h1{margin:0;font-size:clamp(28px,6vw,36px);letter-spacing:-.02em;font-weight:700}
+  #summary{margin:0;color:var(--muted);font-size:14px;white-space:nowrap}
+  .card{background:var(--card);border-radius:22px;box-shadow:0 1px 2px rgba(20,40,30,.06),0 12px 32px rgba(20,40,30,.08);padding:8px}
+  form{display:flex;gap:8px;padding:8px}
+  input[type=text]{flex:1;min-width:0;border:1px solid var(--line);background:#f8faf8;border-radius:14px;padding:13px 16px;font:inherit;color:inherit;outline:none;transition:border-color .15s,box-shadow .15s}
+  input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);background:#fff}
+  form button{border:0;border-radius:14px;background:var(--accent);color:#fff;font:inherit;font-weight:600;padding:0 20px;cursor:pointer;transition:filter .15s}
+  form button:hover{filter:brightness(1.08)}
+  ul{list-style:none;margin:0;padding:0 8px 4px}
+  li{display:flex;align-items:center;gap:12px;padding:12px 4px;border-top:1px solid var(--line)}
+  li label{flex:1;display:flex;align-items:center;gap:12px;min-width:0;cursor:pointer}
+  li input{appearance:none;flex:none;width:24px;height:24px;margin:0;border:2px solid #c4cdc6;border-radius:50%;display:grid;place-content:center;cursor:pointer;transition:background .15s,border-color .15s}
+  li input:checked{background:var(--accent);border-color:var(--accent)}
+  li input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+  li input:focus-visible{box-shadow:0 0 0 4px var(--accent-soft)}
+  li span{overflow-wrap:anywhere}
+  li.done span{color:var(--muted);text-decoration:line-through;text-decoration-color:#a9b3ac}
+  li button{flex:none;border:0;background:none;width:36px;height:36px;border-radius:10px;color:#9aa49d;cursor:pointer;display:grid;place-content:center;transition:background .15s,color .15s}
+  li button:hover,li button:focus-visible{background:#fbeae6;color:var(--danger);outline:none}
+  #empty{margin:0;padding:28px 16px 32px;text-align:center;color:var(--muted);border-top:1px solid var(--line)}
+  #status{min-height:22px;margin:14px 4px 0;color:var(--danger);font-size:14px}
+  footer{margin:6px 4px;color:var(--muted);font-size:13px}
+  @media(max-width:480px){main{margin:28px auto}header{flex-direction:column;align-items:flex-start;gap:4px}}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Alışveriş listesi</h1><p id="summary" aria-live="polite"></p></header>
+  <div class="card">
+    <form id="add" autocomplete="off">
+      <input id="name" type="text" maxlength="80" placeholder="Ne alınacak?" aria-label="Ürün adı">
+      <button type="submit">Ekle</button>
+    </form>
+    <ul id="items" aria-label="Ürünler"></ul>
+    <p id="empty" hidden>Liste boş. İlk ürünü yukarıya yazın.</p>
+  </div>
+  <p id="status" role="status"></p>
+  <footer>Liste yalnız bu tarayıcıda saklanır.</footer>
+</main>
+<script src="list.js"></script>
+<script>
+(function () {
+  'use strict';
+  const L = window.ShoppingList;
+  let storage;
+  try { storage = window.localStorage; } catch (e) { storage = { getItem () { throw e; }, setItem () { throw e; } }; }
+  const $ = s => document.querySelector(s);
+  const messages = {
+    unavailable: 'Bu tarayıcı listeyi saklamaya izin vermiyor. Değişiklik kaydedilmedi.',
+    write: 'Değişiklik kaydedilemedi. Liste son kaydedilen hâliyle gösteriliyor.',
+    missing: 'Bu ürün başka bir pencerede silinmiş. Liste yenilendi.',
+    unreadable: 'Kayıtlı liste okunamadı. İlk değişiklikte eski kayıt ayrı bir anahtarda saklanır.'
+  };
+
+  function render (items, note) {
+    const list = $('#items');
+    list.replaceChildren(...items.map(item => {
+      const li = document.createElement('li');
+      li.className = item.done ? 'done' : '';
+      const label = document.createElement('label');
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = item.done;
+      box.addEventListener('change', () => apply(L.setDone(storage, item.id, box.checked)));
+      const name = document.createElement('span');
+      name.textContent = item.name;
+      label.append(box, name);
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.setAttribute('aria-label', 'Sil: ' + item.name);
+      del.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      del.addEventListener('click', () => apply(L.remove(storage, item.id)));
+      li.append(label, del);
+      return li;
+    }));
+    $('#empty').hidden = items.length > 0;
+    const done = items.filter(i => i.done).length;
+    $('#summary').textContent = items.length ? items.length + ' ürün · ' + done + ' alındı' : '';
+    $('#status').textContent = note ? messages[note] : '';
+  }
+
+  function apply (result) {
+    render(result.items, result.ok ? '' : result.error === 'empty' ? '' : result.error);
+    return result.ok;
+  }
+
+  function refresh () {
+    const state = L.read(storage);
+    render(state.items, state.error || '');
+  }
+
+  $('#add').addEventListener('submit', event => {
+    event.preventDefault();
+    const input = $('#name');
+    if (apply(L.add(storage, input.value, L.newId()))) input.value = '';
+    input.focus();
+  });
+  // Aynı tarayıcıda açık başka bir sekme listeyi değiştirirse eski görünüm yenilenir.
+  window.addEventListener('storage', event => { if (event.key === null || event.key === L.KEY) refresh(); });
+  window.addEventListener('pageshow', refresh);
+  refresh();
+})();
+</script>
+</body>
+</html>

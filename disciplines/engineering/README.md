@@ -15,6 +15,8 @@ Henüz kayıt yok.
 
 | Proje ve alan | Kaynak |
 | --- | --- |
+| [Alışveriş listesi](../../products/alisveris-listesi/README.md) / [Liste](../../products/alisveris-listesi/areas/list.md) | [Liste ekranı](../../examples/alisveris-listesi/index.html) |
+| [Alışveriş listesi](../../products/alisveris-listesi/README.md) / [Liste](../../products/alisveris-listesi/areas/list.md) | [Kalıcı kayıt ve işlemler](../../examples/alisveris-listesi/list.js) |
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [Cüzdan](../../products/rebirth-finance/areas/wallet.md) · [QR ödeme](../../products/rebirth-finance/areas/qr.md) · [İşlem özeti](../../products/rebirth-finance/areas/summary.md) | [Durum kuralı ve bağımlılıklar](../../examples/rebirth-finance/capabilities/transfer-status/README.md) |
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [İşlem özeti](../../products/rebirth-finance/areas/summary.md) | [Özet bağlantısının sözleşmesi](../../examples/rebirth-finance/P04.md) |
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [Cüzdan](../../products/rebirth-finance/areas/wallet.md) · [QR ödeme](../../products/rebirth-finance/areas/qr.md) · [İşlem özeti](../../products/rebirth-finance/areas/summary.md) | [Prototip ve test komutları](../../examples/rebirth-finance/DEMO.md) |
@@ -24,4 +26,4 @@ Henüz kayıt yok.
 | [Biçimler · Sergi rehberi](../../products/sergi/README.md) / [Seçki sınırı · Ekransız](../../products/sergi/areas/capacity.md) | [Grup ve gün hesabı](../../examples/sergi/policy.js) |
 
 
-Görünüm sürümü · c390c5c9e33d
+Görünüm sürümü · e9a58d8121bc

@@ -1,0 +1,104 @@
+{
+  "name": "Alışveriş listesi",
+  "stage": "Taslak",
+  "purpose": "Tek kişinin alışveriş listesini bu tarayıcıda tutması. Dahili, sentetik örnek.",
+  "areas": {
+    "list": "Liste"
+  },
+  "records": [
+    {
+      "title": "L01–L04 · Kapsam, kararlar ve doğrulama",
+      "path": "examples/alisveris-listesi/README.md",
+      "areas": [
+        "list"
+      ],
+      "disciplines": [
+        "product",
+        "design",
+        "decisions",
+        "status"
+      ]
+    },
+    {
+      "title": "Liste ekranı",
+      "path": "examples/alisveris-listesi/index.html",
+      "areas": [
+        "list"
+      ],
+      "disciplines": [
+        "design",
+        "engineering"
+      ]
+    },
+    {
+      "title": "Kalıcı kayıt ve işlemler",
+      "path": "examples/alisveris-listesi/list.js",
+      "areas": [
+        "list"
+      ],
+      "disciplines": [
+        "engineering"
+      ]
+    },
+    {
+      "title": "Kayıt kuralları birim testi",
+      "path": "examples/alisveris-listesi/tests/test_list.mjs",
+      "areas": [
+        "list"
+      ],
+      "disciplines": [
+        "quality"
+      ]
+    },
+    {
+      "title": "Ekran, iki sekme ve yazma hatası testi",
+      "path": "examples/alisveris-listesi/tests/test_alisveris_listesi.py",
+      "areas": [
+        "list"
+      ],
+      "disciplines": [
+        "quality"
+      ]
+    },
+    {
+      "title": "Liste bu tarayıcıda kalıcıdır",
+      "path": "products/alisveris-listesi/business-rules/RULE-LIST-001.md",
+      "areas": [
+        "list"
+      ],
+      "disciplines": [
+        "business-rules",
+        "quality"
+      ],
+      "rule_id": "RULE-LIST-001",
+      "tests": [
+        "examples/alisveris-listesi/tests/test_list.mjs",
+        "examples/alisveris-listesi/tests/test_alisveris_listesi.py"
+      ]
+    },
+    {
+      "title": "Kaydedilmiş ürün sessizce kaybolmaz",
+      "path": "products/alisveris-listesi/invariants/INV-LIST-001.md",
+      "areas": [
+        "list"
+      ],
+      "disciplines": [
+        "invariants",
+        "quality"
+      ],
+      "rule_id": "INV-LIST-001",
+      "tests": [
+        "examples/alisveris-listesi/tests/test_list.mjs",
+        "examples/alisveris-listesi/tests/test_alisveris_listesi.py"
+      ]
+    }
+  ],
+  "example": true,
+  "code_root": "examples/alisveris-listesi",
+  "devices": {
+    "list": [
+      "mobile",
+      "desktop"
+    ]
+  }
+}

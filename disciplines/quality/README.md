@@ -19,6 +19,10 @@ Henüz kayıt yok.
 
 | Proje ve alan | Kaynak |
 | --- | --- |
+| [Alışveriş listesi](../../products/alisveris-listesi/README.md) / [Liste](../../products/alisveris-listesi/areas/list.md) | [Kayıt kuralları birim testi](../../examples/alisveris-listesi/tests/test_list.mjs) |
+| [Alışveriş listesi](../../products/alisveris-listesi/README.md) / [Liste](../../products/alisveris-listesi/areas/list.md) | [Ekran, iki sekme ve yazma hatası testi](../../examples/alisveris-listesi/tests/test_alisveris_listesi.py) |
+| [Alışveriş listesi](../../products/alisveris-listesi/README.md) / [Liste](../../products/alisveris-listesi/areas/list.md) | [RULE-LIST-001 · Liste bu tarayıcıda kalıcıdır](../../products/alisveris-listesi/business-rules/RULE-LIST-001.md) |
+| [Alışveriş listesi](../../products/alisveris-listesi/README.md) / [Liste](../../products/alisveris-listesi/areas/list.md) | [INV-LIST-001 · Kaydedilmiş ürün sessizce kaybolmaz](../../products/alisveris-listesi/invariants/INV-LIST-001.md) |
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [Cüzdan](../../products/rebirth-finance/areas/wallet.md) · [QR ödeme](../../products/rebirth-finance/areas/qr.md) · [İşlem özeti](../../products/rebirth-finance/areas/summary.md) | [Pilot kararları, deneme sonuçları ve sınırlar](../../examples/rebirth-finance/PILOT.md) |
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [Cüzdan](../../products/rebirth-finance/areas/wallet.md) · [QR ödeme](../../products/rebirth-finance/areas/qr.md) · [İşlem özeti](../../products/rebirth-finance/areas/summary.md) | [Prototip ve test komutları](../../examples/rebirth-finance/DEMO.md) |
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [Cüzdan](../../products/rebirth-finance/areas/wallet.md) · [QR ödeme](../../products/rebirth-finance/areas/qr.md) | [Yerleşim ve durum testleri](../../examples/rebirth-finance/tests/check.py) |
@@ -32,4 +36,4 @@ Henüz kayıt yok.
 | [Biçimler · Sergi rehberi](../../products/sergi/README.md) / [Eser rehberi](../../products/sergi/areas/guide.md) · [Seçki sınırı · Ekransız](../../products/sergi/areas/capacity.md) | [RULE-SEC-001 · Seçki sayacının üst sınırı](../../products/sergi/business-rules/RULE-SEC-001.md) |
 
 
-Görünüm sürümü · f9d979bcf7a0
+Görünüm sürümü · 39c564f107ce

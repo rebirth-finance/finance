@@ -13,11 +13,11 @@
 | Bir kural değişecek | [Kararlar](../disciplines/decisions/) → etkilenen alanlar → kalite | Kapsam, yürürlük, tüketiciler, doğrulama |
 | Önceki ajan nerede kaldı? | [Güncel durum](STATUS.md) → ilgili proje → görev kaydı | Sürüm, son kanıt, açık iş |
 
-Projeler gerçek ürünler içindir. Örnek arşivi ve disiplinlerdeki Örnekler eğitim ve deney kayıtlarıdır. Birinin boş olması diğerindeki kayıtları geçersiz kılmaz. Ürün kataloğu örneği [catalog.json](../products/rebirth-finance/catalog.json), iç sunum örneği [CATALOG.md](../examples/rebirth-finance/CATALOG.md). Eksik erişimi [kanıt ilkesi](../docs/02_cozum_nedir.md) uyarınca bildir.
+Projeler gerçek ürünler içindir. Örnek arşivi ve disiplinlerdeki Örnekler eğitim ve deney kayıtlarıdır. Birinin boş olması diğerindeki kayıtları geçersiz kılmaz. Ürün kataloğu örneği `products/<kimlik>/catalog.json`, iç sunum örneği `examples/rebirth-finance/CATALOG.md`. Eksik erişimi [kanıt ilkesi](../docs/02_cozum_nedir.md) uyarınca bildir.
 
 ## Otomatik doğrulama
 
-[GitHub Actions](../.github/workflows/verify.yml) PR açıldığında, yeniden açıldığında, güncellendiğinde, incelemeye hazır olduğunda ve main dalına yazıldığında tetiklenir. Elle de başlatılabilir. PR birleşim sürümünü ve [koşu kaydını](https://github.com/rebirth-finance/finance/actions/workflows/verify.yml) kontrol et. Bekleyen izin, birleşme çakışması veya başlamayan koşu başarı sayılmaz. İş akışı dal koruması ayarlamaz ve birleştirme yapmaz.
+GitHub Actions (`.github/workflows/verify.yml`) PR açıldığında, yeniden açıldığında, güncellendiğinde, incelemeye hazır olduğunda ve main dalına yazıldığında tetiklenir. Elle de başlatılabilir. PR birleşim sürümünü ve [koşu kaydını](https://github.com/rebirth-finance/finance/actions/workflows/verify.yml) kontrol et. Bekleyen izin, birleşme çakışması veya başlamayan koşu başarı sayılmaz. İş akışı dal koruması ayarlamaz ve birleştirme yapmaz.
 
 [tools/ci.py](../tools/ci.py) önce mevcut dizinleri kontrol eder. Üretilen sayfaları ve görselleri otomatik onaylamaz. Ortak testleri ve tüm ürün kataloglarında kurallara bağlanan testleri çalıştırır. Böylece ortak kaynakların etkilediği ürünler de kapsanır. Python betiği, Node test dosyası veya Bash betiği kullan. Başka bir dil için uygun çalıştırıcı ekle. Katalogla ilişkilendirilmeyen ürün testleri kendiliğinden keşfedilmez. Finance birleşik aktarımı ayrıca çalışır. Görseli bulunan ürünlerin her biri geçici dizinde yeniden üretilir. Fark varsa yerel görsel komutuyla incele. Başarısızlıkta sonraki adımlar çalışmamış olabilir.
 
@@ -106,7 +106,7 @@ catalog.json içindeki records listesinde bir kayıt için bu iki anahtardan bir
 
 ## Yeni depoya taşıma
 
-Ortak başlangıç için AGENTS.md, .gitignore, docs, workspace ve tools dizinlerini veya dosyalarını al. Eski görev ve tarihçeyi yeni iş olarak kullanma. Kökten `python3 tools/workspace.py build` çalıştır ve yeni projeyi oluştur. Örnek klasörleri gerekmiyor. Durum kaydında yeni görev adresini belirt.
+Ortak başlangıç için AGENTS.md, .gitignore, docs, workspace ve tools dizinlerini veya dosyalarını al. GitHub üzerinde otomatik kontrol için .github/workflows/verify.yml dosyasını da taşı ve Actions durumunu doğrula. Eski görev ve tarihçeyi yeni iş olarak kullanma. Kökten `python3 tools/workspace.py build` çalıştır ve yeni projeyi oluştur. Örnek klasörleri gerekmiyor. Durum kaydında yeni görev adresini belirt.
 
 ## Ölçüm ve devir
 

@@ -11,7 +11,9 @@ Son doğrulanmış sürümü, devam eden işi, engeli ve sıradaki adımı bul.
 
 ## Projeler
 
-Henüz kayıt yok.
+| Proje ve alan | Kaynak |
+| --- | --- |
+| [Orkestratör](../../products/orkestrator/README.md) / [Tartışma odası](../../products/orkestrator/areas/room.md) | [Amaç, karar, canlı doğrulama sınırı ve sıradaki iş](../../products/orkestrator/START.md) |
 
 ## Örnekler
 
@@ -22,4 +24,4 @@ Henüz kayıt yok.
 | [Biçimler · Sergi rehberi](../../products/sergi/README.md) / [Eser rehberi](../../products/sergi/areas/guide.md) · [Seçki sınırı · Ekransız](../../products/sergi/areas/capacity.md) | [S01 ve S02 · Kapsam, tasarım seçenekleri ve devir](../../examples/sergi/README.md) |
 
 
-Görünüm sürümü · 80efc4b12ae3
+Görünüm sürümü · 58019f163652

@@ -13,7 +13,9 @@ Testleri, olumsuz örnekleri ve açık riskleri birlikte değerlendir.
 
 ## Projeler
 
-Henüz kayıt yok.
+| Proje ve alan | Kaynak |
+| --- | --- |
+| [Orkestratör](../../products/orkestrator/README.md) / [Tartışma odası](../../products/orkestrator/areas/room.md) | [Temsili sohbetler ve yerel demo](../../apps/orkestrator/tests/test_orkestrator.py) |
 
 ## Örnekler
 
@@ -32,4 +34,4 @@ Henüz kayıt yok.
 | [Biçimler · Sergi rehberi](../../products/sergi/README.md) / [Eser rehberi](../../products/sergi/areas/guide.md) · [Seçki sınırı · Ekransız](../../products/sergi/areas/capacity.md) | [RULE-SEC-001 · Seçki sayacının üst sınırı](../../products/sergi/business-rules/RULE-SEC-001.md) |
 
 
-Görünüm sürümü · f9d979bcf7a0
+Görünüm sürümü · 238edef8c991

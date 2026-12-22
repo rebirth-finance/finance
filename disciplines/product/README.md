@@ -9,7 +9,10 @@ Kimin hangi ihtiyacı karşılanıyor? Adayları, örnekleri ve onaylı kapsamı
 
 ## Projeler
 
-Henüz kayıt yok.
+| Proje ve alan | Kaynak |
+| --- | --- |
+| [Orkestratör](../../products/orkestrator/README.md) / [Tartışma odası](../../products/orkestrator/areas/room.md) | [Amaç, karar, canlı doğrulama sınırı ve sıradaki iş](../../products/orkestrator/START.md) |
+| [Orkestratör](../../products/orkestrator/README.md) / [Tartışma odası](../../products/orkestrator/areas/room.md) | [Masaüstü kurulumu ve paylaşım koşulları](../../apps/orkestrator/README.md) |
 
 ## Örnekler
 
@@ -23,4 +26,4 @@ Henüz kayıt yok.
 | [Biçimler · Sergi rehberi](../../products/sergi/README.md) / [Eser rehberi](../../products/sergi/areas/guide.md) · [Seçki sınırı · Ekransız](../../products/sergi/areas/capacity.md) | [S01 ve S02 · Kapsam, tasarım seçenekleri ve devir](../../examples/sergi/README.md) |
 
 
-Görünüm sürümü · 603083056541
+Görünüm sürümü · ed85a41303a6

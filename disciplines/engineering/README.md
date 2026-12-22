@@ -9,7 +9,15 @@ Sözleşmeleri, kaynak kodu ve ortak bağımlılıkları incele. Değişiklikten
 
 ## Projeler
 
-Henüz kayıt yok.
+| Proje ve alan | Kaynak |
+| --- | --- |
+| [Orkestratör](../../products/orkestrator/README.md) / [Tartışma odası](../../products/orkestrator/areas/room.md) | [Masaüstü kurulumu ve paylaşım koşulları](../../apps/orkestrator/README.md) |
+| [Orkestratör](../../products/orkestrator/README.md) / [Tartışma odası](../../products/orkestrator/areas/room.md) | [Tartışma odası](../../apps/orkestrator/extension/index.html) |
+| [Orkestratör](../../products/orkestrator/README.md) / [Tartışma odası](../../products/orkestrator/areas/room.md) | [Oda görünümü](../../apps/orkestrator/extension/style.css) |
+| [Orkestratör](../../products/orkestrator/README.md) / [Tartışma odası](../../products/orkestrator/areas/room.md) | [Sıra ve devir](../../apps/orkestrator/extension/app.js) |
+| [Orkestratör](../../products/orkestrator/README.md) / [Tartışma odası](../../products/orkestrator/areas/room.md) | [Sekme bağlantısı](../../apps/orkestrator/extension/bridge.js) |
+| [Orkestratör](../../products/orkestrator/README.md) / [Tartışma odası](../../products/orkestrator/areas/room.md) | [Odayı aç](../../apps/orkestrator/extension/open.js) |
+| [Orkestratör](../../products/orkestrator/README.md) / [Tartışma odası](../../products/orkestrator/areas/room.md) | [Alan izinleri](../../apps/orkestrator/extension/manifest.json) |
 
 ## Örnekler
 
@@ -24,4 +32,4 @@ Henüz kayıt yok.
 | [Biçimler · Sergi rehberi](../../products/sergi/README.md) / [Seçki sınırı · Ekransız](../../products/sergi/areas/capacity.md) | [Grup ve gün hesabı](../../examples/sergi/policy.js) |
 
 
-Görünüm sürümü · c390c5c9e33d
+Görünüm sürümü · 6c0525b7b940

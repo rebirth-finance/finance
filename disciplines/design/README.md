@@ -9,7 +9,10 @@ Akışları, durumları ve düzenlenebilir kaynakları bul. Gerçek kullanım bo
 
 ## Projeler
 
-Henüz kayıt yok.
+| Proje ve alan | Kaynak |
+| --- | --- |
+| [Orkestratör](../../products/orkestrator/README.md) / [Tartışma odası](../../products/orkestrator/areas/room.md) | [Tartışma odası](../../apps/orkestrator/extension/index.html) |
+| [Orkestratör](../../products/orkestrator/README.md) / [Tartışma odası](../../products/orkestrator/areas/room.md) | [Oda görünümü](../../apps/orkestrator/extension/style.css) |
 
 ## Örnekler
 
@@ -25,4 +28,4 @@ Henüz kayıt yok.
 | [Biçimler · Sergi rehberi](../../products/sergi/README.md) / [Eser rehberi](../../products/sergi/areas/guide.md) | [Tek eser seçimi](../../examples/sergi/index.html) |
 
 
-Görünüm sürümü · 5a4242656ae9
+Görünüm sürümü · c74c5f314bc1

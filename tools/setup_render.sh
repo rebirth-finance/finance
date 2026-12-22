@@ -19,5 +19,5 @@ browser=$(TMPDIR="$target/tmp" node --input-type=module -e 'import chromium from
 test -x "$browser"
 printf 'export CHROMIUM_PATH=%q\nexport PATH=%q:$PATH\n' "$browser" "$(dirname "$py")" > env.sh
 source env.sh
-"$py" -B "$root/tools/visuals.py" --profile
+if [[ ${2:-reference} != behavior ]]; then "$py" -B "$root/tools/visuals.py" --profile; fi
 printf 'source %q\n' "$target/env.sh"

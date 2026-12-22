@@ -1,6 +1,10 @@
 # 04 · Tek promptla X yapma
 
-**Çalışma sürümü v1.4 · Referans v1.0 · 21 Aralık 2026**
+**Çalışma sürümü v1.5 · Referans v1.0 · 22 Aralık 2026**
+
+## Aynı kısa talep, farklı risk
+
+“Karşılama başlığını değiştir” için ilgili ekranda doğru metni ve taşmayı kontrol et. “Şirket geçişini kolaylaştır” için ortak oturum ve yetki etkisini araştır. Başka şirketin verisi görünebiliyorsa kritik kabul uygula. Kullanıcının risk seçmesi gerekmez. [Günlük kılavuz](../workspace/GUIDE.md)
 
 ## Eksik kaynak bildirimini sınama
 

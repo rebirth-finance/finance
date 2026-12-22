@@ -26,16 +26,28 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Referans ortamı
+          fetch-depth: 2
+      - name: Kontrol kapsamı
+        id: plan
+        run: |
+          if ! command -v python3 >/dev/null; then
+            apt-get update
+            apt-get install -y --no-install-recommends python3
+          fi
+          mode=$(python3 tools/ci.py --scope)
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "Kapsam $mode"
+      - name: Tarayıcı ortamı
+        if: steps.plan.outputs.mode != 'docs'
         run: |
           apt-get update
           apt-get install -y --no-install-recommends python3 python3-venv libnss3 fontconfig fonts-liberation fonts-noto-core fonts-dejavu-core
           export FONTCONFIG_FILE="$PWD/tools/ci-fonts.conf"
-          bash tools/setup_render.sh /tmp/reference
+          bash tools/setup_render.sh /tmp/reference "${{ steps.plan.outputs.mode }}"
       - name: Dizin, kural, ürün ve görsel kontrolleri
         run: |
           export FONTCONFIG_FILE="$PWD/tools/ci-fonts.conf"
-          source /tmp/reference/env.sh
-          python3 tools/ci.py
+          if [[ "${{ steps.plan.outputs.mode }}" != docs ]]; then source /tmp/reference/env.sh; fi
+          python3 tools/ci.py --mode "${{ steps.plan.outputs.mode }}"
           git -c safe.directory="$PWD" diff --exit-code HEAD
           test -z "$(git -c safe.directory="$PWD" ls-files --others --exclude-standard)"

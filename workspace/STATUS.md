@@ -2,9 +2,15 @@
 
 [Başlangıç](../README.md) · [İlk beş belge](../docs/v1.0/01_problem_nedir.md) · [Denetim](AUDIT.md) · [Ölçüm formu](../docs/05_vibe_coding_3_kural.md)
 
-**21 Aralık 2026 · Çalışma standardı v1.4**
+**22 Aralık 2026 · Çalışma standardı v1.5 · Donduruldu**
 
 Amaç, aynı asıllara ürün ve disiplin üzerinden ulaşmak ve teknik koordinasyonu ajanlara bırakmak. Örnekleri geliştirme talimatı yok. Ürün sahibinin yeni açık görevi önceliklidir.
+
+## Sıradaki iş
+
+Gerçek ürünün ilk açık hedefiyle [günlük çalışmaya](GUIDE.md) başla. Yeni pilot açma. Aktif işin aslı ilgili görev, dal ve PR'dır. Kesintide son kanıt, ilk açık adım ve yetki gerektiren kararı aynı yerde bırak.
+
+**Dondurma kararı · 22 Aralık 2026** · İlk gerçek teslimlerde standardı sabit tut. Ürün geliştirmesi ve kayıt güncellemeleri sürer. Kritik hata dışında yeni süreç ekleme. İlk gerçek teslimde P07 ve P09 kanıtını incele. İş bir haftayı aşarsa bir sayfalık ara değerlendirme yap. İlk 2–4 haftalık kullanımın sonunda tekrarlanan somut kayıpları değerlendir. Sürenin geçmesi otomatik sürüm değişikliği doğurmaz.
 
 ## Pilot kapanışı
 
@@ -19,15 +25,6 @@ Amaç, aynı asıllara ürün ve disiplin üzerinden ulaşmak ve teknik koordina
 | [#10](https://github.com/rebirth-finance/finance/pull/10) | [alisveris-listesi-miktar · be2f95f](https://github.com/rebirth-finance/finance/tree/be2f95feeb259ed122e048e835f255dfef32e7d1) | Adet ve eski veri uyumu. #9 tabanlı. İki güncel görüntü referansta eşleşti. |
 
 Önceki “açık” notları yalnız yazıldıkları sürüm için geçerlidir. Kuaför ve alışveriş listesi dalları ana dalın ürün dizinine eklenmedi. [Son denetim](AUDIT.md)
-
-## Görev ve başlangıç
-
-Tek başlangıç kaynağı aktif GitHub görevinin gövdesindeki tam commit satırıdır. Durum ve denetim belgelerinde verilen önceki sürümler tarihsel kanıttır. [Sürüm sabitleme ve ölçüm](GUIDE.md) · [#2 sonuçları](https://github.com/rebirth-finance/finance/issues/2) · [#3 düzeltme ve kabul](https://github.com/rebirth-finance/finance/issues/3)
-
-Önceki deneyi tekrarlarken koordinatör tarafsız görev metniyle ayrı paket hazırlar. İnceleyene geçmiş yorumları aktarma. Yeni depoya geçerken önceki deneyleri aktif görev kabul etme.
-
-- İlk kullanılabilir çıktıyı, test komutunu ve sonucu bağla. Bekleme, teknik yönlendirme, düzeltme ve kabul sonrası hataları ayrı izle. Ölçülmeyeni sıfır yazma.
-- Kesintide erişilebilir dal, son kanıt, ilk açık adım ve yetki gerektiren kararı bırak. Başka ajan gerekiyorsa aynı görevi kullansın. Bağımsız inceleme yoksa açıkça belirt.
 
 ## Geçmiş ve kararlar
 

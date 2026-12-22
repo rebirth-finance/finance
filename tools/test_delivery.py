@@ -5,7 +5,7 @@ import subprocess
 import sys
 import tempfile
 sys.dont_write_bytecode=True
-from ci import check_captures
+from ci import check_captures, scope
 from task import pin, record, summary
 from visuals import compare, capture
 from isolated_review import command
@@ -22,6 +22,12 @@ def reject(fn,*args):
 
 
 def run():
+    assert scope(['AGENTS.md','docs/03.md','workspace/GUIDE.md']) == 'docs'
+    assert scope(['apps/editor/service.py']) == 'behavior'
+    for paths in ([], ['docs/v1.0/01.md'], ['tools/ci.py'], ['docs/x.md','apps/a/x.js'],
+                  ['products/a/catalog.json'], ['examples/x/a.png'], ['apps/x/index.html']):
+        assert scope(paths) == 'reference', paths
+    print('Belge, davranış ve referans kapsamları ayrıldı.')
     line="Başlangıç commit'i: "+'a'*40
     assert pin(line)=='a'*40
     for bad in [line+'\n'+line,line[:-1],'','main']:

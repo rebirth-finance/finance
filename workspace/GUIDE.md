@@ -1,8 +1,22 @@
-# Bir işi başlatma ve devretme
+# Günlük çalışma · v1.5
 
 [Çalışma alanı](../README.md) · [Başlangıç soruları](../docs/_template/) · [Ajan talimatları](../AGENTS.md)
 
 Ürün sahibi hedefi söyler. Ajan kaynakları bulur, eksiklerini saptar, yetkisi içinde üretir, sınar ve bir sonraki oturuma bırakır.
+
+## Risk ve teslim
+
+Ajan talebi alır, bitiş koşulunu ve riski gerçek etkiden çıkarır. Birden fazla durum varsa en ciddi etkiyi esas al. Yalnız ilgili bölümleri oku. Kapsam dışında kalan önerileri teslimden ayır.
+
+| Etki | Yeterli kanıt |
+|---|---|
+| Yerel, geri alınabilir metin veya düzen | İlgili örneği çalıştır. Metni, okunabilirliği ve taşmayı etkilenen cihazlarda doğrula. İlgisiz deneyleri çalıştırma. |
+| Ortak bileşen, sözleşme veya davranış | Katalogdaki etkiyi kod, çağrılar ve gerçek rotalarla karşılaştır. İlgili ürünlerde birleşik sürümü, kullanıcı sonucunu ve hatalı örneğin testi bozduğunu doğrula. |
+| Para, kimlik, yetki, veri bütünlüğü veya kritik yayın | Ortak kontrolleri uygula. Uygulayanın varsayımlarından bağımsız bir inceleyici ürün kararından kabul örnekleri çıkarsın. Eksikse kritik kabulü ve yayını beklet, kalan işi sürdür. Yazmada eşzamanlılık, kesinti, tekrar, eski veri, bildirim ve kalıcı sonucu birlikte sına. |
+
+Normal görevde sürümü güncel dal, Git veya PR üzerinden bul. Yarım işte önceki kanıtı aç, ilgili son kontrolü tekrarla. Görev gövdesine başlangıç satırı yazmak, zaman tutmak, kör paket hazırlamak gerekmez. [Kontrollü ölçüm](../docs/experiments.md) yalnız özel deneylerde uygulanır. P09 için ilk gerçek teslimden itibaren mevcut talep, ilk doğrulanmış sonuç, kabul ve hata olaylarını kullan. PR açılışını ilk sonuç sayma. Eksik süreyi bilinmiyor olarak bırak.
+
+Ürün sahibine çalışan sonucu veya inceleme bağlantısını, önemli sınırı ve varsa gereken kararı göster. Teknik kanıtı aynı görevde tut. Örnek teslimde “Telefon ve masaüstünde aynı kayıt açılıyor. İki cihazda denendi. Canlı yayın yapılmadı.” yeterli olabilir.
 
 ## Nereden başlarım?
 
@@ -17,9 +31,19 @@ Projeler gerçek ürünler içindir. Örnek arşivi ve disiplinlerdeki Örnekler
 
 ## Otomatik doğrulama
 
+Gerçek ürün deposunda ana dalı koru ve güncel verify sonucunu zorunlu kıl. Ayarı ve yetkiyi depoda doğrula. Yayında hedef ortamı, etkin sürümü, erişimi, gözlem ve geri alma yolunu kontrol et. Kalıcı veri değişiyorsa kurtarmayı sına. Sırları ve müşteri verilerini kanıta koyma.
+
+CI kapsamını birleşim sürümünün ilk ebeveyni ile hedef sürümü karşılaştırarak seçer. Yerelde kapsamı açıkça seçebilirsin.
+
+- `python3 tools/ci.py --mode docs` yalnız AGENTS.md, kök README veya çalışma belgelerindeki düzenlemelerde dizinleri, bağlantıları ve kanıt ilişkilerini kontrol eder.
+- `python3 tools/ci.py --mode behavior` yalnız uygulama ve örneklerdeki desteklenen kod uzantılarında katalogdaki davranış testlerini de çalıştırır. Ortak tüketicileri kaçırmamak için ürünler arası kapsam korunur. Yeniden çekim ve sabit yazı tipi şartı yoktur.
+- `python3 tools/ci.py` varsayılan tam kontroldür. Ortak araçlar, kataloglar, HTML, görsel dosyaları, başlangıç arşivi, karışık veya bilinmeyen kapsam, eksik karşılaştırma ve elle tetikleme bu yolu kullanır.
+
+Kod değişikliği sahneyi etkiliyorsa otomatik kapsamdan bağımsız olarak aşağıdaki görsel incelemesini yap. Referans üretimini gerektiğinde elle de tetikle.
+
 GitHub Actions (`.github/workflows/verify.yml`) PR açıldığında, yeniden açıldığında, güncellendiğinde, incelemeye hazır olduğunda ve main dalına yazıldığında tetiklenir. Elle de başlatılabilir. PR birleşim sürümünü ve [koşu kaydını](https://github.com/rebirth-finance/finance/actions/workflows/verify.yml) kontrol et. Bekleyen izin, birleşme çakışması veya başlamayan koşu başarı sayılmaz. İş akışı dal koruması ayarlamaz ve birleştirme yapmaz.
 
-[tools/ci.py](../tools/ci.py) önce mevcut dizinleri kontrol eder. Üretilen sayfaları ve görselleri otomatik onaylamaz. Ortak testleri ve tüm ürün kataloglarında kurallara bağlanan testleri çalıştırır. Böylece ortak kaynakların etkilediği ürünler de kapsanır. Python betiği, Node test dosyası veya Bash betiği kullan. Başka bir dil için uygun çalıştırıcı ekle. Katalogla ilişkilendirilmeyen ürün testleri kendiliğinden keşfedilmez. Finance birleşik aktarımı ayrıca çalışır. Görseli bulunan ürünlerin her biri geçici dizinde yeniden üretilir. Fark varsa yerel görsel komutuyla incele. Başarısızlıkta sonraki adımlar çalışmamış olabilir.
+Tam koşuda [tools/ci.py](../tools/ci.py) önce mevcut dizinleri kontrol eder. Üretilen sayfaları ve görselleri otomatik onaylamaz. Ortak testleri ve tüm ürün kataloglarında kurallara bağlanan testleri çalıştırır. Böylece ortak kaynakların etkilediği ürünler de kapsanır. Python betiği, Node test dosyası veya Bash betiği kullan. Başka bir dil için uygun çalıştırıcı ekle. Katalogla ilişkilendirilmeyen ürün testleri kendiliğinden keşfedilmez. Finance birleşik aktarımı ayrıca çalışır. Görseli bulunan ürünlerin her biri geçici dizinde yeniden üretilir. Fark varsa yerel görsel komutuyla incele. Başarısızlıkta sonraki adımlar çalışmamış olabilir.
 
 Yerel tekrar için Linux x86_64 üzerinde depodan şu komutları çalıştır. CI, Node 24 ve Debian trixie ile fontconfig, Liberation, Noto Core ve DejaVu Core kullanır. Aşağıdaki dizin örnektir. Betikleri çalıştırmadan önce kodu incele.
 
@@ -63,7 +87,7 @@ Her projenin products/kimlik/catalog.json dosyası bir bağlantı dizinidir. Bir
 - **areas** · Kalıcı kısa kimlik → görünen ad. Ekransız yetenekleri de ekle.
 - **records** · Her kayıtta title, path, areas ve disciplines vardır. Yollar depo kökünden başlar. Liste içindeki * tüm alanları kapsar. Bir belge birden fazla disiplinde görünebilir. Desteklenen disiplin kimlikleri [dizinde](../disciplines/) bulunur.
 - **Görseller** · Görsel için device, asset, sources ve usage ekle. Cihaz desktop, mobile, tablet, multi-device veya none olabilir. İçerik türünü ve sürümü asıl kaynakta tut. Kaynaklar değişirse bağlı kompozisyonları yeniden denetle. İzinler ve yükleme yolları kontrol edilmeden yayımlama.
-- **Arşivler** · Bir medya dizini zaten JSON üretiyorsa manifests ile bağla. path dizin dosyasını, root medya yollarının tabanını, map ise yüzeylerin alanlarla ilişkisini belirtir.
+- **Arşivler** · Bir medya dizini zaten JSON üretiyorsa manifests ile bağla. path dizin dosyasını, root medya yollarının tabanını, map ise yüzeylerin alanlarla ilişkisini belirtir. Ortak root, map ve inputs değerleri manifest_defaults altında bir kez yazılabilir. Bir manifestteki açık alan o alanın tamamını geçersiz kılar. Eski bağımsız kayıtlar da geçerlidir.
 - **Boş sonuç** · “Kayıt yok” yalnızca dizinde kanıt bulunmadığını gösterir. Tasarım kararı, müşteri araştırması veya yayın yetkisi uydurma.
 
 Örnek kayıt
@@ -102,21 +126,12 @@ catalog.json içindeki records listesinde bir kayıt için bu iki anahtardan bir
 - Görselin inputs listesine kaynak dosyalarını ekle. Medya dizinlerinde inputs yüzey adına göre eşlenir. sources diğer görsel kimlikleridir. Katalog ve benzeri tüketicinin uses alanına kullandığı kimlikleri koy. İzinleri doğrula. public açık yayın yetkisi gerektirir.
 - Bir görsel eskidiğinde catalog.json kökündeki stale listesine kimliğini yaz. Üretim komutları bu listeyi silmez. build sorunlu görüntüleri ve ilgili katalogları işaretler, hata koduyla çıkar. check dosyaları yenilemeden durur. Bağımsız kaynaklar korunur.
 - Görüntü testlerini önce geçici kopyada çalıştır. Doğru sürüm, cihaz, metin, durum, hak ve görüntüleri karşılaştır. Yeni asılları ve bağlı çıktıları gerçekten yeniledikten sonra ilgili stale işaretini kaldır. İlk kayıt veya değişiklik için örneğin `python3 tools/workspace.py review proje GOR-01 GOR-02` çalıştır. İlgili kaynak ve türevleri birlikte belirt. Yalnız bu komut proje içindeki reviews.json kaydını yeniler. Her değişikliği körlemesine kabul etme. Dosya parmak izi içeriğin doğruluğunu tek başına kanıtlamaz.
-- Son olarak `python3 tools/workspace.py check`, `python3 tools/test_workspace.py`, `python3 tools/test_evidence.py` ve etkilenen ürün testlerini çalıştır. Eksik kanıt ve inceleme bekleyen içerikle teslimi kabul etme.
+- Dizin ve kanıt değişiminde `python3 tools/workspace.py check` çalıştır. Etkilenen ürünleri sına. Ortak araç veya şema değiştiğinde tools/test_workspace.py, tools/test_evidence.py ve tools/test_delivery.py çalıştır. Eksik kanıt ve inceleme bekleyen içerikle teslimi kabul etme.
 
 ## Yeni depoya taşıma
 
 Ortak başlangıç için AGENTS.md, .gitignore, docs, workspace ve tools dizinlerini veya dosyalarını al. GitHub üzerinde otomatik kontrol için .github/workflows/verify.yml dosyasını da taşı ve Actions durumunu doğrula. Eski görev ve tarihçeyi yeni iş olarak kullanma. Kökten `python3 tools/workspace.py build` çalıştır ve yeni projeyi oluştur. Örnek klasörleri gerekmiyor. Durum kaydında yeni görev adresini belirt.
 
-## Ölçüm ve devir
-
-Yürüyen iş için tek bir GitHub görevi veya PR kullan. Yeni hedef geldiğinde saati ve commit'i başta kaydet. İlk kullanılabilir sonuç zamanını son kabulden ayır. Bekleme ve düzeltmeleri olay anında yaz. Karşılaştırma için aynı kapsam, risk ve kabul eşiğini kullan.
-
-| Görev / commit / model | Alındı | İlk kullanılabilir | Bekleme | Teknik yönlendirme / elle aktarım | Düzeltme | Kabul sonrası hata / gözlem süresi | Son kanıt ve açık iş |
-|---|---|---|---|---|---|---|---|
-| … | … | … | … | … | … | … | … |
-
-Aynı görevde iki ajan çalışırsa ortak kaynağı birleştir, üretilen dizinleri yeniden oluştur ve Git’te yalnız çözülen yolları işaretle. Birleşik sürümde testleri tekrarla. Özet veya sohbete taşıma görevini ürün sahibine verme.
 ## Bir değişikliğin etkisini bul
 
 Kökten `python3 tools/workspace.py impact PROJE KİMLİK` çalıştır. Son parametre görsel kimliği, iş kuralı, değişmez veya katalogdaki tam dosya yolu olabilir. Örneğin bir görsel kimliğinden başlayan sorgu önce ona bağlı özet ve kompozisyonları, ardından bunları kullanan sayfaları izler. Alan kartında sources ilişkisi üzerinden gelen kayıtlar da görünür.
@@ -142,29 +157,4 @@ Yeni ürünlerde varsayılan betik `tests/test_<kimlik>.py` olur. Kimlikteki tir
 1. Kökten `python3 tools/visuals.py PROJE /tmp/yeni-aday` çalıştır. Ürün kataloğu ve ürünün kendi yakalama testi kullanılır. Çıktı dizini yeni ve depo dışında olmalı. Her ürün için ayrı dizin kullan.
 2. Profil uyuşmazsa normal üretim durur. `--diagnose` ile karşılaştırma yapılabilir, fakat çıkış hatalı kalır. Farkı gizlemek için profili değiştirme. Onaylı profil değişikliğinde her iki örneği yeni profilde yeniden üret ve test et.
 3. report.json içindeki identical bayt eşitliğini, encoding_only eşit pikselleri gösterir. Eksik, boyutu değişmiş, pikseli farklı veya kayıt verisi farklı çıktılar inceleme gerektirir. diff altında beyaz pikseller farkları gösterir. candidate kopyasında sonucu görsel olarak incele.
-4. Doğrulanan asılları ve gerekli kayıtları seçerek taşı. review işlemi ayrı kalır. Tekrar üretimde aynı görünümü ve değişmemiş kimlikleri doğrula. Geçmişi göremeyen oturuma ölçüm öncesi sonuçları verme.
-
-## Görev sürümü ve bağımsız inceleme
-
-GitHub issue veya PR gövdesinde tek bir `Başlangıç commit'i: <40 küçük onaltılık karakter>` satırı bulunur. Bu satır başlangıcı belirler. Ajan görev açarken güncel SHA’yı GitHub’dan alır. Eksikse önce kaydı tamamlar. Çelişkili satır varsa sürüm netleşene kadar ölçüme başlamaz. Sığ klonda eksik sürüm için `git fetch origin TAM_SHA`, başka bir dal için `git fetch origin refs/heads/DAL:refs/remotes/origin/DAL` kullan.
-
-Koordinatör yalnız tarafsız görev gövdesini /tmp/gorev.txt dosyasına aktarır. Önceki cevap, ipucu, yorum veya denetim bağlantısı eklemez. Git klonunda `python3 tools/task.py packet /tmp/inceleme /tmp/gorev.txt` çalıştırır. Paket sabit sürümden çıkar, çalışma ağacındaki ek dosyaları ve Git geçmişini almaz. Önceki değerlendirme ve durum sayfaları nötr yer tutucu olur. Ürün kararları, testler ve birincil kanıtlar korunur. Yeni model yalnız paketi, yeni oturumu ve aynı tarafsız talebi alır. GitHub veya önceki sohbete erişimi olan oturumu kör deney olarak kaydetme. Paket bir erişim denetimi sağlamaz. Sonuçları birbirine göstermeden iki ayrı kayda al, ardından karşılaştırıp göreve yaz.
-
-Her model ve her alt görev için ayrı günlük kullan. Paket içinde ilk komutta TASK.md, gerçek klonda temiz ve sabit HEAD ile birlikte /tmp/gorev.txt kullan.
-
-```sh
-python3 tools/task.py start /tmp/oturum.json TASK.md MODEL
-python3 tools/task.py first /tmp/oturum.json "İlk kullanılabilir sonuç ve test kanıtı"
-python3 tools/task.py report /tmp/oturum.json
-```
-
-Olay gerçekleştiğinde first yerine wait, resume, fix, guide (teknik yönlendirme), relay (elle mesaj taşıma), accept veya escaped (kabul sonrası hata) kullan. Açıklama zorunludur. Araç UTC saati, ilk sonuca kadar geçen süreyi, kapanmış beklemeleri ve olay sayılarını hesaplar. İlk saat ajanın işe başladığı andır. Talebin gönderim saati farklıysa ayrıca kaydet. Sonucu aynı GitHub görevine geçir. Gözlem yoksa hata sayısı bilinmiyor olarak kalır. İki modelin farklı test kapsamlarını hız kıyasına dönüştürme.
-
-
-## Bağımsız inceleme ortamı
-
-[Ölçüm tanımı](../docs/05_vibe_coding_3_kural.md) uyarınca ilk sonuçtan önceki fix kayıtlarını da tut. iterations_before_first ve corrections_after_first ayrı raporlanır.
-
-Yerel Docker bulunan bir koordinatör makinede paket dizinini incele. Yalnız görev malzemesi olmalı. Bağımlılıkları önceden kurulmuş, kaynak veya kimlik bilgisi taşımayan güvenilir bir yerel imajın tam kimliğini kullan. `python3 tools/isolated_review.py /tmp/inceleme sha256:TAM_IMAJ_KIMLIGI` ile çalıştır. Betik imaj çekmez. Yalnız paketi salt okunur bağlar, geçici bir kopyada çalışır ve dış ağı kapatır. Git geçmişi, erişim anahtarı ve Docker soketi bağlama. Çıkmadan önce sonucu ve ölçümü standart çıktıya al.
-
-Ayrı oturumun çalıştırabildiği tek araç bu ortam olmalı. Modelin ana makineye, GitHub bağlayıcısına veya önceki yanıtlara ayrıca erişimi varsa kör deney sayma. Docker çalışmıyorsa komut durur. Başka bir makinede çevrimdışı ve yalnız paketin bulunduğu bir ortam da kullanılabilir. Model ve erişim koşullarını görevde raporla.
+4. Doğrulanan asılları ve gerekli kayıtları seçerek taşı. review işlemi ayrı kalır. Tekrar üretimde aynı görünümü ve değişmemiş kimlikleri doğrula. Kör deney dışında önceki kanıtı devral.

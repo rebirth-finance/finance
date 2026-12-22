@@ -55,22 +55,106 @@ async function interact(kind, origin, url, op, prompt, token) {
     const options=form?find('textarea,[contenteditable]',form).filter(editable):[];
     return options.length===1?options[0]:null;
   }
-  const responses = ['model-response','[data-is-streaming] .font-claude-response, .font-claude-response, [data-testid="assistant-message"]','[data-message-author-role="assistant"]'];
   const busy = () => match(['button[data-testid="stop-button"]','button.stop-button',
     'button[data-test-id="stop-button"]']) || find('button[aria-label]').some(b=>
       /^(stop( generating| response| generation)?|durdur|(?:yanıtı|yanıt oluşturmayı|oluşturmayı|üretimi|yanıt üretmeyi) durdur)$/iu.test(b.getAttribute('aria-label').trim()));
   const valid = () => location.origin === origin && location.origin+location.pathname === url;
   if(location.origin !== origin) return {error:'Sekmenin adresi değişti.'};
   if(op==='read'){
-    const answer = [...document.querySelectorAll(responses[kind])].filter(visible).at(-1);
-    if(!answer || busy()) return {};
-    const blocks = [...answer.querySelectorAll('.markdown, .markdown-main-panel')].filter(b=>!b.parentElement.closest('.markdown, .markdown-main-panel'));
-    const raw = blocks.length ? blocks.map(b=>b.innerText).join('\n') : answer.innerText;
-    const index = raw.lastIndexOf(token);
-    if(index<1) return {};
-    const text=raw.slice(0,index).trim();
-    if(text && !text.includes('Son satıra tek başına')) return {text,url:location.origin+location.pathname};
-    return {};
+    // Match this request's terminal line, never an arbitrary "last message".
+    const groups=[
+      'model-response,model-response-text,response-container,message-content,.model-response-text,.markdown-main-panel,[data-test-id="model-response"]',
+      '.font-claude-response,[data-testid="assistant-message"]',
+      '[data-message-author-role="assistant"],[data-turn="assistant"],[data-testid="assistant-message"],article[data-testid^="conversation-turn-"]'
+    ];
+    const exclude='user-query,[data-turn="user"],[data-message-author-role="user"],[data-testid="user-message"],[contenteditable="true"],textarea,nav,aside,button,[role=button],[hidden],[inert],[aria-hidden=true],script,style,template';
+    const normalize=s=>s.normalize('NFC').replace(/[\u00ad\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g,'').replace(/[\u2010-\u2015\u2212]/g,'-');
+    const key=normalize(token).toLowerCase();
+    function rendered(el){
+      if(el.closest(exclude))return false;
+      if(visible(el))return true;
+      return getComputedStyle(el).display==='contents' && [...el.querySelectorAll('*')].some(visible);
+    }
+    // Read only visible text nodes, preserving paragraph boundaries even when
+    // a framework gives the message container no layout box of its own.
+    function lines(root){
+      let out='';
+      const newline=()=>{if(out && !out.endsWith('\n'))out+='\n'};
+      function walk(node){
+        if(node.nodeType===3){out+=node.data;return}
+        if(node.nodeType!==1 || node.matches(exclude))return;
+        const style=getComputedStyle(node);
+        if(style.display==='none'||style.visibility==='hidden')return;
+        const block=/^(block|list-item|flex|grid|table-row)$/.test(style.display);
+        if(block||node.tagName==='BR')newline();
+        for(const child of node.childNodes)walk(child);
+        if(block)newline();
+      }
+      walk(root);
+      return normalize(out).trim();
+    }
+    function extract(raw){
+      const rows=raw.split(/\r?\n/);
+      for(let j=rows.length-1;j>0;j--){
+        const end=rows[j].replace(/[\s*`_]/g,'').toLowerCase();
+        if(end!==key)continue;
+        const body=rows.slice(0,j).join('\n').trim();
+        if(!body || body.toLowerCase().includes(key) || body.includes('Son satıra tek başına'))return '';
+        if(rows.slice(j+1).some(x=>x.trim()))return '';
+        return body;
+      }
+      return '';
+    }
+    const found=[...document.querySelectorAll(groups[kind])].slice(-32).filter(rendered);
+    const candidates=found.filter(el=>!found.some(parent=>parent!==el&&parent.contains(el)));
+    const result=text=>({text,url:location.origin+location.pathname});
+    const streaming=el=>el.closest('[data-is-streaming="true"],[aria-busy="true"]') ||
+      el.querySelector('[data-is-streaming="true"],[aria-busy="true"],.result-streaming');
+    if(busy())return {reason:'Yanıt üretimi sürüyor.'};
+    for(const el of candidates.reverse().slice(0,6)){
+      if(streaming(el))continue;
+      const raw=lines(el);
+      const full=extract(raw);
+      if(full)return result(full);
+      const parts=[...el.querySelectorAll('.markdown,.markdown-main-panel,.prose,message-content,.model-response-text,[data-message-author-role="assistant"]')].filter(rendered);
+      const text=extract(parts.filter(b=>!parts.some(a=>a!==b&&a.contains(b))).map(lines).join('\n'));
+      if(text)return result(text);
+    }
+    // Alternative message wrappers may omit provider-specific attributes.
+    const main=document.querySelector('main,[role=main]') || document.body;
+    const turns=[...main.querySelectorAll('article,section,[data-turn-id],.markdown,.markdown-main-panel,.prose,[role=article]')];
+    for(const turn of turns.reverse().slice(0,10)){
+      if(candidates.some(parent=>parent.contains(turn))||!rendered(turn)||streaming(turn)||turn.querySelector('user-query,[data-message-author-role="user"],[data-turn="user"]'))continue;
+      const text=extract(lines(turn));
+      if(text)return result(text);
+    }
+    // No stable classes: accept only an exact echo of our request followed by
+    // the matching standalone closing line, inside the conversation pane.
+    const pane=document.querySelector('main,[role=main],chat-window,infinite-scroller');
+    if(pane && !streaming(pane) && !found.some(el=>el.textContent.toLowerCase().includes(key))){
+      const transcript=normalize(pane.innerText || '');
+      const flat=x=>x.replace(/\s+/g,' ').trim();
+      const request=flat(normalize(prompt));
+      const rows=transcript.split(/\r?\n/);
+      let end=-1;
+      for(let i=rows.length-1;i>=0;i--){
+        if(rows[i].replace(/[\s*`_]/g,'').toLowerCase()===key){end=i;break}
+      }
+      if(end>0 && request.includes(token)){
+        const head=rows.slice(0,end).join('\n');
+        const boundary=head.lastIndexOf(token+' yaz.');
+        if(boundary>=0){
+          const start=boundary+token.length+5;
+          const reply=head.slice(start);
+          if(flat(head.slice(0,start)).endsWith(request) && /^\s*\n/.test(reply)
+             && !/ORK-[a-f0-9]{8}-[a-f0-9]{3}/i.test(reply)){
+            const text=extract(reply.trim()+'\n'+token);
+            if(text)return result(text);
+          }
+        }
+      }
+    }
+    return {reason:found.length?'Yanıtta bu tura ait bitiş satırı bekleniyor.':'Yanıt bölümü henüz bulunamadı.'};
   }
   if(!valid()) return {error:'Sohbet değişti. Gönderim yapılmadı.'};
   const editor=composer();

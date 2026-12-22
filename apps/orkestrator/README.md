@@ -1,4 +1,4 @@
-# Orkestratör 0.1.2 · Kurulum
+# Orkestratör 0.1.3 · Kurulum
 
 1. İndirdiğin ZIP'i bir klasöre çıkar. Kurulumdan sonra bu klasörü sakla.
 2. Masaüstü Chrome'da chrome://extensions veya Edge'de edge://extensions sayfasını aç. Geliştirici modunu aç, “Paketlenmemiş öğe yükle” ile manifest.json içeren extension klasörünü seç.
@@ -19,6 +19,10 @@ Kaynak depoda tests/test_orkestrator.py için Playwright ve CHROMIUM_PATH kullan
 
 Önce mevcut görüşmeyi indir. Eski extension klasörünün içeriğini yeni dosyalarla değiştir. opera://extensions sayfasında Orkestratör için yeniden yüklemeyi seç. Aynı anda iki sürümü etkin tutma. Eski oda sekmesini kapat. Üç sohbeti yenileyip yeni bir oda aç.
 
-0.1.2, seçili kutuyu 15 saniyeye kadar bekler. Mesaj henüz yazılmamışsa ilgili kartta “Kutuyu yeniden dene” seçeneği çıkar. Önce sohbeti aç ve giriş kutusunun kullanılabilir olduğunu doğrula. İsteği elle gönderdiysen tekrar deneme, yanıtı elle kaydet. Gönderim belirsizse ikinci kez otomatik gönderim yapılmaz.
+Eklenti seçili kutuyu 15 saniyeye kadar bekler. Mesaj henüz yazılmamışsa ilgili kartta “Kutuyu yeniden dene” seçeneği çıkar. Önce sohbeti aç ve giriş kutusunun kullanılabilir olduğunu doğrula. İsteği elle gönderdiysen tekrar deneme, yanıtı elle kaydet. Gönderim belirsizse ikinci kez otomatik gönderim yapılmaz.
 
-0.1.2 metni bir kez yerleştirir. ChatGPT ve Gemini için bölüm ayıracı kullanır. Gönder düğmesinin hazır olmasını ayrıca bekler. Otomatik gönderim gerçekleşmezse ilgili sekmeyi kontrol et. Mesaj hâlâ kutuda ve sohbete düşmemişse mavi oka bir kez bas. Oda, tur kodunu taşıyan yanıtı izlemeye devam eder. Eski sürümden kalan taslağı yeni tartışmaya taşıma.
+Eklenti metni bir kez yerleştirir. ChatGPT ve Gemini için bölüm ayıracı kullanır. Gönder düğmesinin hazır olmasını ayrıca bekler. Otomatik gönderim gerçekleşmezse ilgili sekmeyi kontrol et. Mesaj hâlâ kutuda ve sohbete düşmemişse mavi oka bir kez bas. Oda, tur kodunu taşıyan yanıtı izlemeye devam eder. Eski sürümden kalan taslağı yeni tartışmaya taşıma.
+
+## Yanıt bekliyorsa · 0.1.3
+
+Sekme başlığında sürümü kontrol et. Bekleyen kartta “Yanıtı yeniden oku” yalnız okuma süresini yeniler. Otomatik gönderim yapmaz. Bitmiş cevapta ORK satırı eksikse “Yanıtı elle doğrula” ile doğru yanıtı kaydet. Son yanıt doğrulandığında sıradaki tur otomatik başlar. Eklenti güncellemesinde eski oda aktarılmaz. Güncellemeden önce eski odadaki yanıtları indir.

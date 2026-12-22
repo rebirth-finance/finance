@@ -11,6 +11,7 @@ const active=()=>['running','paused'].includes(state.phase);
 const current=()=>state.log.at(-1);
 const complete=row=>row.every(c=>c.answer);
 const terminal=()=>['complete','stopped'].includes(state.phase);
+if(extension)document.title='Orkestratör · '+chrome.runtime.getManifest().version;
 let roomId;
 function button(text,fn,cls=''){
   const b=el('button',text,cls);b.type='button';b.onclick=fn;return b;
@@ -76,6 +77,17 @@ function render(){
         card.append(button('İsteği kopyala',async()=>{try{await navigator.clipboard.writeText(c.prompt);announce('İstek kopyalandı.')}catch{announce(c.prompt)}}),manual,button('Yanıtı kaydet',()=>{
           if(!manual.value.trim()||c.answer||!active())return;
           c.answer=manual.value.trim();c.manual=true;render();
+        }));
+      }
+      if(!state.demo && active() && c.sent && !c.answer){
+        if(c.reason && !c.error)card.append(el('small',c.reason));
+        card.append(button('Yanıtı yeniden oku',()=>{
+          if(!active()||c.answer)return;
+          c.error='';c.assist='';c.reason='Mesaj göndermeden tekrar okunuyor.';
+          c.last=null;c.sent=Date.now();c.clicked=false;render();
+        }));
+        if(!c.error)card.append(button('Yanıtı elle doğrula',()=>{
+          c.error='Bu tura ait tam yanıtı sohbetten kopyalayıp doğrula.';render();
         }));
       }
       if(!state.demo)card.append(button('Sohbeti aç ↗',()=>chrome.tabs.update(state.selected[i].id,{active:true}).catch(()=>announce('Sekme kapalı.'))));
@@ -193,19 +205,22 @@ async function run(){
           }else{
             const result=await action(i,'read',c);
             if(!valid())return;
+            if(c.error||c.answer)continue;
             if(result.error)throw Error(result.error);
+            const reason=result.text?'Yanıtın tamamı doğrulanıyor.':result.reason;
+            if(reason!==c.reason){c.reason=reason;show()}
             if(result.text){
-              if(c.last===result.text){
+              if(c.last===result.text && c.lastUrl===result.url){
                 c.answer=result.text;
                 state.selected[i].bound=result.url;
-              }else c.last=result.text;
+              }else {c.last=result.text;c.lastUrl=result.url}
             }else c.last=null;
             if(c.clicked&&!c.answer&&!c.assist&&Date.now()-c.sent>8000){
               const probe=await action(i,'probe',c);
               if(probe.error?.startsWith('Taslak'))c.assist='Tıklandı ancak kutu hâlâ dolu.';
               c.clicked=false;
             }
-            if(!c.answer&&Date.now()-c.sent>180000)throw Error('3 dakika içinde bitiş kodu alınamadı. Yanıtı doğrula.');
+            if(!c.answer&&Date.now()-c.sent>180000)throw Error((c.reason||'Yanıt doğrulanamadı.')+' Yeniden oku veya elle doğrula.');
           }
         }catch(e){c.error=e.message}
         if(!valid())return;

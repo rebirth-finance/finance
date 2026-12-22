@@ -27,3 +27,9 @@ Claude yanıtlandı. Gemini ve ChatGPT ilk kutu denetiminde durdu. Ekran görün
 ## T01.2 · 0.1.2 · Yazma ve gönderme
 
 Opera görüntüsünde Gemini paragraf sınırlarını düşürdü. ChatGPT metni gösterdi, düğmenin teknik kimliği görüntüden belirlenemiyor. Eski kodda satırları birleştiren editör ve etiketsiz composer-submit-button ayrı ayrı sıfır gönderimle sonuçlandı. Yeni akış metni bir kez yazar. Aynı sekme ve metin kontrolüyle etkin düğmeyi bekler. Tıklamadan sonra yeniden göndermez. Doğrulanmamış durumda kullanıcı eliyle gönderilen aynı kodlu mesajın yanıtını da izler. Yerel temsili kontroller kullanıcı hesabında canlı doğrulama yerine geçmez.
+
+## T01.3 · 0.1.3 · Gönderilmiş mesajın yanıtını bulma
+
+Opera bildiriminde üç mesaj gitmiş, yalnız Claude yanıtı alınmıştı. ChatGPT sonunda istekle eşleşen kod göründü. Gemini görüntüsünde son satır görünmedi. Eski okuyucu, kod ayrı paragraftayken ve son öğe boşken temsili sayfalarda cevabı kaçırdı. Ekran görüntüsü canlı sayfa yapısını kesinleştirmiyor.
+
+Okuyucu son yanıt adaylarında isteğe özgü bitiş satırını arar. İki ardışık okumada metin ve sohbet adresi eşleşmelidir. Okumayı yenilemek aynı isteği tekrar göndermez. Yarım, gizli, üretimi süren veya yalnız eski koda sahip örnekler teslim sayılmaz. Eksik kodu kullanıcı doğrulayabilir. Gerçek Opera oturumunda üç tur henüz doğrulanmadı.

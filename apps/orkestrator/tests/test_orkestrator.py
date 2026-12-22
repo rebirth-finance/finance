@@ -107,7 +107,47 @@ def send_checks(browser):
     print('Turkish and icon-only send, voice mode, disabled control, unrelated form and changed draft passed')
 
 
+def read_checks(browser, source=None):
+    bridge=(source or EXT/'bridge.js').read_text()
+    key='ORK-abcdef00-123'
+    prompt='Tartışma konusu · Test · Son satıra tek başına '+key+' yaz.'
+    for i in (0,2):
+        page=browser.new_page()
+        origin=ORIGINS[i]
+        page.route('**/*',lambda route:route.fulfill(content_type='text/html',body=fixture(i)))
+        page.goto(origin)
+        def read(html):
+            page.evaluate('(s)=>document.body.innerHTML=s', '<main>'+html+'</main>')
+            return page.evaluate('async args=>{'+bridge+';return await interact(...args)}',
+                [i,page.evaluate('location.origin'),origin,'read',prompt,key]).get('text')
+        tag='model-response' if i==0 else 'article'
+        attr='' if i==0 else ' data-message-author-role="assistant"'
+        def msg(body,attrs=''):
+            return f'<{tag}{attr} {attrs}>{body}</{tag}>'
+        request='<div data-message-author-role="user">'+prompt+'</div>'
+        case=request+msg('<p class="markdown">İlk görüş</p><p>Öneri</p><p>'+key+'</p>')+msg('')
+        answer=read(case)
+        if source:
+            assert answer is None
+            continue
+        assert answer=='İlk görüş\nÖneri',answer
+        split='<span>ORK</span><span>‑abcdef00-</span><wbr>123'
+        assert read(request+msg('<p>Cevap</p><p>'+split+'</p>','style="display:contents"'))=='Cevap'
+        assert read(request+msg('Cevap<br>'+key))=='Cevap'
+        assert read(request+'<div>Görüş</div><div>'+key+'</div>')=='Görüş'
+        assert read(request+msg('<p>Cevap</p><p>'+key+'</p>','aria-busy="true"')) is None
+        for invalid in [request,request+msg('Cevap'),msg('Eski<br>ORK-eski'),
+                        msg('Kısmi<br>'+key+'<br>Devam'),msg('Daha yazıyor<br>'+key+' yaz.'),
+                        msg('Gizli<br>'+key,'hidden'),msg('Yalnızca<br>'+key,'style="display:none"'),
+                        '<article data-message-author-role="user">Soru<br>'+key+'</article>',
+                        '<div>Farklı istek</div><div>Görüş</div><div>'+key+'</div>']:
+            assert read(invalid) is None,invalid
+        page.close()
+    print('Old reader missed split markers' if source else 'Read · split marker, empty tail, unknown layout, hidden, busy, stale, echo and incomplete replies passed')
+
+
 def smoke(browser, capture):
+    read_checks(browser)
     send_checks(browser)
     bridge_checks(browser)
     page = browser.new_page(viewport={'width':1440,'height':910})
@@ -169,11 +209,22 @@ def extension_test(pw, exe):
                     btn.disabled=true;setTimeout(()=>btn.disabled=false,450);
                 });
             }""")
+            for i in (0,2):
+                tabs[i].evaluate("""() => {
+                    const first=feed.firstChild;
+                    reply=()=>{
+                        const node=first.cloneNode(false),code=sent.at(-1).match(/ORK-[a-z0-9-]+/)[0];
+                        node.innerHTML='<p class="markdown">Görüş '+(first.tagName==='MODEL-RESPONSE'?0:2)+' tur '+sent.length+'</p><p>Öneri</p><p>'+code+'</p>';
+                        feed.append(node,first.cloneNode(false));
+                    };
+                }""")
             room.locator('#topic').fill('Test konusu')
             assert room.locator('#start').is_disabled()
             room.locator('#agree').check()
             room.locator('#start').click()
             expect(room.locator('#progress')).to_have_text('2 / 3 yanıt', timeout=23000)
+            assert counts()==[1,1,1]
+            room.get_by_role('button',name='Yanıtı yeniden oku').click()
             assert counts()==[1,1,1]
             room.locator('#pause').click()
             tabs[-1].evaluate('reply()')
@@ -188,6 +239,7 @@ def extension_test(pw, exe):
                 assert 'Sohbete dönün, cevabınızı bekliyoruz.' in second
                 assert all((f'Görüş {j} tur 1' in second)==(i!=j) for j in range(3))
                 assert 'Eski mesaj' not in second
+                assert 'Öneri' in second
             print('Extension · real tab queue, consent, pause, late reply, echo prevention and 6 sends passed')
             room.on('dialog',lambda d:d.accept())
             room.locator('#fresh').click()

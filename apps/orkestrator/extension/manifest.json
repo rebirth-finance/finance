@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Orkestratör",
+  "description": "Gemini, Claude ve ChatGPT sekmelerinde ortak bir tartışma yürütün.",
+  "version": "0.1.0",
+  "action": {"default_title": "Orkestratör’ü aç"},
+  "background": {"service_worker": "open.js"},
+  "permissions": ["scripting"],
+  "host_permissions": ["https://gemini.google.com/*","https://claude.ai/*","https://chatgpt.com/*"]
+}

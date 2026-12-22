@@ -1,0 +1,160 @@
+{
+  "name": "Orkestratör",
+  "stage": "Erken sürüm",
+  "purpose": "Üç açık sohbeti dördüncü sekmeden turlar halinde yönetir.",
+  "areas": {
+    "room": "Tartışma odası"
+  },
+  "records": [
+    {
+      "path": "products/orkestrator/START.md",
+      "title": "Amaç, karar, canlı doğrulama sınırı ve sıradaki iş",
+      "areas": [
+        "room"
+      ],
+      "disciplines": [
+        "product",
+        "decisions",
+        "status",
+        "roadmap"
+      ]
+    },
+    {
+      "path": "apps/orkestrator/README.md",
+      "title": "Masaüstü kurulumu ve paylaşım koşulları",
+      "areas": [
+        "room"
+      ],
+      "disciplines": [
+        "product",
+        "engineering"
+      ]
+    },
+    {
+      "path": "apps/orkestrator/extension/index.html",
+      "title": "Tartışma odası",
+      "areas": [
+        "room"
+      ],
+      "disciplines": [
+        "engineering",
+        "design"
+      ]
+    },
+    {
+      "path": "apps/orkestrator/extension/style.css",
+      "title": "Oda görünümü",
+      "areas": [
+        "room"
+      ],
+      "disciplines": [
+        "engineering",
+        "design"
+      ]
+    },
+    {
+      "path": "apps/orkestrator/extension/app.js",
+      "title": "Sıra ve devir",
+      "areas": [
+        "room"
+      ],
+      "disciplines": [
+        "engineering"
+      ]
+    },
+    {
+      "path": "apps/orkestrator/extension/bridge.js",
+      "title": "Sekme bağlantısı",
+      "areas": [
+        "room"
+      ],
+      "disciplines": [
+        "engineering"
+      ]
+    },
+    {
+      "path": "apps/orkestrator/extension/open.js",
+      "title": "Odayı aç",
+      "areas": [
+        "room"
+      ],
+      "disciplines": [
+        "engineering"
+      ]
+    },
+    {
+      "path": "apps/orkestrator/extension/manifest.json",
+      "title": "Alan izinleri",
+      "areas": [
+        "room"
+      ],
+      "disciplines": [
+        "engineering"
+      ]
+    },
+    {
+      "path": "apps/orkestrator/tests/test_orkestrator.py",
+      "title": "Temsili sohbetler ve yerel demo",
+      "areas": [
+        "room"
+      ],
+      "disciplines": [
+        "quality"
+      ]
+    },
+    {
+      "path": "products/orkestrator/business-rules/RULE-ORK-001.md",
+      "title": "Sırayla çağır ve diğer iki görüşü aktar",
+      "areas": [
+        "room"
+      ],
+      "disciplines": [
+        "business-rules"
+      ],
+      "rule_id": "RULE-ORK-001",
+      "tests": [
+        "apps/orkestrator/tests/test_orkestrator.py"
+      ]
+    },
+    {
+      "path": "products/orkestrator/invariants/INV-ORK-001.md",
+      "title": "Eksik tur ilerlemez",
+      "areas": [
+        "room"
+      ],
+      "disciplines": [
+        "invariants"
+      ],
+      "rule_id": "INV-ORK-001",
+      "tests": [
+        "apps/orkestrator/tests/test_orkestrator.py"
+      ]
+    },
+    {
+      "path": "apps/orkestrator/visuals/desktop/room.png",
+      "title": "İki turlu demo · Üç sentetik görüş",
+      "areas": [
+        "room"
+      ],
+      "disciplines": [
+        "visuals"
+      ],
+      "asset": "ORK-001",
+      "device": "desktop",
+      "usage": "internal_review",
+      "sources": [],
+      "inputs": [
+        "apps/orkestrator/extension/index.html",
+        "apps/orkestrator/extension/style.css",
+        "apps/orkestrator/extension/app.js"
+      ]
+    }
+  ],
+  "example": false,
+  "code_root": "apps/orkestrator",
+  "devices": {
+    "room": [
+      "desktop"
+    ]
+  }
+}

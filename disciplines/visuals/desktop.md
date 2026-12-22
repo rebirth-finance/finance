@@ -7,6 +7,7 @@ Ayrıntı için görüntüyü aç. Kullanım izni ürün kaydından gelir.
 
 | Ön izleme | Proje ve görsel | Kullanım · Bağlı asıllar |
 | --- | --- | --- |
+| ![İki turlu demo · Üç sentetik görüş](../../apps/orkestrator/visuals/desktop/room.png) | [Orkestratör](../../products/orkestrator/README.md) · [ORK-001 · İki turlu demo · Üç sentetik görüş](../../apps/orkestrator/visuals/desktop/room.png) | internal_review  |
 | ![Cüzdan hareketi · ◷ Bekliyor](../../examples/rebirth-finance/visuals/desktop/transfer/wallet/pending.png) | [Rebirth Finance](../../products/rebirth-finance/README.md) · [VIS-009 · Cüzdan hareketi · ◷ Bekliyor](../../examples/rebirth-finance/visuals/desktop/transfer/wallet/pending.png) | internal_review  |
 | ![QR ödeme sonucu · ◷ Bekliyor](../../examples/rebirth-finance/visuals/desktop/transfer/qr/pending.png) | [Rebirth Finance](../../products/rebirth-finance/README.md) · [VIS-010 · QR ödeme sonucu · ◷ Bekliyor](../../examples/rebirth-finance/visuals/desktop/transfer/qr/pending.png) | internal_review  |
 | ![Cüzdan hareketi · ✓ Ödendi](../../examples/rebirth-finance/visuals/desktop/transfer/wallet/completed.png) | [Rebirth Finance](../../products/rebirth-finance/README.md) · [VIS-011 · Cüzdan hareketi · ✓ Ödendi](../../examples/rebirth-finance/visuals/desktop/transfer/wallet/completed.png) | internal_review  |
@@ -26,4 +27,4 @@ Ayrıntı için görüntüyü aç. Kullanım izni ürün kaydından gelir.
 | ![İşlem özeti · Bağlantı doğrulanamadı · Durum doğrulanamadı](../../examples/rebirth-finance/visuals/desktop/summary/invalid/other-id.png) | [Rebirth Finance](../../products/rebirth-finance/README.md) · [SUM-018 · İşlem özeti · Bağlantı doğrulanamadı · Durum doğrulanamadı](../../examples/rebirth-finance/visuals/desktop/summary/invalid/other-id.png) | internal_review  |
 | ![İki dalga · Okul grubu · 1 Ocak 2027 · 1 / 5](../../examples/sergi/desktop.png) | [Biçimler · Sergi rehberi](../../products/sergi/README.md) · [ART-02 · İki dalga · Okul grubu · 1 Ocak 2027 · 1 / 5](../../examples/sergi/desktop.png) | internal_review  |
 
-Görünüm sürümü · ad89f2a597a4
+Görünüm sürümü · 0a2e50d2e53c

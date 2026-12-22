@@ -1,0 +1,16 @@
+# Orkestratör 0.1 · Kurulum
+
+1. İndirdiğin ZIP'i bir klasöre çıkar. Kurulumdan sonra bu klasörü sakla.
+2. Masaüstü Chrome'da chrome://extensions veya Edge'de edge://extensions sayfasını aç. Geliştirici modunu aç, “Paketlenmemiş öğe yükle” ile manifest.json içeren extension klasörünü seç.
+3. Aynı pencerede gemini.google.com/app, claude.ai/new ve chatgpt.com üzerinde yeni sohbetler aç. Giriş yap. Önce taslakları, araçları ve ekleri kaldır.
+4. Eklentiler menüsünden Orkestratör'e bas. Dördüncü sekme açılır. Birden fazla sohbet varsa doğru sekmeleri seç. “Demoyu dene” yalnız örnek metin gösterir.
+5. Konuyu gir, 1–3 tur seç ve paylaşım iznini işaretle. “Tartışmayı başlat” ile istekler sırayla otomatik gönderilir. İki tur toplam altı istek oluşturur. Tarayıcı açık kalsın. Sekmeler öne gelir. Bu sırada yazma, sohbet değiştirme veya sayfaları yenileme.
+6. Yanıtların sonunda görülen ORK kodu, her isteğin ayrı bitiş işaretidir. Üç dakika sonra eksik cevap varsa kontrol et. Gönderilmiş bir isteği tekrarlama. Gerekirse isteği kopyala, ilgili sohbeti aç ve cevabı elle kaydet. Konuşmayı kapatmadan önce TXT olarak indir.
+
+## Sınırlar
+
+Bu erken sürümde giriş yapılmış gerçek sohbetlerle uyum henüz doğrulanmadı. Yalnız otomasyona izin verilen hesaplarda kullan. Önceki sohbetten gelen hassas içeriği yanıtlar aracılığıyla paylaşma riski var. Yalnız paylaşabileceğin verileri kullan. Otomatik araç kullanımı açık sohbetlerden kaçın. Bir sağlayıcının sayfa düzeni değişirse gönderim veya okuma durabilir. Duraklatma işlemi başlamış bir isteği geri almaz. Oturum yalnız oda açıkken korunur.
+
+## Geliştirici
+
+Kaynak depoda tests/test_orkestrator.py için Playwright ve CHROMIUM_PATH kullan. --extension kipinde EXTENSION_CHROME tam Chromium çalıştırıcısına işaret etmeli. Test sayfaları ağ üzerinden sağlayıcılara gitmeden yerel olarak yanıtlanır. Ekran kaydı için --capture ile yeni bir dış dizin ver.

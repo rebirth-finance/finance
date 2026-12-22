@@ -11,7 +11,9 @@
 
 ### Projeler
 
-Örnek dışındaki projeler buraya eklenir. [Yeni proje ekleme](workspace/GUIDE.md)
+| Proje | Kapsam | Ürün alanları |
+| --- | --- | --- |
+| [Orkestratör](products/orkestrator/README.md) | Erken sürüm | [Tartışma odası](products/orkestrator/areas/room.md) |
 
 ### Örnek arşivi
 
@@ -45,4 +47,4 @@
 
 [Değişmez başlangıç v1.0](docs/v1.0/01_problem_nedir.md) · [Deney protokolü](docs/experiments.md)
 
-Görünüm sürümü · aa5a2d84a32a
+Görünüm sürümü · d607c6f59f4a

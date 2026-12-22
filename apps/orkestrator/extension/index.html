@@ -1,0 +1,36 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Orkestratör</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<aside>
+<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M3 13v6m6-11v16m7-21v26m7-21v16m6-11v6"/></svg>Orkestratör</div>
+<button id="fresh">+ &nbsp; Yeni tartışma</button>
+<h3>OTURUM</h3>
+<div class="active"><span>◉</span> Tartışma odası</div>
+<button id="save" disabled>↓ &nbsp; Görüşmeyi indir</button>
+<h3>KATILIMCILAR</h3><div id="roster"></div>
+<div class="bottom"><button id="help">ⓘ &nbsp; Kullanım kılavuzu</button><small>Orkestratör &nbsp;·&nbsp; v0.1</small></div>
+</aside>
+<main>
+<header><div><small>Çalışma alanı &nbsp; / &nbsp; <b>Tartışma odası</b></small></div><div class="tools"><button id="demo">Demoyu dene</button><button id="scan">↻ &nbsp; Sekmeleri tara</button></div></header>
+<section>
+<div class="line"><div><h1>Tartışma odası</h1><div id="status" aria-live="polite"></div></div><span id="phase"></span></div>
+<form id="setup">
+<label for="topic">Tartışma konusu</label>
+<textarea id="topic" maxlength="8000" required placeholder="Hangi soruyu birlikte tartışalım?"></textarea>
+<div class="line controls"><div class="rounds">Tur sayısı <div id="options"><button type="button">1</button><button class="on" type="button">2</button><button type="button">3</button></div></div><button class="primary" id="start">Tartışmayı başlat &nbsp; →</button></div>
+<label class="consent"><input type="checkbox" id="agree"> Konunun ve tur yanıtlarının seçtiğim üç sohbete otomatik gönderilmesini onaylıyorum.</label>
+</form>
+<div id="running" hidden><div id="subject"></div><div class="line controls"><div id="history"></div><div><button id="pause">Duraklat</button> <button id="stop">Durdur</button></div></div></div>
+<div class="line group"><h2 id="heading">Sohbet sekmeleri</h2><small id="progress"></small></div>
+<div id="cards"></div>
+<div id="notice" role="status"></div>
+<div class="info"><span>↳</span><div id="explain"></div></div>
+</section></main>
+<dialog><h2>Kullanım kılavuzu</h2>
+<p>1. Bu pencerede Gemini, Claude ve ChatGPT’yi aç. Hesaplarına giriş yap ve her birinde boş bir sohbet seç. Açık taslakları ve ekleri kaldır.</p>
+<p>2. Sekmeleri tara ve doğru başlıkları seç. Sadece bu üç sekmede çalışılır. Konu ve yanıtlar üçüncü taraflara iletilir. Özel bilgi paylaşma.</p>
+<p>3. İlk tur bağımsız görüşleri toplar. Sonraki her turda diğer iki yanıt ilgili sohbete gönderilir. Sekmeler sırayla öne gelir. İş bitene kadar tarayıcıyı açık tut.</p>
+<p>4. Yanıtın sonunda istenen bitiş kodu eksikse gönderim durur. Yanıtı doğrulayıp elle ekleyebilirsin. Duraklatma ve durdurma, gönderilmiş istekleri geri almaz.</p>
+<p>Oda kapanırsa otomasyon durur. Kapatmadan önce görüşmeyi indir. Demo örnek verilerle yerel çalışır.</p>
+<button class="primary">Anladım</button></dialog>
+<script src="bridge.js"></script><script src="app.js"></script></body></html>

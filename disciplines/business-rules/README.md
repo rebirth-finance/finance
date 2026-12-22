@@ -13,7 +13,9 @@ Test bağlantıları kayıtlı kontrolleri gösterir. Son çalışma sonucunu il
 
 ## Projeler
 
-Henüz kayıt yok.
+| Proje ve alan | Kaynak | Bağlı otomatik testler |
+| --- | --- | --- |
+| [Orkestratör](../../products/orkestrator/README.md) / [Tartışma odası](../../products/orkestrator/areas/room.md) | [RULE-ORK-001 · Sırayla çağır ve diğer iki görüşü aktar](../../products/orkestrator/business-rules/RULE-ORK-001.md) | [test_orkestrator.py](../../apps/orkestrator/tests/test_orkestrator.py) |
 
 ## Örnekler
 
@@ -23,4 +25,4 @@ Henüz kayıt yok.
 | [Rebirth Finance](../../products/rebirth-finance/README.md) / [İşlem özeti](../../products/rebirth-finance/areas/summary.md) | [RULE-SUMMARY-001 · Özet bağlantısının yorumlanması](../../products/rebirth-finance/business-rules/RULE-SUMMARY-001.md) | [ozet.py](../../examples/rebirth-finance/tests/ozet.py) |
 | [Biçimler · Sergi rehberi](../../products/sergi/README.md) / [Eser rehberi](../../products/sergi/areas/guide.md) · [Seçki sınırı · Ekransız](../../products/sergi/areas/capacity.md) | [RULE-SEC-001 · Seçki sayacının üst sınırı](../../products/sergi/business-rules/RULE-SEC-001.md) | [test_guide.py](../../examples/sergi/tests/test_guide.py) |
 
-Görünüm sürümü · 7e8c9e7c6c16
+Görünüm sürümü · 0e6c2d428124

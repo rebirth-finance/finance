@@ -1,4 +1,4 @@
-# Orkestratör 0.1 · Kurulum
+# Orkestratör 0.1.1 · Kurulum
 
 1. İndirdiğin ZIP'i bir klasöre çıkar. Kurulumdan sonra bu klasörü sakla.
 2. Masaüstü Chrome'da chrome://extensions veya Edge'de edge://extensions sayfasını aç. Geliştirici modunu aç, “Paketlenmemiş öğe yükle” ile manifest.json içeren extension klasörünü seç.
@@ -14,3 +14,9 @@ Bu erken sürümde giriş yapılmış gerçek sohbetlerle uyum henüz doğrulanm
 ## Geliştirici
 
 Kaynak depoda tests/test_orkestrator.py için Playwright ve CHROMIUM_PATH kullan. --extension kipinde EXTENSION_CHROME tam Chromium çalıştırıcısına işaret etmeli. Test sayfaları ağ üzerinden sağlayıcılara gitmeden yerel olarak yanıtlanır. Ekran kaydı için --capture ile yeni bir dış dizin ver.
+
+## Opera ve 0.1 sürümünden güncelleme
+
+Önce mevcut görüşmeyi indir. Eski extension klasörünün içeriğini yeni dosyalarla değiştir. opera://extensions sayfasında Orkestratör için yeniden yüklemeyi seç. Aynı anda iki sürümü etkin tutma. Eski oda sekmesini kapat. Üç sohbeti yenileyip yeni bir oda aç.
+
+0.1.1, seçili kutuyu 15 saniyeye kadar bekler. Mesaj henüz yazılmamışsa ilgili kartta “Kutuyu yeniden dene” seçeneği çıkar. Önce sohbeti aç ve giriş kutusunun kullanılabilir olduğunu doğrula. İsteği elle gönderdiysen tekrar deneme, yanıtı elle kaydet. Gönderim belirsizse ikinci kez otomatik gönderim yapılmaz.

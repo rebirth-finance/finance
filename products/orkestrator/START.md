@@ -19,3 +19,7 @@ Tarayıcı sekmelerine erişim için Manifest V3 seçildi. İki tur varsayıland
 [PR #14](https://github.com/rebirth-finance/finance/pull/14) · [Dört sekme](https://github.com/rebirth-finance/finance/actions/runs/50938278690) · [Çalışma alanı](https://github.com/rebirth-finance/finance/actions/runs/50938278694)
 
 cd95989 sürümünde gerçek tarayıcıya kurulan eklenti üç temsili sayfaya iki turda altı istek gönderdi. Geciken üçüncü yanıt, duraklatma, önceki mesaj, dolu taslak, yanlış alıcı ve durdurma koşulları sınandı. Sağlayıcılara veri iletilmedi. Demo görseli referans ortamında yeniden doğrulandı. Sonraki çalıştırmada test tarayıcısını doğrudan Playwright seçer. En son koşuyu PR üzerinden doğrula.
+
+## T01.1 · 0.1.1 · Opera geri bildirimi
+
+Claude yanıtlandı. Gemini ve ChatGPT ilk kutu denetiminde durdu. Ekran görüntüsü hangi koşulun gerçekleştiğini ayırmıyor. Eski kod aynı uyarıyı hem geç gelen kutuda hem ilgisiz ses durdurma düğmesinde verdi. Yeni sürüm yazmadan önce 15 saniyeye kadar hazır olma durumunu yoklar. Girdi, meşguliyet ve taslak ayrıdır. Yalnız yazılmadığı bilinen kutu yeniden denenebilir. Etkin turdaki diğer yanıtlar korunur. Gerçek Opera sekmelerindeki sonuç henüz doğrulanmadı.

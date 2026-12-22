@@ -41,7 +41,7 @@ function render(){
   $('phase').textContent=(state.demo?'Demo · ':'')+({setup:'Hazırlık',running:'Tur '+state.log.length+' / '+state.rounds,paused:'Duraklatıldı',complete:'Tamamlandı',stopped:'Durduruldu'})[state.phase];
   $('status').textContent=start?'Tek bir konu seç. Üç farklı görüşü aynı masada buluştur.':state.phase==='complete'?'Tüm görüşler hazır. Turları karşılaştırabilir veya görüşmeyi indirebilirsin.':terminal()?'Yeni gönderimler durduruldu.':'Her tur üç yanıtla tamamlanır. Bu sekmeyi açık tut.';
   $('heading').textContent=start?'Sohbet sekmeleri':(state.view+1)+'. tur · '+(state.view?'Karşılıklı değerlendirme':'İlk görüşler');
-  $('progress').textContent=start?n+' / 3 hazır':row.filter(c=>c.answer).length+' / 3 yanıt';
+  $('progress').textContent=start?n+' / 3 seçili':row.filter(c=>c.answer).length+' / 3 yanıt';
   $('explain').textContent=explanation();
   state.log.forEach((_,j)=>$('history').append(button('Tur '+(j+1),()=>{state.view=j;render()},state.view===j?'on':'')));
   models.forEach((name,i)=>{
@@ -61,10 +61,14 @@ function render(){
       } else card.append(button(name+' aç ↗',()=>chrome.tabs.create({url:origins[i]+['/app','/new','/'][i]})));
     } else {
       const c=row[i];
-      card.append(el('span',c.answer?'Yanıt geldi':terminal()?'Tamamlanmadı':c.error?'Kontrol gerekli':c.sent?'Yanıt bekleniyor':c.sending?'Gönderiliyor':'Sırada','badge '+(c.answer?'done':c.error?'err':'wait')));
+      card.append(el('span',c.answer?'Yanıt geldi':terminal()?'Tamamlanmadı':c.error?'Kontrol gerekli':c.sent?'Yanıt bekleniyor':c.checking?'Kutu bekleniyor':c.sending?'Gönderiliyor':'Sırada','badge '+(c.answer?'done':c.error?'err':'wait')));
       if(c.answer) card.append(el('p',c.answer));
       else if(c.error && active()){
         card.append(el('small',c.error));
+        if(c.retry && state.phase==='running')card.append(button('Kutuyu yeniden dene',()=>{
+          if(!c.retry || c.answer || state.phase!=='running')return;
+          c.retry=false;c.error='';c.queued=true;render();
+        }));
         const manual=el('textarea','');manual.value=c.draft||'';manual.oninput=()=>c.draft=manual.value;manual.placeholder='Doğruladığın yanıtı yapıştır';
         card.append(button('İsteği kopyala',async()=>{try{await navigator.clipboard.writeText(c.prompt);announce('İstek kopyalandı.')}catch{announce(c.prompt)}}),manual,button('Yanıtı kaydet',()=>{
           if(!manual.value.trim()||c.answer||!active())return;
@@ -113,6 +117,34 @@ async function run(){
   const id=++state.run;
   const valid=()=>state.run===id && active();
   const resume=async()=>{while(valid()&&state.phase==='paused')await wait(250);return valid()};
+  async function send(i,c){
+    c.sending=true;c.checking=!state.demo;c.queued=false;show();
+    try{
+      if(state.demo)await wait(320);
+      else{
+        if(c.prompt.length>40000)throw Error('İstek çok uzun. İçeriği inceleyip elle ilet.');
+        await chrome.tabs.update(state.selected[i].id,{active:true});
+        const deadline=Date.now()+15000;
+        while(await resume()){
+          const result=await action(i,'probe',c);
+          if(!valid())return;
+          if(result.ready)break;
+          if(!result.waiting || Date.now()>=deadline){
+            c.retry=!!result.waiting;
+            throw Error(result.error+' Mesaj gönderilmedi.');
+          }
+          await wait(400);
+        }
+        if(!await resume())return;
+        c.checking=false;show();
+        // The only write. Never retry a click or a write with uncertain outcome.
+        const result=await action(i,'send',c);
+        if(!result.sent){c.retry=!!result.waiting;throw Error(result.error)}
+      }
+      c.sent=Date.now();
+    }catch(e){c.error=e.message}
+    finally{c.checking=false;c.sending=false;if(valid())show()}
+  }
   for(let j=0;j<state.rounds;j++){
     if(!await resume())return;
     const row=models.map((_,i)=>{
@@ -122,27 +154,21 @@ async function run(){
     state.view=j;state.log.push(row);render();
     for(const [i,c] of row.entries()){
       if(!await resume())return;
-      c.sending=true;show();
-      try {
-        if(state.demo)await wait(320);
-        else{
-          if(c.prompt.length>40000)throw Error('İstek çok uzun. İçeriği inceleyip elle ilet.');
-          await chrome.tabs.update(state.selected[i].id,{active:true});
-          await wait(300);
-          if(!await resume())return;
-          const result=await action(i,'send',c);
-          if(!result.sent)throw Error(result.error);
-        }
-        c.sent=Date.now();
-      }catch(e){c.error=e.message}
+      await send(i,c);
       if(!valid())return;
-      show();
     }
     if(!state.demo)await chrome.tabs.update(roomId,{active:true}).catch(()=>{});
     while(!complete(row)){
       if(!await resume())return;
       for(const [i,c] of row.entries()){
         if(c.answer||c.error)continue;
+        if(c.queued){
+          if(!await resume())return;
+          await send(i,c);
+          if(!valid())return;
+          await chrome.tabs.update(roomId,{active:true}).catch(()=>{});
+          continue;
+        }
         try{
           if(state.demo){
             if(Date.now()-c.sent>700+i*350)c.answer=sample[j][i];

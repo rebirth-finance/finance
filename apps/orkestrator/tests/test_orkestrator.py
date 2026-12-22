@@ -29,7 +29,44 @@ def fixture(i):
     </script>"""
 
 
+def bridge_checks(browser):
+    bridge=(EXT/'bridge.js').read_text()
+    for i in (0,2):
+        page=browser.new_page()
+        origin=ORIGINS[i]
+        page.route('**/*',lambda route:route.fulfill(content_type='text/html',body=fixture(i)))
+        page.goto(origin)
+        def call(op):
+            return page.evaluate('async args=>{'+bridge+';return await interact(...args)}',
+                [i,page.evaluate('location.origin'),origin,op,'Yeni mesaj ORK-abc','ORK-abc'])
+        page.evaluate("""() => {
+            document.body.insertAdjacentHTML('afterbegin','<button aria-label="Stop reading aloud">Ses</button>');
+            input.hidden=true;
+        }""")
+        assert call('probe')['waiting']
+        page.evaluate("""() => {
+            input.hidden=false;
+            input.id='';input.className='';
+            if(input instanceof HTMLTextAreaElement)input.placeholder='Ask anything';
+            else input.setAttribute('contenteditable','plaintext-only');
+        }""")
+        assert call('probe')['ready']
+        assert page.evaluate('sent.length')==0
+        page.evaluate("""() => document.body.insertAdjacentHTML('beforeend','<button data-testid="stop-button">Stop</button>')""")
+        assert call('send')['waiting']
+        page.evaluate("""() => document.querySelector('[data-testid="stop-button"]').remove()""")
+        page.locator('textarea,[contenteditable]').fill('Taslağım')
+        assert 'Taslak' in call('send')['error']
+        assert page.evaluate('sent.length')==0
+        page.locator('textarea,[contenteditable]').fill('')
+        assert call('send')['sent']
+        assert page.evaluate('sent.length')==1
+        page.close()
+    print('Gemini and ChatGPT · alternate editors, audio buttons, busy state and drafts passed')
+
+
 def smoke(browser, capture):
+    bridge_checks(browser)
     page = browser.new_page(viewport={'width':1440,'height':910})
     page.goto((EXT/'index.html').as_uri())
     page.locator('#start').click()
@@ -69,11 +106,19 @@ def extension_test(pw, exe):
             room.on('pageerror',lambda error: print('Room error',error))
             room.set_default_timeout(9000)
             expect(room.locator('#progress')).to_have_text('3 / 3 hazır')
+            for i in (0,2):
+                tabs[i].evaluate('''() => {
+                  input.hidden=true;
+                  document.addEventListener('visibilitychange',()=>{
+                    if(!document.hidden)setTimeout(()=>{input.hidden=false},1200);
+                  });
+                  document.body.insertAdjacentHTML('beforeend','<button aria-label="Stop reading aloud">Ses</button>');
+                }''')
             room.locator('#topic').fill('Test konusu')
             assert room.locator('#start').is_disabled()
             room.locator('#agree').check()
             room.locator('#start').click()
-            expect(room.locator('#progress')).to_have_text('2 / 3 yanıt', timeout=13000)
+            expect(room.locator('#progress')).to_have_text('2 / 3 yanıt', timeout=23000)
             assert counts()==[1,1,1]
             room.locator('#pause').click()
             tabs[-1].evaluate('reply()')
@@ -102,6 +147,21 @@ def extension_test(pw, exe):
             room.wait_for_timeout(1500)
             assert counts()==[3,2,3]
             print('Extension · draft protection, missing response and stop passed')
+            room.locator('#fresh').click()
+            tabs[1].locator('.ProseMirror').fill('')
+            tabs[0].evaluate('input.setAttribute("aria-disabled","true")')
+            room.locator('#options button').first.click()
+            room.locator('#topic').fill('Test 3')
+            room.locator('#agree').check()
+            room.locator('#start').click()
+            retry=room.get_by_role('button',name='Kutuyu yeniden dene')
+            expect(retry).to_be_visible(timeout=25000)
+            assert counts()[0]==3
+            tabs[0].evaluate('input.removeAttribute("aria-disabled")')
+            retry.click()
+            expect(room.locator('#phase')).to_have_text('Tamamlandı',timeout=20000)
+            assert counts()==[4,3,4]
+            print('Extension · timeout and retry only the unsent provider passed')
         finally:ctx.close()
 
 

@@ -53,7 +53,7 @@ def smoke(browser, capture):
 
 def extension_test(pw, exe):
     with tempfile.TemporaryDirectory() as d:
-        ctx=pw.chromium.launch_persistent_context(d,executable_path=exe,headless=True,
+        ctx=pw.chromium.launch_persistent_context(d,executable_path=exe,channel=None if exe else "chromium",headless=True,
             args=[f'--disable-extensions-except={EXT}',f'--load-extension={EXT}','--no-sandbox'])
         try:
             worker=ctx.service_workers[0] if ctx.service_workers else ctx.wait_for_event('serviceworker',timeout=10000)
@@ -110,7 +110,7 @@ if __name__=='__main__':
     assert m['permissions']==['scripting'] and len(m['host_permissions'])==3
     with sync_playwright() as pw:
         if '--extension' in sys.argv:
-            extension_test(pw, os.environ['EXTENSION_CHROME'])
+            extension_test(pw, os.getenv('EXTENSION_CHROME'))
         else:
             b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
             try:smoke(b,Path(sys.argv[2]) if '--capture' in sys.argv else None)

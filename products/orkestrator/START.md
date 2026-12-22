@@ -13,3 +13,9 @@ Tarayıcı sekmelerine erişim için Manifest V3 seçildi. İki tur varsayıland
 [Kurulum ve sınırlar](../../apps/orkestrator/README.md) · [Yerel demo görüntüsü](../../apps/orkestrator/visuals/desktop/room.png) · [Tarayıcı deneyi](../../apps/orkestrator/tests/test_orkestrator.py)
 
 İlk kabul, temsili sayfalarda iki tur, altı gönderim ve doğru alıcılardır. Canlı sağlayıcıların giriş yapmış hesaplarıyla doğrulama bekliyor. Seçiciler değişebilir. Canlı denemede hassas olmayan tek konuyla önce bir tur dene. Mesaj tanınmıyorsa aynı isteği otomatik tekrarlama. Görsel, gerçek sağlayıcı yanıtı veya yayın izni kanıtı değildir.
+
+## T01 · Doğrulama
+
+[PR #14](https://github.com/rebirth-finance/finance/pull/14) · [Dört sekme](https://github.com/rebirth-finance/finance/actions/runs/50938278690) · [Çalışma alanı](https://github.com/rebirth-finance/finance/actions/runs/50938278694)
+
+cd95989 sürümünde gerçek tarayıcıya kurulan eklenti üç temsili sayfaya iki turda altı istek gönderdi. Geciken üçüncü yanıt, duraklatma, önceki mesaj, dolu taslak, yanlış alıcı ve durdurma koşulları sınandı. Sağlayıcılara veri iletilmedi. Demo görseli referans ortamında yeniden doğrulandı. Sonraki çalıştırmada test tarayıcısını doğrudan Playwright seçer. En son koşuyu PR üzerinden doğrula.

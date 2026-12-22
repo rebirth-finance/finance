@@ -146,7 +146,37 @@ def read_checks(browser, source=None):
     print('Old reader missed split markers' if source else 'Read · split marker, empty tail, unknown layout, hidden, busy, stale, echo and incomplete replies passed')
 
 
+def chatgpt_checks(browser, source=EXT/'bridge.js'):
+    page=browser.new_page()
+    page.route('**/*',lambda r:r.fulfill(content_type='text/html',body=fixture(2)))
+    page.goto(ORIGINS[2])
+    key='ORK-abcdef00-123'
+    start='BAS-'+key[4:]
+    prompt=f'Test · İlk satıra tek başına {start} yaz. Ardından görüşünü yaz. Son satıra tek başına {key} yaz.'
+    def read(html,shadow=False):
+        page.evaluate("""([html,shadow])=>{
+            document.body.innerHTML='<aside aria-busy="true">Menü</aside><div id="thread"></div><button>Kopyala</button>';
+            const el=document.querySelector('#thread');
+            (shadow?el.attachShadow({mode:'open'}):el).innerHTML=html;
+        }""",[html,shadow])
+        return page.evaluate('async args=>{'+source.read_text()+';return await interact(...args)}',
+            [2,ORIGINS[2][:-1],ORIGINS[2],'read',prompt,key]).get('text')
+    echo='<div>'+prompt+'</div>'
+    reply=f'<div>{start}</div><div>İlk görüş</div><div>Öneri</div><div>{key}</div>'
+    for shadow in (False,True):
+        assert read(echo+reply+'<div>Alt bilgi</div>',shadow)=='İlk görüş\nÖneri'
+    assert read(reply.replace(key,'<span>ORK‑</span>abcdef00-123'))=='İlk görüş\nÖneri'
+    for bad in ['',reply+reply,reply.replace(key,'ORK-eski'),reply.replace(start,'BAS-eski'),
+                '<div hidden>'+reply+'</div>','<div aria-busy="true">'+reply+'</div>',
+                '<div data-message-author-role="user">'+reply+'</div>',
+                reply.replace('Öneri','<textarea>Taslak</textarea>')]:
+        assert read(echo+bad) is None,bad
+    page.close()
+    print('ChatGPT · unlabelled turns, shadow DOM, split markers and 8 rejection cases passed')
+
+
 def smoke(browser, capture):
+    chatgpt_checks(browser)
     read_checks(browser)
     send_checks(browser)
     bridge_checks(browser)
@@ -215,6 +245,13 @@ def extension_test(pw, exe):
                     reply=()=>{
                         const node=first.cloneNode(false),code=sent.at(-1).match(/ORK-[a-z0-9-]+/)[0];
                         node.innerHTML='<p class="markdown">Görüş '+(first.tagName==='MODEL-RESPONSE'?0:2)+' tur '+sent.length+'</p><p>Öneri</p><p>'+code+'</p>';
+                        if(first.tagName==='DIV'){
+                            const opening='BAS-'+code.slice(4);
+                            if(!sent.at(-1).includes(opening))throw Error('Missing start marker');
+                            node.removeAttribute('data-message-author-role');
+                            node.firstChild.removeAttribute('class');
+                            node.insertAdjacentHTML('afterbegin','<p>'+opening+'</p>');
+                        }
                         feed.append(node,first.cloneNode(false));
                     };
                 }""")
@@ -238,6 +275,7 @@ def extension_test(pw, exe):
                 second=t.evaluate('sent[1]')
                 assert 'Sohbete dönün, cevabınızı bekliyoruz.' in second
                 assert all((f'Görüş {j} tur 1' in second)==(i!=j) for j in range(3))
+                assert second.count('BAS-')==int(i==2)
                 assert 'Eski mesaj' not in second
                 assert 'Öneri' in second
             print('Extension · real tab queue, consent, pause, late reply, echo prevention and 6 sends passed')

@@ -77,17 +77,25 @@ async function interact(kind, origin, url, op, prompt, token) {
     }
     // Read only visible text nodes, preserving paragraph boundaries even when
     // a framework gives the message container no layout box of its own.
-    function lines(root){
+    function lines(root,framed=false){
       let out='';
       const newline=()=>{if(out && !out.endsWith('\n'))out+='\n'};
       function walk(node){
         if(node.nodeType===3){out+=node.data;return}
-        if(node.nodeType!==1 || node.matches(exclude))return;
+        if(node.nodeType!==1)return;
+        if(framed && node.matches('[data-turn=user],[data-message-author-role=user],[data-testid=user-message],[data-is-streaming=true],[aria-busy=true],.result-streaming,textarea,[contenteditable=true],[contenteditable=plaintext-only],nav,aside,header,footer,form,[role=navigation],[role=dialog]')){
+          out+='\n\u0000\n';
+          return;
+        }
+        if(node.matches(exclude))return;
         const style=getComputedStyle(node);
         if(style.display==='none'||style.visibility==='hidden')return;
         const block=/^(block|list-item|flex|grid|table-row)$/.test(style.display);
         if(block||node.tagName==='BR')newline();
-        for(const child of node.childNodes)walk(child);
+        const children=framed && node.shadowRoot ? node.shadowRoot.childNodes : node.childNodes;
+        if(framed && node.tagName==='SLOT' && node.assignedNodes().length){
+          for(const child of node.assignedNodes())walk(child);
+        }else for(const child of children)walk(child);
         if(block)newline();
       }
       walk(root);
@@ -111,6 +119,23 @@ async function interact(kind, origin, url, op, prompt, token) {
     const streaming=el=>el.closest('[data-is-streaming="true"],[aria-busy="true"]') ||
       el.querySelector('[data-is-streaming="true"],[aria-busy="true"],.result-streaming');
     if(busy())return {reason:'Yanıt üretimi sürüyor.'};
+    // ChatGPT can render the answer as siblings without a turn container.
+    // Only the bounded payload leaves this tab. Inline instructions never match.
+    const opening='bas-'+key.slice(4);
+    if(kind===2 && prompt.toLowerCase().includes(opening)){
+      const rows=lines(document.body,true).split(/\r?\n/);
+      const marks=rows.map(row=>row.replace(/[\s*\x60_]/g,'').toLowerCase());
+      const start=marks.indexOf(opening), end=marks.indexOf(key);
+      if(start<0)return {reason:'ChatGPT başlangıç satırı bulunamadı. Yanıt bittiyse elle doğrula.'};
+      if(end<0)return {reason:'ChatGPT başlangıcı bulundu, bitiş satırı bekleniyor.'};
+      const body=rows.slice(start+1,end).join('\n').trim();
+      if(end<=start || start!==marks.lastIndexOf(opening) || end!==marks.lastIndexOf(key)
+         || !body || body.includes('\u0000') || body.toLowerCase().includes(opening)
+         || body.toLowerCase().includes(key) || body.includes('Son satıra tek başına')){
+        return {reason:'ChatGPT yanıt sınırları belirsiz. Yanıtı elle doğrula.'};
+      }
+      return result(body);
+    }
     for(const el of candidates.reverse().slice(0,6)){
       if(streaming(el))continue;
       const raw=lines(el);

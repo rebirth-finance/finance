@@ -33,3 +33,9 @@ Opera görüntüsünde Gemini paragraf sınırlarını düşürdü. ChatGPT metn
 Opera bildiriminde üç mesaj gitmiş, yalnız Claude yanıtı alınmıştı. ChatGPT sonunda istekle eşleşen kod göründü. Gemini görüntüsünde son satır görünmedi. Eski okuyucu, kod ayrı paragraftayken ve son öğe boşken temsili sayfalarda cevabı kaçırdı. Ekran görüntüsü canlı sayfa yapısını kesinleştirmiyor.
 
 Okuyucu son yanıt adaylarında isteğe özgü bitiş satırını arar. İki ardışık okumada metin ve sohbet adresi eşleşmelidir. Okumayı yenilemek aynı isteği tekrar göndermez. Yarım, gizli, üretimi süren veya yalnız eski koda sahip örnekler teslim sayılmaz. Eksik kodu kullanıcı doğrulayabilir. Gerçek Opera oturumunda üç tur henüz doğrulanmadı.
+
+## T01.4 · 0.1.4 · ChatGPT yanıt sınırları
+
+Opera denemesinde Gemini ve Claude tamamlandı, ChatGPT son kodu yazdığı halde oda 2/3 kaldı. Canlı DOM bilinmiyor. 0.1.3 okuyucusu tanınan kapsayıcısı olmayan temsili sayfada yanıtı bulamadı. ChatGPT artık isteğe özgü BAS ve ORK satırlarıyla sınırlanıyor. Kodlar tekil olmalı ve gövde iki okumada aynı adreste doğrulanmalı. Belirsizlikte otomatik aktarım yapılmaz.
+
+Yerel Chromium denemesinde etiketsiz bloklar, açık Shadow DOM, bölünmüş kod ve sekiz olumsuz örnek geçti. Demo görüntüsü değişmedi. Gerçek Opera oturumunda otomatik tur geçişi doğrulanmadı.

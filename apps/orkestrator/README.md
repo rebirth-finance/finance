@@ -1,4 +1,4 @@
-# Orkestratör 0.1.3 · Kurulum
+# Orkestratör 0.1.4 · Kurulum
 
 1. İndirdiğin ZIP'i bir klasöre çıkar. Kurulumdan sonra bu klasörü sakla.
 2. Masaüstü Chrome'da chrome://extensions veya Edge'de edge://extensions sayfasını aç. Geliştirici modunu aç, “Paketlenmemiş öğe yükle” ile manifest.json içeren extension klasörünü seç.
@@ -23,6 +23,8 @@ Eklenti seçili kutuyu 15 saniyeye kadar bekler. Mesaj henüz yazılmamışsa il
 
 Eklenti metni bir kez yerleştirir. ChatGPT ve Gemini için bölüm ayıracı kullanır. Gönder düğmesinin hazır olmasını ayrıca bekler. Otomatik gönderim gerçekleşmezse ilgili sekmeyi kontrol et. Mesaj hâlâ kutuda ve sohbete düşmemişse mavi oka bir kez bas. Oda, tur kodunu taşıyan yanıtı izlemeye devam eder. Eski sürümden kalan taslağı yeni tartışmaya taşıma.
 
-## Yanıt bekliyorsa · 0.1.3
+## Yanıt bekliyorsa · 0.1.4
 
 Sekme başlığında sürümü kontrol et. Bekleyen kartta “Yanıtı yeniden oku” yalnız okuma süresini yeniler. Otomatik gönderim yapmaz. Bitmiş cevapta ORK satırı eksikse “Yanıtı elle doğrula” ile doğru yanıtı kaydet. Son yanıt doğrulandığında sıradaki tur otomatik başlar. Eklenti güncellemesinde eski oda aktarılmaz. Güncellemeden önce eski odadaki yanıtları indir.
+
+ChatGPT için her istekte ayrı BAS ve ORK kodları oluşturulur. İlk ve son satırda tek başına bulunan bu kodların arasındaki metin alınır. Kodlar eksikse veya birden fazla eşleşme varsa karttaki açıklamayı kontrol et. Elle kaydederken yalnız yanıt gövdesini yapıştır. Diğer sohbetlere bu kodları taşıma.

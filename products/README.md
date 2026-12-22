@@ -3,6 +3,8 @@
 
 [Başlangıç](../README.md) · [Disiplinler](../disciplines/README.md) · [Durum](../workspace/STATUS.md) · [Kılavuz](../workspace/GUIDE.md)
 
+**v1.5 · Günlük çalışma** · [Ajan ilkeleri](../AGENTS.md) · [Risk ve teslim](../workspace/GUIDE.md) · [Yeni ürün](../docs/_template/README.md) · [Son denetim](../workspace/AUDIT.md)
+
 **Üründen başla** ve karar, tasarım, kod, görsel ve testleri birlikte gör. **Disiplinden başla** ve farklı ürünlerin aynı türdeki kaynaklarını karşılaştır.
 
 ## Ürün bazında
@@ -37,8 +39,10 @@
 | [Güncel durum](../disciplines/status/README.md) | Son doğrulanmış sürümü, devam eden işi, engeli ve sıradaki adımı bul. |
 | [Kalite ve denetim](../disciplines/quality/README.md) | Testleri, olumsuz örnekleri ve açık riskleri birlikte değerlendir. |
 
-## Çalışma düzeni
+## Başvuru belgeleri
 
-[Başlangıç v1.0](../docs/v1.0/01_problem_nedir.md) · [Denetim](../workspace/AUDIT.md) · [İlk hedefler](../docs/01_problem_nedir.md) · [Çözüm](../docs/02_cozum_nedir.md) · [Mimari](../docs/03_calisma_ortami_mimarisi.md) · [Tek prompt örnekleri](../docs/04_tek_promptla_x_yapma.md) · [Sonuç ölçümü](../docs/05_vibe_coding_3_kural.md) · [Yeni proje](../docs/_template/README.md) · [Ajan talimatları](../AGENTS.md) · [Kayıt örnekleri](../workspace/RECORDS.md)
+[Problem](../docs/01_problem_nedir.md) · [Çözüm](../docs/02_cozum_nedir.md) · [Mimari](../docs/03_calisma_ortami_mimarisi.md) · [Tek prompt](../docs/04_tek_promptla_x_yapma.md) · [Üç kural](../docs/05_vibe_coding_3_kural.md) · [Kayıt örnekleri](../workspace/RECORDS.md)
 
-Görünüm sürümü · f52f5a49b455
+[Değişmez başlangıç v1.0](../docs/v1.0/01_problem_nedir.md) · [Deney protokolü](../docs/experiments.md)
+
+Görünüm sürümü · 01aa2c3fd800

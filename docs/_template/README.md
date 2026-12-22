@@ -2,7 +2,7 @@
 
 Ürün sahibi hedefi belirler. Ajan üretir, doğrular ve başka bir oturumun sürdürebileceği kayıtları bırakır.
 
-Bu sayfayı ajan mevcut kaynaklarla doldurur. Hazır bilgiyi tekrar yazmak yerine bağlantı verir. Alakasız alanları atlar.
+Ajan kullanıcıyı, hedefi, kapsamı ve başarı koşulunu mevcut kaynaklardan çıkarır. Aşağıdaki sorular başvuru içindir. Ürün sahibine form gönderme. Ürün başlangıç kaydına kullanılan standart sürümünü ekle. Hazır bilgiyi tekrar yazmak yerine bağlantı verir. Alakasız alanları atlar.
 
 | Soru | Kaynak veya cevap |
 |---|---|

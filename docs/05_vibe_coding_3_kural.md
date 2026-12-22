@@ -1,12 +1,8 @@
 # 05 · Vibe coding hızını koruyan üç kural
 
-**Çalışma sürümü v1.4 · Referans v1.0 · 21 Aralık 2026 · Sonuç formu boş**
+**Çalışma sürümü v1.5 · Referans v1.0 · 22 Aralık 2026 · Sonuç formu boş**
 
-## Düzeltme sayımının ortak tanımı
-
-İlk doğrulanmış kullanılabilir çıktıdan önceki her başarısız denetimden sonra yapılan düzeltme turunu da gerçekleştiği anda fix olarak kaydet. Aynı sebeple aynı turda değişen çok sayıda dosya tek düzeltmedir. Kodu, testi veya ortamı düzelttiğini notta belirt. Kodu değiştirmeden aynı deneyi yeniden çalıştırmak yeni düzeltme sayılmaz.
-
-first, görevde istenen çekirdek sonucun kabul örneğiyle ilk doğrulandığı andır. PR'ın açılışı ve nihai kabul ayrı olaylardır. Araç first öncesini ve sonrasını ayrı sayar. Eksik veya geriye dönük kaydı karşılaştırmadan çıkar. Yeni istekler düzeltme değildir. Kabulden sonra bulunan hatayı escaped ile ayrıca kaydet. [Araç ve deney koşulları](../workspace/GUIDE.md).
+[Son değerlendirme](../workspace/AUDIT.md) · [Yalnız kontrollü deneylerde ölçüm](experiments.md)
 
 ## 1. Ürün sahibine koordinasyon işi bırakma
 
@@ -42,7 +38,7 @@ Sadece “kontrol edildi” yazılması geçme kanıtı sayılmaz. İlk değerle
 
 ## İş sonunda başlangıçla karşılaştırma
 
-Bu bölümü sonuç kaydına kopyala. [İlk problem tanımlarını](01_problem_nedir.md) ve v1.0 paketini değiştirmeden sakla. İlk gerçek teslimde ara değerlendirme, iş tamamlandığında son değerlendirme yap. İş bir haftayı aşarsa ilk hafta sonunda tek sayfalık ara sonuç çıkar.
+Bu boş şablon proje değerlendirmesi içindir. Her görevde doldurma. İlk gerçek işte mevcut talep, doğrulanmış çıktı ve PR olaylarından referans al. Eksik zamanı tahmin etme. [İlk problem tanımlarını](01_problem_nedir.md) ve v1.0 paketini değiştirmeden sakla. İlk gerçek teslimde ara değerlendirme, iş tamamlandığında son değerlendirme yap. İş bir haftayı aşarsa ilk hafta sonunda tek sayfalık ara sonuç çıkar.
 
 **Proje / görev** — …  
 **Başlangıç ve sonuç sürümleri** — …  

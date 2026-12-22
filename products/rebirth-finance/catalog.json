@@ -310,88 +310,10 @@
   ],
   "manifests": [
     {
-      "path": "examples/rebirth-finance/visuals/index.json",
-      "root": "examples/rebirth-finance/",
-      "map": {
-        "wallet": [
-          "wallet"
-        ],
-        "qr": [
-          "qr"
-        ],
-        "summary": [
-          "summary"
-        ],
-        "wallet+qr": [
-          "wallet",
-          "qr"
-        ]
-      },
-      "inputs": {
-        "wallet": [
-          "examples/rebirth-finance/index.html",
-          "products/rebirth-finance/business-rules/RULE-TRANSFER-001.md",
-          "products/rebirth-finance/invariants/INV-001.md"
-        ],
-        "qr": [
-          "examples/rebirth-finance/index.html",
-          "products/rebirth-finance/business-rules/RULE-TRANSFER-001.md",
-          "products/rebirth-finance/invariants/INV-001.md"
-        ],
-        "summary": [
-          "examples/rebirth-finance/ozet.html",
-          "products/rebirth-finance/business-rules/RULE-TRANSFER-001.md",
-          "products/rebirth-finance/business-rules/RULE-SUMMARY-001.md",
-          "products/rebirth-finance/invariants/INV-001.md"
-        ],
-        "wallet+qr": [
-          "examples/rebirth-finance/tanitim.html",
-          "products/rebirth-finance/business-rules/RULE-TRANSFER-001.md",
-          "products/rebirth-finance/invariants/INV-001.md"
-        ]
-      }
+      "path": "examples/rebirth-finance/visuals/index.json"
     },
     {
-      "path": "examples/rebirth-finance/visuals/summary.json",
-      "root": "examples/rebirth-finance/",
-      "map": {
-        "wallet": [
-          "wallet"
-        ],
-        "qr": [
-          "qr"
-        ],
-        "summary": [
-          "summary"
-        ],
-        "wallet+qr": [
-          "wallet",
-          "qr"
-        ]
-      },
-      "inputs": {
-        "wallet": [
-          "examples/rebirth-finance/index.html",
-          "products/rebirth-finance/business-rules/RULE-TRANSFER-001.md",
-          "products/rebirth-finance/invariants/INV-001.md"
-        ],
-        "qr": [
-          "examples/rebirth-finance/index.html",
-          "products/rebirth-finance/business-rules/RULE-TRANSFER-001.md",
-          "products/rebirth-finance/invariants/INV-001.md"
-        ],
-        "summary": [
-          "examples/rebirth-finance/ozet.html",
-          "products/rebirth-finance/business-rules/RULE-TRANSFER-001.md",
-          "products/rebirth-finance/business-rules/RULE-SUMMARY-001.md",
-          "products/rebirth-finance/invariants/INV-001.md"
-        ],
-        "wallet+qr": [
-          "examples/rebirth-finance/tanitim.html",
-          "products/rebirth-finance/business-rules/RULE-TRANSFER-001.md",
-          "products/rebirth-finance/invariants/INV-001.md"
-        ]
-      }
+      "path": "examples/rebirth-finance/visuals/summary.json"
     }
   ],
   "capture": {
@@ -414,5 +336,46 @@
       "mobile",
       "desktop"
     ]
+  },
+  "manifest_defaults": {
+    "root": "examples/rebirth-finance/",
+    "map": {
+      "wallet": [
+        "wallet"
+      ],
+      "qr": [
+        "qr"
+      ],
+      "summary": [
+        "summary"
+      ],
+      "wallet+qr": [
+        "wallet",
+        "qr"
+      ]
+    },
+    "inputs": {
+      "wallet": [
+        "examples/rebirth-finance/index.html",
+        "products/rebirth-finance/business-rules/RULE-TRANSFER-001.md",
+        "products/rebirth-finance/invariants/INV-001.md"
+      ],
+      "qr": [
+        "examples/rebirth-finance/index.html",
+        "products/rebirth-finance/business-rules/RULE-TRANSFER-001.md",
+        "products/rebirth-finance/invariants/INV-001.md"
+      ],
+      "summary": [
+        "examples/rebirth-finance/ozet.html",
+        "products/rebirth-finance/business-rules/RULE-TRANSFER-001.md",
+        "products/rebirth-finance/business-rules/RULE-SUMMARY-001.md",
+        "products/rebirth-finance/invariants/INV-001.md"
+      ],
+      "wallet+qr": [
+        "examples/rebirth-finance/tanitim.html",
+        "products/rebirth-finance/business-rules/RULE-TRANSFER-001.md",
+        "products/rebirth-finance/invariants/INV-001.md"
+      ]
+    }
   }
 }

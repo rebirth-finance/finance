@@ -1,6 +1,12 @@
 # 03 · Çalışma ortamı mimarisi
 
-**Çalışma sürümü v1.4 · Referans v1.0 · 21 Aralık 2026**
+**Çalışma sürümü v1.5 · Referans v1.0 · 22 Aralık 2026**
+
+## Ortak standart ve ürün sınırı
+
+Yeni ürün başlangıcında kullanılan standart sürümünü ana kayda bağla. Ürün kararları kendi kapsamında kalır. Ortak sözleşmenin sahibi, sürümü ve ürünler arası tüketicileri kaynaktan izlenir. Kullanım yerlerini koddan ve sözleşmeden bul, görünmeyen bağımlılıkları ayrıca kaydet. Mevcut biçim, tip ve mimari sınır kontrollerini kullan. Ortak değişikliği diğer ürünlere doğrulamadan yayma.
+
+Koordinatör ajan mevcut görevi paylaşır, dal ve sorumlulukları ayırır, birleşik kanıtı toplar. GitHub yorumu başka bir ajanı kendiliğinden başlatmaz. Tetikleme veya erişim eksikse devir durumunu açık bırak. Ürün sahibinden mesaj taşımasını isteme.
 
 ## Ortak davranışın sınırı
 

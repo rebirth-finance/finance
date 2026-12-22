@@ -1,6 +1,8 @@
 # 01 · Hangi problemi çözüyoruz?
 
-**Çalışma sürümü v1.4 · Referans v1.0 · 21 Aralık 2026**
+**Çalışma sürümü v1.5 · Referans v1.0 · 22 Aralık 2026**
+
+**22 Aralık 2026 · v1.5 · P01–P09.** Günlük işlerde deney günlüğü yükü ve tekrarlar görüldü. Doğrulama riske göre seçilir. Hedefler korunur. [Son denetim ve değişiklikler](../workspace/AUDIT.md)
 
 **21 Aralık 2026 · [v1.4](https://github.com/rebirth-finance/finance/issues/11)** · P02, P05, P07. Eksik dizin görünümü yüzünden mevcut kaynaklar yok sanıldı. Artık erişim sınırı, kanıtın kaynağı ve sürümü belirtilir. PR ve ana dal kontrolleri tekrar edilir. Pilotlar kararları ve kanıtlarıyla arşivlenir. İlk dokuz hedef korunur.
 

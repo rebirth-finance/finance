@@ -1,6 +1,10 @@
 # 02 · Çözüm ve sınırları
 
-**Çalışma sürümü v1.4 · Referans v1.0 · 21 Aralık 2026**
+**Çalışma sürümü v1.5 · Referans v1.0 · 22 Aralık 2026**
+
+## İşin sınırı
+
+Talebin türünü, kullanıcı sonucunu ve kabul örneğini belirle. Fikir için karar vermeye yetecek bulgu, taslak için incelenebilir örnek, prototip için çalışan sınırlı akış, yayın için ilgili operasyon kanıtı gerekir. Güvenliği veya istenen sonucu bozan eksiği gider. Kapsam dışı iyileştirmeyi sonraki işe bırak. Teknik ayrıntıları ürün sahibine taşıma.
 
 ## Ajanın keşfetmesi gereken koşullar
 

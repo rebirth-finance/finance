@@ -58,7 +58,11 @@ def read_catalog(file):
     for key in ['name','stage','purpose','areas']: require(data[key],str(file))
     for a in data['areas']: slug(a)
     records=data['records']
-    for manifest in data.get('manifests',[]):
+    # Reuse surface bindings while keeping legacy per-manifest records valid.
+    defaults = data.get('manifest_defaults', {})
+    require(isinstance(defaults, dict) and set(defaults) <= {'root', 'map', 'inputs'}, 'manifest_defaults')
+    manifests = [{**defaults, **entry} for entry in data.get('manifests', [])]
+    for manifest in manifests:
         source=read(manifest['path'])
         registry=source.get('ids',{})
         if 'id_registry' in source:
@@ -96,7 +100,7 @@ def read_catalog(file):
             require(path.is_file() and isinstance(r.get('sources'),list),r)
             require(r['asset'] not in ids and r['device'] in DEV and r['usage'] and 'visuals' in r['disciplines'],r)
             ids[r['asset']]=r
-    for manifest in data.get('manifests',[]):
+    for manifest in manifests:
         source=read(manifest['path'])
         registry=source.get('ids')
         if 'id_registry' in source:
@@ -140,6 +144,9 @@ def build():
     for page in ['README.md','products/README.md']:
         body=['**Üründen başla** ve karar, tasarım, kod, görsel ve testleri birlikte gör. **Disiplinden başla** ve farklı ürünlerin aynı türdeki kaynaklarını karşılaştır.','',
               '## Ürün bazında','']
+        body[:0]=['**v1.5 · Günlük çalışma** · '+ ' · '.join(link(page,t,p) for t,p in [
+            ('Ajan ilkeleri','AGENTS.md'),('Risk ve teslim','workspace/GUIDE.md'),
+            ('Yeni ürün','docs/_template/README.md'),('Son denetim','workspace/AUDIT.md')]),'']
         for example,heading in [(False,'Projeler'),(True,'Örnek arşivi')]:
             group=[(k,v) for k,v in projects.items() if bool(v.get('example'))==example]
             if example and not group: continue
@@ -156,7 +163,12 @@ def build():
         if shortcuts: body+=['**Görseller** · '+' · '.join(shortcuts),'']
         body+=['## Disiplin bazında','',*table('Disiplin','Ne bulabilirim?')]
         for d,(t,desc) in D.items(): body.append(row(link(page,t,discipline(d)),desc))
-        body+=['','## Çalışma düzeni','', ' · '.join(link(page,t,p) for t,p in [('Başlangıç v1.0','docs/v1.0/01_problem_nedir.md'),('Denetim','workspace/AUDIT.md'),('İlk hedefler','docs/01_problem_nedir.md'),('Çözüm','docs/02_cozum_nedir.md'),('Mimari','docs/03_calisma_ortami_mimarisi.md'),('Tek prompt örnekleri','docs/04_tek_promptla_x_yapma.md'),('Sonuç ölçümü','docs/05_vibe_coding_3_kural.md'),('Yeni proje','docs/_template/README.md'),('Ajan talimatları','AGENTS.md'),('Kayıt örnekleri','workspace/RECORDS.md')])]
+        body+=['','## Başvuru belgeleri','', ' · '.join(link(page,t,p) for t,p in [
+            ('Problem','docs/01_problem_nedir.md'),('Çözüm','docs/02_cozum_nedir.md'),
+            ('Mimari','docs/03_calisma_ortami_mimarisi.md'),('Tek prompt','docs/04_tek_promptla_x_yapma.md'),
+            ('Üç kural','docs/05_vibe_coding_3_kural.md'),('Kayıt örnekleri','workspace/RECORDS.md')]),
+            '', ' · '.join(link(page,t,p) for t,p in [('Değişmez başlangıç v1.0','docs/v1.0/01_problem_nedir.md'),
+            ('Deney protokolü','docs/experiments.md')])]
         lines(page,'Ürün çalışma alanı' if page=='README.md' else 'Ürün dizini',body)
     page='disciplines/README.md'
     lines(page,'Disiplinler',[*table('Alan','Kayıt anahtarı','Kullanım'),*[row(link(page,t,discipline(d)),d,desc) for d,(t,desc) in D.items()]])
@@ -239,7 +251,7 @@ if __name__=='__main__':
         data['code_root']=('examples/' if data['example'] else 'apps/')+path.name
         brief=path/'START.md'
         brief.write_text('# '+data['name']+' · Başlangıç\n\n'
-            'Taslak · [Kaynak soruları](../../docs/_template/README.md)\n\n'
+            'Taslak · Standart v1.5 · [Kaynak soruları](../../docs/_template/README.md)\n\n'
             '- Kullanıcı, ihtiyaç ve gözlenebilir sonuç henüz kaydedilmedi.\n'
             '- Ortak veri, eşzamanlı işlem ve belirsiz sonucu incele.\n'
             '- Kural · RULE-… · koşul, sonuç, istisna ve kapsam.\n'

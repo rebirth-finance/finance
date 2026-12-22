@@ -1,4 +1,34 @@
-# Son pilot denetimi · Çalışma standardı v1.4
+# Son denetim · v1.5
+
+22 Aralık 2026 · [Önceki sürüm](https://github.com/rebirth-finance/finance/commit/28bbeab0777b95d25ea87ba0b8fb31fc4b3caa72) · [İncelenen değişiklik](https://github.com/rebirth-finance/finance/commit/d1b1f6415611f0cbb8718eb32bb9c0884f5d12d9) · [PR #13](https://github.com/rebirth-finance/finance/pull/13) · [Tam doğrulama](https://github.com/rebirth-finance/finance/actions/runs/50932671449)
+
+**Karar** · Standardı v1.5'te dondur. Gerçek ürün çalışmalarına başla. Pilot sınırında yedi hedef karşılandı, iki hedef kısmi. Yeni bir kör deney veya ürün yayını yapılmadı. [Günlük çalışma](../AGENTS.md) · [Sıradaki iş](STATUS.md)
+
+## Başlangıçtaki beş belge
+
+| Asıl | Beklenti, bulgu ve karar |
+|---|---|
+| [01 · Problem](../docs/v1.0/01_problem_nedir.md) | P01, P02. Ürün sahibi teknik aracı olmayacak. Günlük talimat 13 maddeden 5'e indi. Ajan önceki kanıtı kullanır. Pilot devri çalıştı. Sürekli otomatik ajan tetikleme sınanmadı. |
+| [02 · Çözüm](../docs/v1.0/02_cozum_nedir.md) | P03, P07. Karar, uygulama ve canlı davranış ayrı. Kritik kabul bağımsız örnek gerektiriyor. Dizin kontrolünden yanlış açıklama geçebiliyor. |
+| [03 · Mimari](../docs/v1.0/03_calisma_ortami_mimarisi.md) | P04, P05. İki giriş, 12 disiplin, ayrı iş kuralları ve değişmezler korundu. Aynı yüzey eşlemeleri tekilleştirildi. Ortak değerleri geri açınca Finance kataloğunun önceki JSON içeriği birebir elde edildi. |
+| [04 · Tek talep](../docs/v1.0/04_tek_promptla_x_yapma.md) | P06, P08. Mobil ve masaüstü kaynakları ile türevlerin izleri korunuyor. Sektör değişimi ve model devri önceki deneylerde ayrı gözlendi. Başka modelle sıfırdan bağımsız tekrar bu turda yapılmadı. |
+| [05 · Üç kural](../docs/v1.0/05_vibe_coding_3_kural.md) | P09. Günlük zaman günlüğü ve kör paket zorunluluğu kalktı. Kontrol maliyetini düşürmek için kapsam ayrıldı. Karşılaştırmalı hız kazanımı henüz bilinmiyor. |
+
+## Yeniden doğrulama ve sınırlar
+
+- GitHub'daki 18 değişen dosya ile beş v1.0 aslı yerel içerikle karşılaştırıldı. Beş asıl v1.4 ile aynı kaldı. Örnek uygulama kodlarına ve inceleme kayıtlarına dokunulmadı.
+- Yerelde workspace.py build ve check geçti. Üretim ikinci kez çalıştığında değişiklik bırakmadı. test_workspace.py, test_evidence.py ve test_delivery.py geçti. Geçici Git geçmişinde belge, kod, katalog ve belirsiz taban sırasıyla docs, behavior, reference ve reference seçti.
+- Yerel Chromium başlatıcısının hedefi eksikti. PR #13 tam GitHub Actions koşusunda 25 sayfa ve 1.330 yerel bağlantı ile görsel kontrol edildi. Finance için iki cihazda sekizer durum, beş tanıtım genişliği, birleşik aktarım ve özet kontrolleri geçti. Sergi için iki cihazda toplam 38 ekran ve 58 doğrudan kontrol geçti. Referans ortamında 36 Finance ve 2 Sergi görüntüsü doğrulandı.
+- P05 ve P06 için VIS-002 sorgusu SUM-005 ile VIS-017'yi buldu. Örneksiz yeni ürün oluşturma, eksik kaynak, yinelenen kimlik ve eskimiş bağlı görsel denemeleri geçti.
+- P07 kısmi. Geçici Sergi kopyasında README'ye okul grubunun her zaman 99 eser seçebileceği yazıldı. check başarılı döndü. Yanlış cümle depoya alınmadı. İlk gerçek teslimde değişen vaatleri karar, görünen sonuç ve bağlı sahneyle karşılaştır.
+- P09 kısmi. İlk gerçek talepte zaman ve bekleme izlerini mevcut kayıtlardan al. Benzer kapsam ve riskteki sonraki teslimde aynı kabul ve gözlem süresini kullan. Bilinmeyen hata sayısını sıfır sayma. Aktif sayaç yalnız kontrollü deneyde kullanılır.
+- Başka depolarda ana dal koruması, yetkiler, bağımsız kritik kabul ve geri alma hazırlığı ürünün kendi ortamında doğrulanacak. İş akışının varlığı bu ayarların kanıtı değildir.
+
+Aşağıdaki v1.4 ve önceki kayıtlar tarihseldir. P01–P09 için önceki deney bağlantıları korunur.
+
+---
+
+# Arşiv · Son pilot denetimi · Çalışma standardı v1.4
 
 21 Aralık 2026 · ChatGPT · [Görev #11](https://github.com/rebirth-finance/finance/issues/11) · [Başlangıç](https://github.com/rebirth-finance/finance/commit/da881986c196b38d40ea0dded1c984235426a4c2) · [Denetlenen sürüm](https://github.com/rebirth-finance/finance/commit/afaae58d621dfa4a9fb854582c71fe0fee5a2228) · [PR kontrolü](https://github.com/rebirth-finance/finance/actions/runs/50682133583)
 

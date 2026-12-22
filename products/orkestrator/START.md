@@ -23,3 +23,7 @@ cd95989 sürümünde gerçek tarayıcıya kurulan eklenti üç temsili sayfaya i
 ## T01.1 · 0.1.1 · Opera geri bildirimi
 
 Claude yanıtlandı. Gemini ve ChatGPT ilk kutu denetiminde durdu. Ekran görüntüsü hangi koşulun gerçekleştiğini ayırmıyor. Eski kod aynı uyarıyı hem geç gelen kutuda hem ilgisiz ses durdurma düğmesinde verdi. Yeni sürüm yazmadan önce 15 saniyeye kadar hazır olma durumunu yoklar. Girdi, meşguliyet ve taslak ayrıdır. Yalnız yazılmadığı bilinen kutu yeniden denenebilir. Etkin turdaki diğer yanıtlar korunur. Gerçek Opera sekmelerindeki sonuç henüz doğrulanmadı.
+
+## T01.2 · 0.1.2 · Yazma ve gönderme
+
+Opera görüntüsünde Gemini paragraf sınırlarını düşürdü. ChatGPT metni gösterdi, düğmenin teknik kimliği görüntüden belirlenemiyor. Eski kodda satırları birleştiren editör ve etiketsiz composer-submit-button ayrı ayrı sıfır gönderimle sonuçlandı. Yeni akış metni bir kez yazar. Aynı sekme ve metin kontrolüyle etkin düğmeyi bekler. Tıklamadan sonra yeniden göndermez. Doğrulanmamış durumda kullanıcı eliyle gönderilen aynı kodlu mesajın yanıtını da izler. Yerel temsili kontroller kullanıcı hesabında canlı doğrulama yerine geçmez.

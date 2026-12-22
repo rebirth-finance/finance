@@ -19,10 +19,29 @@ async function interact(kind, origin, url, op, prompt, token) {
      'textarea[placeholder*="Ask anything" i]','textarea[placeholder*="Herhangi bir şey" i]']
   ];
   const buttons = [
-    ['button.send-button','button[data-test-id="send-button"]','button[aria-label*="Send message" i]','button[aria-label*="Gönder" i]'],
-    ['button[data-testid="send-button"]','button[aria-label*="Send" i]','button[aria-label*="Gönder" i]'],
-    ['button[data-testid="send-button"]','button#composer-submit-button[aria-label*="Send" i]','button#composer-submit-button[aria-label*="Gönder" i]','button[aria-label="Send prompt" i]','button[aria-label="İstemi gönder" i]']
+    ['button.send-button','button[data-test-id="send-button"]','button[aria-label*="Send message" i]','button[aria-label="Gönder" i]'],
+    ['button[data-testid="send-button"]','button[aria-label*="Send" i]','button[aria-label="Gönder" i]'],
+    ['button[data-testid="send-button"]','button#composer-submit-button[aria-label*="Send" i]','button#composer-submit-button[aria-label="Gönder" i]','button[aria-label="Send prompt" i]','button[aria-label="İstemi gönder" i]']
   ];
+  function sendButton(field){
+    const form=field.closest('form');
+    const container=field.closest('input-area,chat-input,#composer-background,[data-testid="composer"],.input-area-container');
+    const scope=form || container || document;
+    const named = el => [el.getAttribute('aria-label'),el.title,el.getAttribute('data-tooltip'),el.innerText]
+      .some(v=>v && /^(send( message| prompt)?|((istemi?|mesajı?|soruyu|komutu) )?gönder)(\s*\(.*\))?$/u.test(v.trim().toLocaleLowerCase('tr-TR')));
+    const allowed = el => {
+      const label=[el.getAttribute('aria-label'),el.title,el.dataset.testid,el.innerText].join(' ');
+      return !/voice|microphone|record|ses modu|sesli|mikrofon|dictat|dikte|durdur|stop|cancel|iptal|feedback|geri bildirim|upload|attach|yükle|paylaş|share/i.test(label);
+    };
+    const exact = buttons[kind].slice(0,kind===0?2:1).concat(kind===2?['button#composer-submit-button','button[data-testid="composer-submit-button"]']:[]);
+    const candidates=find('button,[role="button"]',scope).filter(allowed);
+    for(const test of [b=>exact.some(selector=>b.matches(selector)),named,
+                       b=>form && b.matches('button[type="submit"]') && b.form===form && !b.hasAttribute('formaction') && !b.getAttribute('aria-label') && !b.innerText.trim()]){
+      const hits=candidates.filter(test);
+      if(hits.length)return hits.length===1?hits[0]:null;
+    }
+    return null;
+  }
   const enabled = e => !e.matches(':disabled,[readonly],[aria-disabled="true"],[aria-readonly="true"]');
   const editable = e => (e.isContentEditable || e instanceof HTMLTextAreaElement)
     && !e.closest('[role="search"],[role="searchbox"],[role="dialog"],[data-message-author-role],model-response');
@@ -60,10 +79,21 @@ async function interact(kind, origin, url, op, prompt, token) {
     return {waiting:true,error:reason};
   }
   const read=()=>('value' in editor ? editor.value : editor.innerText).replace(/\u200b/g,'').trim();
-  if(read() || match(['[data-testid="file-thumbnail"]','[data-testid="attachment-preview"]','.attachment-chip']))
-    return {error:'Taslak veya ek var. Önce sekmeyi kontrol et.'};
+  const attached=()=>match(['[data-testid="file-thumbnail"]','[data-testid="attachment-preview"]','.attachment-chip']);
+  const norm=s=>s.normalize('NFC').replace(/[\u200b\ufeff]/g,'').replace(/\s+/g,' ').trim();
+  if(op==='submit'){
+    // Re-resolve the editor on each check. Frameworks can replace it after input.
+    if(attached())return {error:'Ek algılandı. Gönderim durdu.'};
+    if(norm(read())!==norm(prompt))return {waiting:true,error:'Kutudaki metin henüz istekle eşleşmiyor.'};
+    const btn=sendButton(editor);
+    if(!btn)return {waiting:true,error:'Gönder düğmesi ayırt edilemedi.'};
+    if(!enabled(btn))return {waiting:true,error:'Gönder düğmesi etkinleşmedi.'};
+    btn.click();
+    return {clicked:true};
+  }
+  if(read() || attached())return {error:'Taslak veya ek var. Önce sekmeyi kontrol et.'};
   if(op==='probe')return {ready:true};
-  if(op!=='send')return {error:'Geçersiz işlem.'};
+  if(op!=='prepare')return {error:'Geçersiz işlem.'};
 
   editor.focus();
   if('value' in editor){
@@ -75,15 +105,5 @@ async function interact(kind, origin, url, op, prompt, token) {
     sel.collapseToEnd();
     document.execCommand('insertText',false,prompt);
   }
-  const norm=s=>s.replace(/\s+/g,' ').trim();
-  for(let i=0;i<25;i++){
-    await new Promise(resolve=>setTimeout(resolve,100));
-    const btn=match(buttons[kind]);
-    if(!valid() || busy() || !editor.isConnected || norm(read())!==norm(prompt)) break;
-    if(btn && !btn.disabled && btn.getAttribute('aria-disabled')!=='true'){
-      btn.click();
-      return {sent:true};
-    }
-  }
-  return {error:'Gönderim doğrulanamadı. Kutuyu kontrol et. Otomatik tekrar yok.'};
+  return {prepared:true};
 }

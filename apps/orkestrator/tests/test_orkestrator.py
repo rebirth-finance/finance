@@ -53,19 +53,62 @@ def bridge_checks(browser):
         assert call('probe')['ready']
         assert page.evaluate('sent.length')==0
         page.evaluate("""() => document.body.insertAdjacentHTML('beforeend','<button data-testid="stop-button">Stop</button>')""")
-        assert call('send')['waiting']
+        assert call('prepare')['waiting']
         page.evaluate("""() => document.querySelector('[data-testid="stop-button"]').remove()""")
         page.locator('textarea,[contenteditable]').fill('Taslağım')
-        assert 'Taslak' in call('send')['error']
+        assert 'Taslak' in call('prepare')['error']
         assert page.evaluate('sent.length')==0
         page.locator('textarea,[contenteditable]').fill('')
-        assert call('send')['sent']
+        assert call('prepare')['prepared']
+        assert call('submit')['clicked']
         assert page.evaluate('sent.length')==1
         page.close()
     print('Gemini and ChatGPT · alternate editors, audio buttons, busy state and drafts passed')
 
 
+def send_checks(browser):
+    bridge=(EXT/'bridge.js').read_text()
+    for i in (0,2):
+        page=browser.new_page()
+        origin=ORIGINS[i]
+        page.route('**/*',lambda route:route.fulfill(content_type='text/html',body=fixture(i)))
+        page.goto(origin)
+        def call(op):
+            return page.evaluate('async args=>{'+bridge+';return await interact(...args)}',
+                [i,page.evaluate('location.origin'),origin,op,'Konu · selam · ORK-abc','ORK-abc'])
+        page.evaluate("""() => {
+            const btn=document.querySelector('button');
+            btn.className='';btn.removeAttribute('data-testid');btn.innerText='';
+            const form=document.createElement('form');
+            form.onsubmit=e=>e.preventDefault();document.body.append(form);
+            form.append(input.closest('rich-textarea')||input,btn);
+            document.body.insertAdjacentHTML('afterbegin','<button aria-label="Gönder" onclick="sent.push(123)">Başka form</button>');
+            btn.id='composer-submit-button';btn.setAttribute('aria-label','Ses modunu başlat');
+        }""")
+        assert call('prepare')['prepared']
+        assert call('submit')['waiting']
+        assert page.evaluate('sent.length')==0
+        page.evaluate("""() => {
+            const btn=document.querySelector('form button');
+            btn.setAttribute('aria-label','Mesaj gönder');
+            if(input.tagName==='TEXTAREA')btn.removeAttribute('aria-label');
+            else btn.removeAttribute('id');
+            btn.disabled=true;
+        }""")
+        assert call('submit')['waiting']
+        page.evaluate("document.querySelector('form button').disabled=false")
+        if i==2:
+            page.evaluate("input.value='Yanlış içerik'")
+            assert call('submit')['waiting']
+            page.evaluate("input.value='Konu · selam · ORK-abc'")
+        assert call('submit')['clicked']
+        assert page.evaluate('sent')==['Konu · selam · ORK-abc']
+        page.close()
+    print('Turkish and icon-only send, voice mode, disabled control, unrelated form and changed draft passed')
+
+
 def smoke(browser, capture):
+    send_checks(browser)
     bridge_checks(browser)
     page = browser.new_page(viewport={'width':1440,'height':910})
     page.goto((EXT/'index.html').as_uri())
@@ -114,6 +157,18 @@ def extension_test(pw, exe):
                   });
                   document.body.insertAdjacentHTML('beforeend','<button aria-label="Stop reading aloud">Ses</button>');
                 }''')
+            tabs[0].evaluate(r"""() => {
+                input.addEventListener('input',()=>{input.innerText=input.innerText.replace(/[\r\n]/g,'')});
+                const btn=document.querySelector('button');
+                btn.className='';btn.innerText='';btn.setAttribute('aria-label','Mesaj gönder');
+            }""")
+            tabs[2].evaluate("""() => {
+                const btn=document.querySelector('button');
+                btn.removeAttribute('data-testid');btn.id='composer-submit-button';btn.innerText='';
+                input.addEventListener('input',()=>{
+                    btn.disabled=true;setTimeout(()=>btn.disabled=false,450);
+                });
+            }""")
             room.locator('#topic').fill('Test konusu')
             assert room.locator('#start').is_disabled()
             room.locator('#agree').check()
@@ -128,6 +183,7 @@ def extension_test(pw, exe):
             expect(room.locator('#phase')).to_have_text('Tamamlandı',timeout=16000)
             assert counts()==[2,2,2]
             for i,t in enumerate(tabs):
+                if i!=1:assert 'Tartışma konusu · Test konusu · ' in t.evaluate('sent[0]')
                 second=t.evaluate('sent[1]')
                 assert 'Sohbete dönün, cevabınızı bekliyoruz.' in second
                 assert all((f'Görüş {j} tur 1' in second)==(i!=j) for j in range(3))

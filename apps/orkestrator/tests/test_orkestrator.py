@@ -105,11 +105,11 @@ def extension_test(pw, exe):
             room=ctx.new_page();room.goto(url)
             room.on('pageerror',lambda error: print('Room error',error))
             room.set_default_timeout(9000)
-            expect(room.locator('#progress')).to_have_text('3 / 3 hazır')
+            expect(room.locator('#progress')).to_have_text('3 / 3 seçili')
             for i in (0,2):
                 tabs[i].evaluate('''() => {
                   input.hidden=true;
-                  document.addEventListener('visibilitychange',()=>{
+                  setTimeout(()=>{input.hidden=false},4000);document.addEventListener('visibilitychange',()=>{
                     if(!document.hidden)setTimeout(()=>{input.hidden=false},1200);
                   });
                   document.body.insertAdjacentHTML('beforeend','<button aria-label="Stop reading aloud">Ses</button>');

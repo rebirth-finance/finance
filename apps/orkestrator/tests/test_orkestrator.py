@@ -61,11 +61,12 @@ def extension_test(pw, exe):
             tabs=[]
             for i,origin in enumerate(ORIGINS):
                 p=ctx.new_page()
-                p.route('**/*',lambda route,j=i:route.fulfill(content_type='text/html',body=fixture(j)))
+                p.route('**/*',lambda route,request,j=i:route.fulfill(content_type='text/html',body=fixture(j)))
                 p.goto(origin)
                 tabs.append(p)
             def counts():return [p.evaluate('sent.length') for p in tabs]
             room=ctx.new_page();room.goto(url)
+            room.on('pageerror',lambda error: print('Room error',error))
             room.set_default_timeout(9000)
             expect(room.locator('#progress')).to_have_text('3 / 3 hazır')
             room.locator('#topic').fill('Test konusu')
